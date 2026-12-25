@@ -302,7 +302,9 @@ projects:
     plain: A very large proposal on federal land in southern Ohio, announced in March 2026, that would build its
       own gas power plants. The state held a public hearing on the first plant on Dec 10 and has not decided.
   legacy: true
-  sources: []
+  sources:
+  - 'Ohio Power Siting Board notice, case 26-0746-EL-BGN: Dec 10, 2026 and Jan 6, 2027 hearings'
+  - 'Other details: carried over from the v6 research base'
 - id: mila
   name: Prologis "Project Mila"
   kind: data_center
@@ -395,7 +397,9 @@ projects:
     contested: Trenton withdrew its request to [[annex|annex]] the land in September after both townships objected.
       On Dec 7, St. Clair Township banned data centers, and Amazon ended the project.
   legacy: true
-  sources: []
+  sources:
+  - 'WCPO and Local 12, Dec 2026: St. Clair Township ban and Amazon statement'
+  - 'Other details: carried over from the v6 research base'
 - id: aws_wilmington
   name: AWS Wilmington campus
   kind: data_center
@@ -909,7 +913,10 @@ projects:
     notes: Ohio Supreme Court ruled 10/20/26 that the village need not review the site plan; hearing on another
       extension of the moratorium set for 1/19/27
   legacy: true
-  sources: []
+  sources:
+  - 'Court News Ohio, Oct 20, 2026 (case 2025-1497): Ohio Supreme Court ruling'
+  - 'Village public notice: Jan 19, 2027 hearing on extending the moratorium'
+  - 'Other details: carried over from the v6 research base'
 - id: boone_nky
   name: Boone/Kenton NKY (no project yet)
   kind: zone
@@ -983,4 +990,9 @@ projects:
     plain: Meta plans a very large campus on about 2,900 acres near Maysville, Kentucky. The county approved the deal in
       October. It still needed state incentives, and residents have sued over the zoning.
   legacy: true
-  sources: []
+  sources:
+  - 'Kentucky Lantern, Oct 14, 2026: Meta named, county agreement approved'
+  - 'WVXU, Oct 15, 2026: 2.2 GW and about 2,900 acres (reported)'
+  - 'Maysville Online: 396 MW first phase; second complaint'
+  - 'WEKU, May 26, 2026: rezoning approved'
+  - 'Other details: carried over from the v6 research base'
