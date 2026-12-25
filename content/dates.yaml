@@ -46,10 +46,17 @@ dates:
   what: Gov. DeWine got [[hb176]] on Dec 21. He has 10 days, not counting Sundays, to sign or veto it. If he does neither,
     it becomes law. The date is our count; one outlet says Dec 28.
   src: '#signals'
+- d: '2027-01-08'
+  show: Jan 8, 2027
+  chip: Cincinnati panel weighs a longer freeze
+  what: Cincinnati's planning commission will consider extending the city's freeze on new data centers by six months,
+    to Aug 11, 2027, or until new rules pass.
+  src: '#institutions'
+  url: https://www.cincinnati-oh.gov/planning/projects/active/interim-development-control-overlay-89-data-centers-and-zoning-study/
 - d: '2027-02-11'
   show: Feb 11, 2027
   chip: Cincinnati freeze ends
-  what: Cincinnati’s temporary freeze on new data centers is set to end.
+  what: Cincinnati’s temporary freeze on new data centers is set to end, unless the city extends it.
   src: '#institutions'
 - d: '2027-02-28'
   show: Feb 28, 2027

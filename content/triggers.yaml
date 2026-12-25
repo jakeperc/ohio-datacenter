@@ -34,10 +34,10 @@ seed_notes:
       in December. HB 176 would make each utility file one within 60 days. Docket not opened;
       check DIS.'
   d1:
-    date: '2026-12-24'
+    date: '2026-12-25'
     note: Not a repeal. HB 176 (which absorbed HB 646) passed 12/17/26 and would cut the break to 50% with conditions; awaiting
-      the governor as of 12/24/26. HB 957 (Rader; earlier listed here as HB 975 in error) / SB 374, the repeal bills, were in
-      committee at last check (11/19/26).
+      the governor as of 12/25/26. HB 957 (Rader; earlier listed here as HB 975 in error) / SB 374, the repeal bills, were
+      still in committee at last check (12/25/26).
   d2:
     date: '2026-12-24'
     note: No Butler County-wide moratorium (the county's moratorium covers six townships; extended in Dec to 6/16/27). St.
@@ -45,5 +45,6 @@ seed_notes:
       and Urbana approved city bans too. None is county-wide. Warren County adopted a
       moratorium for five townships in Sept 2026.
   d3:
-    date: '2026-11-19'
-    note: Conserve Ohio still collecting signatures for 2027 (NPR, 10/28/26); no new signature count since June.
+    date: '2026-12-25'
+    note: Not qualified. Conserve Ohio is still collecting for 2027; an organizer estimated about 150,000 signatures (Statehouse
+      News Bureau, 11/16/26). The threshold will likely rise from 413,387 to above 459,000 after the Nov 3 turnout.
