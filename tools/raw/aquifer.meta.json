@@ -1,0 +1,9 @@
+{
+  "id": "aquifer",
+  "url": "https://geopub.epa.gov/arcgis/rest/services/NEPAssist/Water/MapServer/6/query?outSR=4326&f=geojson&where=SSA_ID%3D%27SSA39_SSA41%27&outFields=SSA_NAME&returnGeometry=true&maxAllowableOffset=0.003&geometryPrecision=4",
+  "retrieved": "2026-09-28",
+  "bytes": 27788,
+  "sha256": "5a71cfad49727b1fc742a61c9515f28410ee3b5b6977e7de8ebde639c6a4ab4b",
+  "file": "aquifer.geojson",
+  "features": 1
+}

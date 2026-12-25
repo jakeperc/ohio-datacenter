@@ -1,0 +1,61 @@
+# Region definitions used by the map, the story and the share estimates.
+# "Southwest Ohio" in this assessment = the counties below (Census county FIPS).
+# It replaces the hand-drawn "assessment zone" wedge used in v6 and earlier.
+
+sw_ohio:
+  label: Southwest Ohio (assessment region)
+  county_fips:
+    - "39061"   # Hamilton (Cincinnati)
+    - "39017"   # Butler (Hamilton, Middletown, Trenton)
+    - "39165"   # Warren (Lebanon, Mason)
+    - "39025"   # Clermont (Beckjord, Zimmer)
+    - "39015"   # Brown
+    - "39113"   # Montgomery (Dayton)
+    - "39057"   # Greene
+    - "39027"   # Clinton (Wilmington)
+    - "39135"   # Preble
+    - "39037"   # Darke
+    - "39109"   # Miami (Piqua)
+    - "39023"   # Clark (Springfield)
+    - "39021"   # Champaign (Urbana)
+    - "39149"   # Shelby (Sidney)
+
+n_kentucky:
+  label: Northern Kentucky
+  county_fips:
+    - "21015"   # Boone
+    - "21117"   # Kenton
+    - "21037"   # Campbell
+
+# Investor-owned utility service territories, grouped. Names are exactly as they
+# appear in the HIFLD retail-territory layer (data year 2022). PJM transmission
+# zones are not published as GIS; the pjm_zone below is a derived label.
+utility_zones:
+  aep_ohio:
+    label: AEP Ohio
+    pjm_zone: AEP
+    retail_names: ["OHIO POWER CO"]
+  duke:
+    label: Duke Energy Ohio & Kentucky
+    pjm_zone: DEOK
+    retail_names: ["DUKE ENERGY OHIO INC", "DUKE ENERGY KENTUCKY"]
+  aes_ohio:
+    label: AES Ohio (listed as Dayton Power & Light)
+    pjm_zone: DAY
+    retail_names: ["DAYTON POWER & LIGHT CO"]
+  firstenergy:
+    label: FirstEnergy Ohio utilities
+    pjm_zone: ATSI
+    retail_names: ["OHIO EDISON CO", "THE TOLEDO EDISON CO", "CLEVELAND ELECTRIC ILLUM CO"]
+
+# Sub-areas used by the scenario model (Z1-Z5) and the "Three cases" story chapter.
+# counties = county FIPS shaded for the zone; place = a city-limits polygon (TIGER GEOID) drawn on top.
+zones:
+  Z1: {label: "Trenton–Middletown corridor (Butler County)", counties: ["39017"]}
+  Z2: {label: "Hamilton (municipal utility)", place: "3933012"}
+  Z3: {label: "Clermont County riverfront (old power plants)", counties: ["39025"]}
+  Z4: {label: "I-75 north of Dayton, plus Wilmington", counties: ["39109", "39149", "39023", "39027"]}
+  Z5: {label: "Northern Kentucky (Boone and Kenton counties)", counties: ["21015", "21117"]}
+
+# City limits drawn as shapes (ballot towns, Cincinnati freeze, Hamilton zone). Other cities are label points only.
+shaped_places: ["3977322", "3962848", "3985792", "3979072", "3915000", "3933012", "3972424"]   # Trenton, Piqua, Wilmington, Urbana, Cincinnati, Hamilton, Sidney

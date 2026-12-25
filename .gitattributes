@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.lyr binary
+*.tif binary
+*.woff2 binary

@@ -1,0 +1,20 @@
+{
+  "id": "terrain",
+  "url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-85.2%2C38.3%2C-80.4%2C42.1&bboxSR=4326&imageSR=4326&size=512%2C405&format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation&f=json",
+  "retrieved": "2026-09-28",
+  "bytes": 1049510,
+  "sha256": "4b807bebbfa55f1e665a292e97cdda1701dbf0eb61b3ab6f83ba8c52c6b57242",
+  "file": "terrain.tif",
+  "width": 512,
+  "height": 405,
+  "extent": {
+    "xmin": -85.20197530864199,
+    "ymin": 38.300000000000004,
+    "xmax": -80.39802469135803,
+    "ymax": 42.10000000000001,
+    "spatialReference": {
+      "wkid": 4326,
+      "latestWkid": 4326
+    }
+  }
+}

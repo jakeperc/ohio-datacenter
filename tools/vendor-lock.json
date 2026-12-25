@@ -1,0 +1,46 @@
+{
+ "three": "0.186.1",
+ "camera-controls": "3.1.2",
+ "files": {
+  "three/three.module.min.js": {
+   "url": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.min.js",
+   "bytes": 392839,
+   "sha256": "b2447f4f2d97d635f791e929e3f77c6a6af8a798d1561a04340a9348bc217a07"
+  },
+  "three/three.core.min.js": {
+   "url": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.core.min.js",
+   "bytes": 415816,
+   "sha256": "3b346151f65ffdfca3e4c002bd58966b78c423087fb48a873f83200de1bffc48"
+  },
+  "three/addons/lines/LineSegments2.js": {
+   "url": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/lines/LineSegments2.js",
+   "bytes": 11477,
+   "sha256": "fcbc20f576e88343cea12131f49b7003d7ab44ede422fcb694e567456022f7a0"
+  },
+  "three/addons/lines/LineSegmentsGeometry.js": {
+   "url": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/lines/LineSegmentsGeometry.js",
+   "bytes": 6893,
+   "sha256": "471f0a954a0c9c59d3d151392f424142a9164a722802f63b371971378a84a1b1"
+  },
+  "three/addons/lines/LineMaterial.js": {
+   "url": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/lines/LineMaterial.js",
+   "bytes": 14020,
+   "sha256": "d4517001f9d7b3e885ea5baa930de0077351e885db52ef4565cde4c7dd17eb23"
+  },
+  "three/LICENSE": {
+   "url": "https://cdn.jsdelivr.net/npm/three@0.186.1/LICENSE",
+   "bytes": 1081,
+   "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
+  },
+  "camera-controls/camera-controls.module.min.js": {
+   "url": "https://cdn.jsdelivr.net/npm/camera-controls@3.1.2/dist/camera-controls.module.min.js",
+   "bytes": 62817,
+   "sha256": "f95d657f38b1592f6ec899dbc016c3187de2802bd98e96fd49d056e5a1a64b94"
+  },
+  "camera-controls/LICENSE": {
+   "url": "https://cdn.jsdelivr.net/npm/camera-controls@3.1.2/LICENSE",
+   "bytes": 1065,
+   "sha256": "d175c34ca3b4fb17d0568627ef8fd9363ae6f63f9ffdc97d4da71f0d7f3473ee"
+  }
+ }
+}

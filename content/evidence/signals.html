@@ -1,0 +1,83 @@
+<div class="sec-head"><span class="no">SEC 09</span><h2>Watchlist &amp; Change Signals</h2><span class="tag">Falsification triggers</span></div>
+    <p class="lede">A live monitoring surface, not a static list. Flag each trigger <b>Confirmed</b> or <b>Refuted</b> as reality moves, stamp the verification date, and log a note. Confirming <b>2+ bull</b> triggers upgrades the Key Judgment; <b>2+ bear</b> downgrades it. Every flip is timestamped in the changelog above.</p>
+    <div class="wl-bar">
+      <span class="wl-tally">BULL CONFIRMED: <b class="up" id="tally-up">0</b> / 5</span>
+      <span class="wl-tally">BEAR CONFIRMED: <b class="dn" id="tally-dn">0</b> / 5</span>
+      <span style="flex:1"></span>
+      <button class="btn copybtn" id="wl-export">Export watchlist state</button>
+      <button class="btn" id="wl-reset">Reset all</button>
+    </div>
+    <div class="watchgrid brief-hide" id="watchgrid"></div>
+    <p class="wl-caption">Session-only — trigger states reset on page reload (no data is stored). Use <b>Export</b> to copy a plain-text status summary into your monitoring log. For a persistent version, this becomes the front end of the Large-Load Monitor with a hosted backend.</p>
+
+    <h3 style="font-family:var(--disp);font-size:22px;font-weight:700;text-transform:uppercase;margin:30px 0 4px;border-top:1px solid var(--ink);padding-top:18px">Decision Calendar</h3>
+    <p class="lede" style="margin-bottom:6px">The watchlist says <b>what</b> would change the assessment. This says <b>when</b> to look. Entries with unknown windows are marked as such rather than guessed — click a trigger tag to jump to the surface it feeds.</p>
+    <div class="cal brief-hide">
+      <div class="cal-item unknown">
+        <div class="cal-when">Proposed bid window Mar 1–28, 2027 · FERC ruling pending</div>
+        <div class="cal-what">PJM emergency Reliability Backstop procurement</div>
+        <div class="cal-desc">A rare, one-time procurement to close the gap between what the 2028/29 BRA cleared and 100% of the reliability requirement — a <b>6,831 MW shortfall</b> PJM attributes largely to data-center load growth. <b>Not run yet as of Oct 31.</b> PJM filed it at FERC (ER26-3380) on Jul 31 and answered protests Sep 10. On Sep 29 FERC accepted the proposal but suspended it for five months, to an effective date of Feb 28, 2027, subject to refund, and flagged cost-allocation, transmission-owner-exit and collateral rules as possibly unjust. PJM said it would not open the Sep 30–Oct 21 bid window and that the new timeline is to be determined; the offer cap was set at $555/MW-day. <b>Nov 9, 2026:</b> PJM refiled the rules under section 205 (ER27-454-000, after an Oct 29 filing in ER27-330), asking FERC to rule by Jan 29, 2027 for a Feb 28, 2027 effective date; comments are due Nov 30. PJM proposes to open bids Mar 1, close them Mar 28 and post results May 10, 2027; no FERC ruling was found as of Dec 24. Systemwide, not SW-Ohio-specific.</div>
+        <span class="cal-feed" data-goto="p-power">→ Feeds: Power layer / rate impact</span>
+      </div>
+      <div class="cal-item done">
+        <div class="cal-when">RESOLVED · Dec 22, 2026</div>
+        <div class="cal-what">PJM 2029/30 Base Residual Auction</div>
+        <div class="cal-desc">Cleared at the <b>$337.83/MW-day</b> cap across the region and came up <b>16,313 MW short</b> of the reliability requirement, more than double the previous gap. Reserve margin: 8.0% against a 20.4% target. PJM names data-center growth as the main, but not the only, driver.</div>
+        <span class="cal-feed" data-goto="p-power">→ Feeds: Power layer / rate impact</span>
+      </div>
+      <div class="cal-item done">
+        <div class="cal-when">RESOLVED · Jul 14, 2026</div>
+        <div class="cal-what">PJM 2028/29 Base Residual Auction</div>
+        <div class="cal-desc">Cleared at the FERC-approved cap of <b>$325/MW-day</b> across the entire RTO — <b>zero constrained LDAs</b>, meaning DEOK did not separate this round. Reserve margin: 14.7%, short of the reliability requirement. The cap/floor construct was extended through the 2029/30 BRA.</div>
+        <span class="cal-feed" data-goto="p-power">→ Feeds: Power layer correction</span>
+      </div>
+      <div class="cal-item done">
+        <div class="cal-when">RESOLVED · Jun 10, 2026 → stalled</div>
+        <div class="cal-what">HB 646 substitute clears Senate Energy Committee, then stalls</div>
+        <div class="cal-desc">The real legislative vehicle (not HB 975/SB 374) — cutting the exemption to 50-75%, capping local abatements at 50%, requiring a statewide PUCO data-center rate class, and requiring surety bonds. Passed committee but never got a floor vote before recess. <b>It passed in lame duck on Dec 17 as HB 176</b> (see the governor's-decision entry below).</div>
+        <span class="cal-feed" data-goto="p-policy">→ Feeds: Policy layer / Bear &amp; Bull triggers</span>
+      </div>
+      <div class="cal-item done">
+        <div class="cal-when">RESOLVED · Nov 3, 2026 · Election Day · results certified by the county boards</div>
+        <div class="cal-what">~20 local data-center ballot measures, including Trenton's 25 MW ban</div>
+        <div class="cal-desc">Ohio led the nation in local data-center ballot questions (Ballotpedia, Sep 23). Certified results in SW Ohio (county boards of elections, Nov 2026): <b>Trenton</b> approved a charter ban on data centers over 25 MW, 3,594 to 927 (79.5%); the Ohio Supreme Court had ordered it onto the ballot on Sep 1. Prologis then sued Trenton in federal court (reported Nov 13), calling the ban unconstitutional and saying it cannot apply to the permitted Mila/AWS project already under way; the city says it will defend the ban, and a residents' group moved to intervene on Nov 19. <b>Piqua</b> approved a 25 MW ban, 4,118 to 2,066 (66.6%), and recalled three city commissioners (70.2% to 73.0% each); the AES Ohio franchise referendum was not on the ballot. <b>Wilmington</b> voters overturned all four ordinances of the Feb 2026 rezoning of ~546 acres near U.S. 68 for a separate (Ardent/TAC) data-center project, not the AWS site (79.5% to 80.2% against each); the Supreme Court had blocked a fifth measure Sep 18. <b>Urbana</b> approved a 7.5 MW ban, 3,020 to 887 (77.3%), and recalled Mayor Bill Bean (73.3%). In Adams County, <b>Sprigg Township</b> adopted a township zoning plan, 332 to 301. Trenton's ~600-acre AWS annexation was withdrawn in September (petitioners kept the right to refile); on Dec 7 St. Clair Township's trustees voted unanimously to ban data centers in their zoning code.</div>
+        <span class="cal-feed" data-goto="signals">→ Feeds: Bear triggers — local moratoria / ballot wave</span>
+      </div>
+      <div class="cal-item imminent">
+        <div class="cal-when">Passed Dec 17, 2026 · governor's deadline about Jan 1, 2027 (our count)</div>
+        <div class="cal-what">HB 176, the data-center bill, awaits Gov. DeWine's decision</div>
+        <div class="cal-desc">The House passed it 53–40 after moving HB 646's text into it. It would halve the sales-tax break for new data centers and tie it to power or brownfield conditions, cap local abatements at 50%, and make each utility file a data-center tariff within 60 days. It leaves existing agreements alone. DeWine got it Dec 21 and has 10 days, not counting Sundays; if he does nothing, it becomes law. (Jan 1 is our count from those dates; one outlet gives Dec 28.) No decision was reported as of Dec 24. His exemption pause was described as running through year-end. Gov.-elect Amy Acton has called for a conditional moratorium on data-center construction. Separately, <b>Cincinnati IDC #89 was already extended (Apr 1) and runs to Feb 11, 2027</b>. The city is drafting its zoning definition; public input meetings were held Oct 1 (virtual) and Oct 19 (Walnut Hills), and its survey closed Oct 23. As of Nov 19 no draft rules are posted and the staff conference is not scheduled. That definition becomes the regional template.</div>
+        <span class="cal-feed" data-goto="institutions">→ Feeds: Opposition &amp; Labor lane / Policy layer</span>
+      </div>
+      <div class="cal-item">
+        <div class="cal-when">Jul 2026 – Jul 2027 · signature window</div>
+        <div class="cal-what">Conserve Ohio 2027 ballot attempt</div>
+        <div class="cal-desc">After collecting ~70,000 of the required ~413,000 signatures by the July 1, 2026 deadline, the group (coordinating as "Ohio Residents for Responsible Development") is retargeting 2027. Butler County was its third-strongest county (4,030 signatures); the local Trenton-area group is named <b>W.A.T.E.R.</b> (Woodsdale and Trenton Environmental Resistance) — <b>signature velocity there is the leading indicator.</b></div>
+        <span class="cal-feed" data-goto="signals">→ Feeds: Bear trigger — 2027 ballot qualifies</span>
+      </div>
+      <div class="cal-item">
+        <div class="cal-when">Under way → 2028</div>
+        <div class="cal-what">Project Mila: tenant reported as AWS; construction reported under way</div>
+        <div class="cal-desc">WVXU / Statehouse News Bureau (Aug 19) describe Mila as a ~1M sq ft, 250 MW data center "for Amazon Web Services," under construction, with 100+ jobs. Journal-News also calls it the AWS data center already under construction. <b>This is press attribution, not a Prologis or AWS announcement</b>, so the bull trigger is flagged "reported" rather than confirmed. Completion 2028, full buildout 2029. Formal confirmation, or an AWS filing with OPSB or PJM, would close it.</div>
+        <span class="cal-feed" data-goto="map-sec">→ Feeds: Bull trigger — named tenant at Trenton</span>
+      </div>
+      <div class="cal-item done">
+        <div class="cal-when">RESOLVED · Nov 2025 approved · Apr 2026 traced · Aug 18 2026 confirmed</div>
+        <div class="cal-what">"Project Klondike" (Piqua) is Meta — now on the record</div>
+        <div class="cal-desc">The City of Piqua publicly named Meta on Aug 18, 2026, its first acknowledgment of the operator. Meta's economic development director spoke on the record, pledged <b>$8M for emergency services</b>, and committed $1B if the project proceeds. The same night the commission approved an AES Ohio franchise 4–1. The franchise referendum did not reach the ballot. On Nov 3 Piqua voters approved a 25 MW ban and recalled three commissioners (certified). The city says it is unclear if and how the ban affects the project; Meta says it will work with local officials to decide the future of its investment in Piqua. On Dec 8 the new city commission tabled a contract for a water booster station that would help serve the project.</div>
+        <span class="cal-feed" data-goto="zones">→ Feeds: Zone 4 reassessment</span>
+      </div>
+      <div class="cal-item unknown">
+        <div class="cal-when">Filed Jul 27, 2026 · PUCO decision pending</div>
+        <div class="cal-what">Duke Energy Ohio data-center tariff ("Rate DC")</div>
+        <div class="cal-desc">Reported as PUCO case <b>26-0755-EL-ATA</b> (The Cincinnati Exchange, Sep 25, 2026): 25 MW+ loads, a 60–85% minimum bill on reserved capacity, 10–20-year contracts, tiered collateral, new load only. Comments closed Oct 22; replies and intervention motions were due Nov 12. No decision as of Dec 23. <b>Confirm the docket on PUCO DIS</b> — it could not be opened for this build. The trigger needs filing <em>and</em> approval, so it stays open. HB 176, if it becomes law, would make each utility file a data-center tariff within 60 days, which could settle this by statute rather than by Duke's own filing. Until then, the terms under which a hyperscaler could connect in DEOK remain <b>genuinely unknown</b>.</div>
+        <span class="cal-feed" data-goto="p-power">→ Feeds: Bull trigger — Duke tariff approved</span>
+      </div>
+      <div class="cal-item done">
+        <div class="cal-when">RESOLVED · Approved May 16, 2025</div>
+        <div class="cal-what">Duke Energy Kentucky FRR → PJM RPM transition</div>
+        <div class="cal-desc">KY PSC Case 2024-00285 approved the transition; Duke Kentucky filed its notice of FRR termination with PJM Oct 31, 2025. Duke Kentucky becomes a full RPM participant beginning with the <b>2027/2028 delivery year</b>. This was decided before this dashboard's first version and should have been marked resolved from the start — corrected here.</div>
+        <span class="cal-feed" data-goto="zones">→ Feeds: Bull trigger — Boone County project (context, not confirmation)</span>
+      </div>
+    </div>
+    <div class="tv"><span class="tvtag">TO VERIFY</span>FERC's ruling on PJM's Nov 9 backstop refiling (ER27-454) and any new bid window; whether Gov. DeWine signs or vetoes HB 176; whether Prologis or AWS formally confirms AWS at Mila; the docket text of Duke Energy Ohio's data-center tariff case (26-0755-EL-ATA, reported from secondary sources); Prologis's federal suit over Trenton's voter-approved ban and whether the ban reaches Mila; how Piqua's ban applies to Klondike; and what rules Butler and Warren counties write before their township moratoria end. <span class="src">VERIFY AT: FERC eLibrary → ER27-454 · ER26-3380 · legislature.ohio.gov → HB 176 · PUCO DIS → Duke Energy Ohio · federal court docket (S.D. Ohio) → Prologis v. City of Trenton · Warren County Commission minutes</span></div>

@@ -1,0 +1,9 @@
+{
+  "id": "places",
+  "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Places_CouSub_ConCity_SubMCD/MapServer/4/query?inSR=4326&outSR=4326&spatialRel=esriSpatialRelIntersects&geometryType=esriGeometryEnvelope&f=geojson&where=%28STATE%3D%2739%27+AND+BASENAME+IN+%28%27Cincinnati%27%2C%27Columbus%27%2C%27Dayton%27%2C%27Toledo%27%2C%27Cleveland%27%2C%27Akron%27%2C%27Hamilton%27%2C%27Middletown%27%2C%27Trenton%27%2C%27Piqua%27%2C%27Sidney%27%2C%27Springfield%27%2C%27Wilmington%27%2C%27Urbana%27%2C%27Lebanon%27%2C%27Mason%27%2C%27New+Albany%27%2C%27Portsmouth%27%2C%27Piketon%27%2C%27Lordstown%27%2C%27Ashville%27%2C%27Youngstown%27%2C%27Chillicothe%27%29%29+OR+%28STATE%3D%2721%27+AND+BASENAME+IN+%28%27Covington%27%2C%27Maysville%27%2C%27Florence%27%2C%27Newport%27%29%29&outFields=GEOID%2CSTATE%2CNAME%2CBASENAME%2CINTPTLAT%2CINTPTLON%2CLSADC&returnGeometry=true&geometry=-85.2%2C38.3%2C-80.4%2C42.1&maxAllowableOffset=0.0008&geometryPrecision=5",
+  "retrieved": "2026-09-28",
+  "bytes": 161065,
+  "sha256": "b3b98bc2df2440129fc72d407cd5cd0d7288b909e5a7b1c2424ce404f8171a3a",
+  "file": "places.geojson",
+  "features": 27
+}

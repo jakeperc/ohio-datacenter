@@ -1,0 +1,9 @@
+{
+  "id": "territories",
+  "url": "https://services3.arcgis.com/OYP7N6mAJJCyH6hd/arcgis/rest/services/Electric_Retail_Service_Territories_HIFLD/FeatureServer/0/query?inSR=4326&outSR=4326&spatialRel=esriSpatialRelIntersects&geometryType=esriGeometryEnvelope&f=geojson&where=1%3D1&outFields=ID%2CNAME%2CTYPE%2CHOLDING_CO%2CCNTRL_AREA%2CCUSTOMERS%2CSTATE&returnGeometry=true&geometry=-85.2%2C38.3%2C-80.4%2C42.1&maxAllowableOffset=0.004&geometryPrecision=4",
+  "retrieved": "2026-09-28",
+  "bytes": 521450,
+  "sha256": "e107616a1b56960ee25010a95446bdb094ba05576b85b56605cbe2c55ebe3746",
+  "file": "territories.geojson",
+  "features": 171
+}

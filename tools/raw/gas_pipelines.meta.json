@@ -1,0 +1,9 @@
+{
+  "id": "gas_pipelines",
+  "url": "https://services2.arcgis.com/FiaPA4ga0iQKduv3/arcgis/rest/services/Natural_Gas_Interstate_and_Intrastate_Pipelines_1/FeatureServer/0/query?inSR=4326&outSR=4326&spatialRel=esriSpatialRelIntersects&geometryType=esriGeometryEnvelope&f=geojson&where=1%3D1&outFields=Operator%2CTYPEPIPE%2CStatus&returnGeometry=true&geometry=-85.2%2C38.3%2C-80.4%2C42.1&maxAllowableOffset=0.003&geometryPrecision=4",
+  "retrieved": "2026-09-28",
+  "bytes": 286463,
+  "sha256": "28fac75515f019151d09ff74cb12d38b84f3baa0dbaa4c8ec0161b660d806ab9",
+  "file": "gas_pipelines.geojson",
+  "features": 1373
+}

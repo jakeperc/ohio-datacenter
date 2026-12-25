@@ -1,0 +1,66 @@
+# Key dates. d = sortable date (end of window), s = window start (optional). Past items grey out automatically.
+dates:
+- d: '2026-10-01'
+  show: Oct 1
+  chip: Cincinnati zoning meeting (online)
+  what: Cincinnati held an online meeting on its permanent data-center rules. The city's page has the next steps.
+  rechecked: '2026-11-09'
+  src: '#institutions'
+  url: https://www.cincinnati-oh.gov/planning/projects/active/interim-development-control-overlay-89-data-centers-and-zoning-study/
+- d: '2026-10-19'
+  show: Oct 19
+  chip: Cincinnati zoning meeting (in person)
+  what: A second meeting on the same rules, held in person at the Walnut Hills library.
+  rechecked: '2026-11-09'
+  src: '#institutions'
+  url: https://www.cincinnati-oh.gov/planning/projects/active/interim-development-control-overlay-89-data-centers-and-zoning-study/
+- d: '2026-11-03'
+  show: Nov 3
+  chip: 'Election Day: local data-center votes'
+  what: Election Day. Final counts are in. Trenton and Piqua voted to ban new data centers over 25 megawatts. Urbana voted to ban those over 7.5 megawatts. Wilmington voters overturned four rezonings for a second data-center project. Piqua and Urbana also recalled city officials.
+  rechecked: '2026-11-25'
+  src: '#signals'
+- d: '2026-12-17'
+  show: Dec 17
+  chip: Lawmakers pass a data-center bill
+  what: The statehouse passed [[hb176]]. It would halve the state tax break for new data centers, cap local tax breaks
+    at 50%, and make each power company set special rates for data centers.
+  rechecked: '2026-12-24'
+  src: '#signals'
+- d: '2026-12-22'
+  show: Dec 22
+  chip: Grid power auction falls short
+  what: The regional grid operator, [[pjm]], said its yearly auction hit the price cap and still came up 16,313 megawatts
+    short of its target. It says data centers are the main reason demand is rising, but not the only one.
+  rechecked: '2026-12-24'
+  src: '#p-power'
+- d: '2026-12-31'
+  show: Dec 31
+  chip: State tax-break pause ends
+  what: Gov. DeWine's pause on new state tax breaks for data centers runs to the end of the year, a legislative
+    leader says.
+  src: '#p-policy'
+- d: '2027-01-01'
+  show: About Jan 1, 2027
+  chip: Governor's deadline on the data-center bill
+  what: Gov. DeWine got [[hb176]] on Dec 21. He has 10 days, not counting Sundays, to sign or veto it. If he does neither,
+    it becomes law. The date is our count; one outlet says Dec 28.
+  src: '#signals'
+- d: '2027-02-11'
+  show: Feb 11, 2027
+  chip: Cincinnati freeze ends
+  what: Cincinnati’s temporary freeze on new data centers is set to end.
+  src: '#institutions'
+- d: '2027-02-28'
+  show: Feb 28, 2027
+  chip: Emergency power auction on hold
+  what: The regional grid operator, [[pjm]], planned a one-time emergency power auction. Federal regulators accepted
+    it but put it on hold until Feb 28, 2027. The fall bidding window did not open. The grid operator now wants to take bids
+    from Mar 1 to Mar 28, if regulators approve.
+  src: '#signals'
+- d: '2027-06-16'
+  show: Jun 16, 2027
+  chip: Butler County pause ends
+  what: Butler County's pause on new data centers in the six townships it zones was extended in December and runs to this
+    date.
+  src: '#institutions'

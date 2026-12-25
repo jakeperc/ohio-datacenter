@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ohio Data Center Buildout — Power, the Grid and Southwest Ohio</title>
+<meta name="description" content="Where Ohio's data centers are going, where the power comes from, and what it means for southwest Ohio. A plain-language story and an interactive 3D map built from public EIA, HIFLD, Census, USGS and EPA data.">
+<link rel="canonical" href="https://ohio-datacenter.jakepercy.com/">
+<meta property="og:url" content="https://ohio-datacenter.jakepercy.com/"><meta property="og:type" content="article">
+<meta property="og:title" content="Ohio Data Center Buildout — where Ohio's data centers are going, and what it means for southwest Ohio">
+<meta property="og:description" content="Where Ohio's data centers are going, where the power comes from, and what it means for southwest Ohio. A plain-language story and an interactive 3D map built from public EIA, HIFLD, Census, USGS and EPA data.">
+<meta property="og:image" content="https://ohio-datacenter.jakepercy.com/img/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#04070C">
+<link rel="alternate" type="text/markdown" href="llms.txt" title="llms.txt">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Report", "name": "Ohio Data Center Buildout \u2014 Power, the Grid and Southwest Ohio", "description": "Where Ohio's data centers are going, where the power comes from, and what it means for southwest Ohio. A plain-language story and an interactive 3D map built from public EIA, HIFLD, Census, USGS and EPA data.", "author": {"@type": "Person", "name": "Jake Percy", "url": "https://jakepercy.com/"}, "dateModified": "2026-12-24", "inLanguage": "en-US", "isAccessibleForFree": true, "url": "https://ohio-datacenter.jakepercy.com/"}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2304070C'/%3E%3Crect x='7' y='14' width='5' height='12' fill='%233CE8D0'/%3E%3Crect x='14' y='7' width='5' height='19' fill='%23FFB640'/%3E%3Crect x='21' y='18' width='5' height='8' fill='%238AA6D6'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/Barlow-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/BarlowCondensed-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/evidence.css">
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/three.module.min.js",
+  "three/addons/": "./vendor/three/addons/"
+} }
+</script>
+<link rel="modulepreload" href="vendor/three/three.module.min.js">
+<link rel="modulepreload" href="vendor/three/three.core.min.js">
+<link rel="modulepreload" href="js/app.js">
+<link rel="modulepreload" href="js/evidence.js">
+<link rel="modulepreload" href="js/explorer.js">
+<link rel="modulepreload" href="js/nav.js">
+<link rel="modulepreload" href="js/plain.js">
+<link rel="modulepreload" href="js/stage/ceiling.js">
+<link rel="modulepreload" href="js/stage/labels.js">
+<link rel="modulepreload" href="js/stage/layers.js">
+<link rel="modulepreload" href="js/stage/lyr.js">
+<link rel="modulepreload" href="js/stage/stage.js">
+<link rel="modulepreload" href="js/stage/towers.js">
+<link rel="modulepreload" href="js/story.js">
+<link rel="modulepreload" href="js/world.js">
+<link rel="modulepreload" href="vendor/camera-controls/camera-controls.module.min.js">
+<link rel="modulepreload" href="vendor/three/addons/lines/LineMaterial.js">
+<link rel="modulepreload" href="vendor/three/addons/lines/LineSegments2.js">
+<link rel="modulepreload" href="vendor/three/addons/lines/LineSegmentsGeometry.js">
+</head>
+<body>
+<script>(function(){var v='plain',q=null;try{v=localStorage.getItem('opa-level')||'plain';}catch(e){}try{q=new URLSearchParams(location.search).get('view');if(q==='plain'||q==='analyst')v=q;}catch(e){}
+/* links to the old single-page version: analyst anchors open the Analyst view; old plain anchors go to the Q&A */
+var h=location.hash;if(!q&&/^#(map-sec|scenario|layers|projects|zones|institutions|rate|mining|angles|signals|verify|footer-gaps)$/.test(h))v='analyst';
+if(/^#(basics|questions)$/.test(h)){v='plain';try{history.replaceState(null,'','#appendix');}catch(e){}}
+document.body.classList.add(v==='analyst'?'analyst':'plain');})();</script>
+<a class="skip" href="#appendix">Skip to the questions and answers</a>
+<header class="topbar">
+  <div class="brand"><b>Ohio Data Center Buildout</b><span>Power, the grid and southwest Ohio</span></div>
+  <div class="tb-actions">
+    <div class="seg a-only" role="group" aria-label="Arrangement">
+      <button type="button" data-arr="map" class="on" aria-pressed="true">Map</button>
+      <button type="button" data-arr="lineup" aria-pressed="false" title="Line up every data center by size (L)">Line up by size</button>
+    </div>
+    <div class="seg a-only" role="group" aria-label="Camera presets">
+      <button type="button" data-view="state">Statewide</button>
+      <button type="button" data-view="sw">Southwest Ohio</button>
+    </div>
+    <div class="seg lvl" role="group" aria-label="Reading level">
+      <button type="button" data-level="plain" aria-pressed="false" title="Short, plain-language story">Plain</button>
+      <button type="button" data-level="analyst" aria-pressed="false" title="Full map explorer and analysis">Analyst</button>
+    </div>
+  </div>
+</header>
+
+<main id="app">
+  <section id="stage" class="stage" aria-label="3D map">
+    <div class="stage-msg" id="stage-msg">
+      <picture class="boot-poster"><source media="(max-width: 899px)" srcset="img/posters/opening-m.webp"><img src="img/posters/opening-d.webp" alt="" fetchpriority="high"></picture>
+      <span>Loading the 3D map…</span>
+    </div>
+    <div id="tooltip" class="tip" role="presentation"></div>
+    <div class="scale-badge" id="scale-badge" hidden></div>
+    <div class="hint a-only"><span class="h-desk">Drag to move · right-drag to turn · scroll to zoom · W A S D or arrow keys to move · Q / E to turn · click anything to inspect</span><span class="h-touch">Drag to move · pinch to zoom · tap anything to inspect</span></div>
+    <button type="button" class="pbtn free-fab x-only" id="free-fab" data-free-go>Explore the map yourself</button>
+    <div class="navpad" id="navpad" role="group" aria-label="Map navigation">
+      <button type="button" data-nav="in" aria-label="Zoom in" title="Zoom in ( + )">+</button>
+      <button type="button" data-nav="out" aria-label="Zoom out" title="Zoom out ( − )">−</button>
+      <button type="button" class="txt" data-view="state" aria-label="Show all of Ohio" title="Show all of Ohio ( 0 )">Ohio</button>
+      <button type="button" class="txt" data-view="sw" aria-label="Show southwest Ohio" title="Show southwest Ohio">SW</button>
+      <div class="dragmode" role="group" aria-label="What dragging the map does">
+        <button type="button" data-drag="move" class="on" aria-pressed="true" title="Dragging slides the map (right-drag turns it)">Move</button>
+        <button type="button" data-drag="turn" aria-pressed="false" title="Dragging turns the map (right-drag slides it)">Turn</button>
+      </div>
+    </div>
+    <button type="button" class="ev-pill a-only" id="ev-pill">Evidence library ↓</button>
+    <div class="free-bar x-only">
+      <button type="button" class="pbtn" id="free-back">← Back to the story</button>
+      <span class="free-hint"><span class="h-desk">Drag to move · right-drag to turn · scroll to zoom · W A S D to move · tap a tower or line</span><span class="h-touch">Drag to move · pinch to zoom · tap a tower or line</span></span>
+    </div>
+    <div class="free-card x-only" id="free-card" aria-live="polite"></div>
+  </section>
+
+  <div class="story x-only" id="story">
+    <div class="story-intro">
+      <h1>Ohio's data-center boom, and where southwest Ohio stands</h1>
+      <p class="psub">A plain-language guide with a 3D map built from public data. Scroll to walk through it.</p>
+      <p class="pwho top"><b>Who made this and why:</b> Jake Percy, whose research focuses on Bitcoin. This page tracks data centers because they compete for the same electricity Bitcoin miners need. It takes no position on any local vote.</p>
+      <noscript><p class="pwho top">A plain-text description of this page, with how to read its map and estimates and where its data files are: <a href="llms.txt">llms.txt</a>.</p></noscript>
+      <nav class="chap-dots" aria-label="Chapters">
+<button type="button" data-goto="opening" aria-label="Chapter 1: Ohio is building for AI"><span></span></button><button type="button" data-goto="one" aria-label="Chapter 2: What does one look like?"><span></span></button><button type="button" data-goto="columbus" aria-label="Chapter 3: Most of the boom is around Columbus"><span></span></button><button type="button" data-goto="ceiling" aria-label="Chapter 4: Columbus hit a ceiling"><span></span></button><button type="button" data-goto="southwest" aria-label="Chapter 5: So builders are looking southwest"><span></span></button><button type="button" data-goto="wires" aria-label="Chapter 6: Old power plants, existing wires"><span></span></button><button type="button" data-goto="gas" aria-label="Chapter 7: Gas pipelines make on-site power possible"><span></span></button><button type="button" data-goto="water" aria-label="Chapter 8: Water"><span></span></button><button type="button" data-goto="votes" aria-label="Chapter 9: Voters weighed in on Nov 3"><span></span></button><button type="button" data-goto="cases" aria-label="Chapter 10: How much of the boom could land here?"><span></span></button><button type="button" data-goto="next" aria-label="Chapter 11: What happens next"><span></span></button>      </nav>
+      <a class="skip-tour" href="#appendix">Skip the tour</a>
+    </div>
+    <section class="step" id="chapter-opening" data-ch="opening" aria-labelledby="h-opening" data-alt="3D map of Ohio at night. Glowing towers mark data centers; their height shows how much electricity each will use.">
+      <div class="card">
+        <span class="num">1 / 11</span>
+        <h2 id="h-opening" tabindex="-1">Ohio is building for AI</h2>
+        <div class="cap" data-src="legacy:#judg-body legacy:#scenario project:mila project:aws_wilmington project:klondike" data-derived="20,7"><p>Big tech companies are building huge <button type="button" class="term" data-term="datacenter" aria-expanded="false" aria-controls="term-pop">data centers</button> to run AI and online services, and Ohio is one of their favorite places.</p>
+<p>Each glowing tower on this map is a data center. <b>Its height is how much electricity it will use</b> — the taller, the hungrier.</p>
+<p>Our best estimate: by the early 2030s, southwest Ohio ends up with between about 1 in 20 and 1 in 7 of Ohio's data-center electricity use. Scroll to see why.</p>
+</div>
+      </div>
+    </section>
+    <section class="step" id="chapter-one" data-ch="one" aria-labelledby="h-one" data-alt="Close-up of the Trenton data-center site with a tower 250 megawatts tall and its 141-acre footprint drawn to scale.">
+      <div class="card">
+        <span class="num">2 / 11</span>
+        <h2 id="h-one" tabindex="-1">What does one look like?</h2>
+        <div class="cap" data-src="project:mila cited:eia_home" data-derived="215000,730"><p>This is Trenton's “Project Mila,” in Butler County. Its tower stands for 250 <button type="button" class="term" data-term="mw" aria-expanded="false" aria-controls="term-pop">megawatts</button> — running all month, about as much electricity as 215,000 average Ohio homes use.</p>
+<p>The footprint is drawn to scale: 141 acres. News reports say it is being built for <button type="button" class="term" data-term="aws" aria-expanded="false" aria-controls="term-pop">Amazon Web Services</button>; neither company has formally announced it.</p>
+</div>
+      </div>
+    </section>
+    <section class="step" id="chapter-columbus" data-ch="columbus" aria-labelledby="h-columbus" data-alt="The New Albany cluster near Columbus, shown as one stacked column of data centers, with rings where power use is not public.">
+      <div class="card">
+        <span class="num">3 / 11</span>
+        <h2 id="h-columbus" tabindex="-1">Most of the boom is around Columbus</h2>
+        <div class="cap" data-src="project:meta_prometheus project:google_newalbany project:vantage_newalbany project:edgeconnex_newalbany project:edged_columbus" data-derived="1000"><p>Near New Albany, east of Columbus, about 40 data centers already run and 28 more are planned or being built.</p>
+<p>This column stacks the ones with published power figures: Meta's “Prometheus” (at least 1,000 megawatts), Google and Vantage. The rings are projects whose power use isn't public.</p>
+</div>
+      </div>
+    </section>
+    <section class="step" id="chapter-ceiling" data-ch="ceiling" aria-labelledby="h-ceiling" data-alt="The AEP Ohio service area with a see-through band at its peak demand of 8 to 10.5 gigawatts, and a tower of 30 gigawatts of data-center requests rising far above it, then stepping down to 13 and 5.6 gigawatts.">
+      <div class="card">
+        <span class="num">4 / 11</span>
+        <h2 id="h-ceiling" tabindex="-1">Columbus hit a ceiling</h2>
+        <div class="cap" data-src="legacy:#p-power" data-derived="10.5"><p>In 2023 the Columbus-area power company, <button type="button" class="term" data-term="aep" aria-expanded="false" aria-controls="term-pop">AEP Ohio</button>, had requests for about 30 <button type="button" class="term" data-term="gw" aria-expanded="false" aria-controls="term-pop">gigawatts</button> of data-center power. That is roughly three times its own busiest-hour demand of 8 to 10.5 gigawatts (the see-through band). It paused new requests.</p>
+<p>Then state regulators made large data centers pay for at least 85% of the power they reserve. The requests shrank to about 13 gigawatts. In March 2026, 5.6 gigawatts were still pending.</p>
+</div>
+      </div>
+    </section>
+    <section class="step" id="chapter-southwest" data-ch="southwest" aria-labelledby="h-southwest" data-alt="Southwest Ohio's 14 counties shaded, with Duke Energy and AES Ohio service areas and the region's data-center projects.">
+      <div class="card">
+        <span class="num">5 / 11</span>
+        <h2 id="h-southwest" tabindex="-1">So builders are looking southwest</h2>
+        <div class="cap" data-src="content:regions project:aws_wilmington project:mila project:klondike project:logistix_hamilton" data-derived="14"><p>Southwest Ohio — the 14 shaded counties — gets most of its power from <button type="button" class="term" data-term="duke" aria-expanded="false" aria-controls="term-pop">Duke Energy Ohio</button> and <button type="button" class="term" data-term="aes" aria-expanded="false" aria-controls="term-pop">AES Ohio</button>.</p>
+<p>Projects are arriving: Amazon in Wilmington and, news reports say, Trenton; Meta in Piqua. A Hamilton project is paused because the city's own utility couldn't deliver the power in time. Rings mark sites whose power use isn't public — most of them.</p>
+</div>
+      </div>
+    </section>
+    <section class="step" id="chapter-wires" data-ch="wires" aria-labelledby="h-wires" data-alt="High-voltage power lines across southwest Ohio, and two retired coal plants on the Ohio River drawn as ghost towers.">
+      <div class="card">
+        <span class="num">6 / 11</span>
+        <h2 id="h-wires" tabindex="-1">Old power plants, existing wires</h2>
+        <div class="cap" data-src="project:beckjord project:zimmer manifest:transmission" data-derived="345000,1400"><p>The glowing lines are high-voltage power lines; the brightest carry 345,000 volts or more. Two retired coal plants on the Ohio River in Clermont County — Beckjord and Zimmer, about 1,400 megawatts each — still sit beside big grid connections (the ghost towers).</p>
+<p>Whether <button type="button" class="term" data-term="duke" aria-expanded="false" aria-controls="term-pop">Duke Energy Ohio</button> can deliver large amounts of new power on time is the biggest open question here.</p>
+</div>
+      </div>
+    </section>
+    <section class="step" id="chapter-gas" data-ch="gas" aria-labelledby="h-gas" data-alt="Interstate natural-gas pipelines crossing Butler and Warren counties and meeting near Lebanon.">
+      <div class="card">
+        <span class="num">7 / 11</span>
+        <h2 id="h-gas" tabindex="-1">Gas pipelines make on-site power possible</h2>
+        <div class="cap" data-src="project:lebanon project:socrates_south geo:points"><p>Big gas pipelines that run between states cross Butler and Warren counties. Seven of them link up near Lebanon.</p>
+<p>That makes it possible to build a <button type="button" class="term" data-term="onsite" aria-expanded="false" aria-controls="term-pop">power plant right next to a data center</button> instead of waiting for the grid — the approach Meta is using near Columbus.</p>
+</div>
+      </div>
+    </section>
+    <section class="step" id="chapter-water" data-ch="water" aria-labelledby="h-water" data-alt="The Ohio River, the Great Miami River and the outline of the Great Miami Buried Valley Aquifer under southwest Ohio.">
+      <div class="card">
+        <span class="num">8 / 11</span>
+        <h2 id="h-water" tabindex="-1">Water</h2>
+        <div class="cap" data-src="project:mila cited:epa_water legacy:#p-water" data-derived="140,100"><p>Data centers use water for cooling. The Trenton project has disclosed about 15.8 million gallons a year — roughly what 140 average American families use at home.</p>
+<p>The region draws on the Ohio River and the Great Miami <button type="button" class="term" data-term="aquifer" aria-expanded="false" aria-controls="term-pop">aquifer</button> (hatched; outline only). A state business group's study estimates data centers will use about 1 in 100 gallons of the water people use here by 2030, versus 8 in 100 around Columbus.</p>
+</div>
+      </div>
+    </section>
+    <section class="step" id="chapter-votes" data-ch="votes" aria-labelledby="h-votes" data-alt="City limits of Trenton, Piqua, Wilmington and Urbana outlined, where data-center measures were on the Nov 3 ballot, and Cincinnati hatched for its temporary freeze.">
+      <div class="card">
+        <span class="num">9 / 11</span>
+        <h2 id="h-votes" tabindex="-1">Voters weighed in on Nov 3</h2>
+        <div class="cap" data-src="legacy:#signals project:mila project:klondike project:aws_wilmington"><p>Outlined are cities that voted on data-center measures on Nov 3. Trenton and Piqua voted on banning data centers over 25 megawatts; Wilmington voted on four referendums about rezoning land for a second data-center project, next to Amazon's; Urbana voted on a ban over 7.5 megawatts.</p>
+<p>Certified results: Trenton and Piqua voters approved the 25-megawatt limits, and Urbana approved its 7.5-megawatt limit. Wilmington voters overturned all four rezonings. Piqua and Urbana voters also <button type="button" class="term" data-term="recall" aria-expanded="false" aria-controls="term-pop">recalled</button> city officials.</p>
+<p>Cincinnati (hatched) has a <button type="button" class="term" data-term="freeze" aria-expanded="false" aria-controls="term-pop">temporary freeze</button> on new data centers until Feb 11, 2027. This page takes no side on any vote.</p>
+</div>
+      </div>
+    </section>
+    <section class="step" id="chapter-cases" data-ch="cases" aria-labelledby="h-cases" data-alt="Parts of southwest Ohio and Northern Kentucky shaded by our odds of new data-center investment in the chosen case.">
+      <div class="card">
+        <span class="num">10 / 11</span>
+        <h2 id="h-cases" tabindex="-1">How much of the boom could land here?</h2>
+        <div class="cap" data-src="content:scenarios legacy:#scenario" data-derived="20,7,50,25,4"><p>Our middle case: by the early 2030s, southwest Ohio ends up with between about 1 in 20 and 1 in 7 of Ohio's data-center electricity use. A lower case is 1 in 50 to 1 in 25; a higher case, 1 in 7 to 1 in 4.</p>
+<p>Shading shows our <button type="button" class="term" data-term="odds" aria-expanded="false" aria-controls="term-pop">odds</button> for each part of the region in the case you pick. These are estimates, not official forecasts.</p>
+</div>
+        <div class="scen" role="group" aria-label="Pick a case">
+          <button type="button" data-scen="bypass">Lower share</button><button type="button" data-scen="base" class="on">Middle (our estimate)</button><button type="button" data-scen="capture">Higher share</button>
+        </div>
+        <div class="gauge" aria-hidden="true"><div class="gbar"><span id="gauge-fill"></span></div><div class="gl"><span>0%</span><span id="gauge-label">5–15%</span><span>25%</span></div></div>
+        <ul class="zone-key" id="zone-key"></ul>
+      </div>
+    </section>
+    <section class="step" id="chapter-next" data-ch="next" aria-labelledby="h-next" data-alt="The whole state again, with every tracked data center.">
+      <div class="card">
+        <span class="num">11 / 11</span>
+        <h2 id="h-next" tabindex="-1">What happens next</h2>
+        <div class="cap" data-src="content:dates"><p>Here's what to watch — and where to follow along. You can also explore the map yourself: tap any tower, power plant or power line to see what it is and where the data comes from.</p>
+</div>
+        <ul class="dates" id="story-dates">
+<li data-d="2026-10-01"><b>Oct 1</b> Cincinnati held an online meeting on its permanent data-center rules. The city's page has the next steps.</li><li data-d="2026-10-19"><b>Oct 19</b> A second meeting on the same rules, held in person at the Walnut Hills library.</li><li data-d="2026-11-03"><b>Nov 3</b> Election Day. Final counts are in. Trenton and Piqua voted to ban new data centers over 25 megawatts. Urbana voted to ban those over 7.5 megawatts. Wilmington voters overturned four rezonings for a second data-center project. Piqua and Urbana also recalled city officials.</li><li data-d="2026-12-17"><b>Dec 17</b> The statehouse passed <button type="button" class="term" data-term="hb176" aria-expanded="false" aria-controls="term-pop">HB 176</button>. It would halve the state tax break for new data centers, cap local tax breaks at 50%, and make each power company set special rates for data centers.</li><li data-d="2026-12-22"><b>Dec 22</b> The regional grid operator, <button type="button" class="term" data-term="pjm" aria-expanded="false" aria-controls="term-pop">PJM</button>, said its yearly auction hit the price cap and still came up 16,313 megawatts short of its target. It says data centers are the main reason demand is rising, but not the only one.</li><li data-d="2026-12-31"><b>Dec 31</b> Gov. DeWine's pause on new state tax breaks for data centers runs to the end of the year, a legislative leader says.</li><li data-d="2027-01-01"><b>About Jan 1, 2027</b> Gov. DeWine got <button type="button" class="term" data-term="hb176" aria-expanded="false" aria-controls="term-pop">HB 176</button> on Dec 21. He has 10 days, not counting Sundays, to sign or veto it. If he does neither, it becomes law. The date is our count; one outlet says Dec 28.</li><li data-d="2027-02-11"><b>Feb 11, 2027</b> Cincinnati’s temporary freeze on new data centers is set to end.</li><li data-d="2027-02-28"><b>Feb 28, 2027</b> The regional grid operator, <button type="button" class="term" data-term="pjm" aria-expanded="false" aria-controls="term-pop">PJM</button>, planned a one-time emergency power auction. Federal regulators accepted it but put it on hold until Feb 28, 2027. The fall bidding window did not open. The grid operator now wants to take bids from Mar 1 to Mar 28, if regulators approve.</li><li data-d="2027-06-16"><b>Jun 16, 2027</b> Butler County's pause on new data centers in the six townships it zones was extended in December and runs to this date.</li>        </ul>
+        <h3 class="mini">How to follow along or weigh in</h3>
+        <ul class="follow">
+<li><b>Cincinnati’s data-center rules:</b> The city held two public meetings, on Oct 1 (online) and Oct 19 (Walnut Hills library). Its page has the next steps. <a href="https://www.cincinnati-oh.gov/planning/projects/active/interim-development-control-overlay-89-data-centers-and-zoning-study/" target="_blank" rel="noopener">Open ↗</a></li><li><b>Nov 3 results:</b> Each county’s elections board posts the certified results and the exact ballot wording: <a href="https://elections.bcohio.gov/" target="_blank" rel="noopener">Butler</a> (Trenton), <a href="https://www.boe.ohio.gov/miami/" target="_blank" rel="noopener">Miami</a> (Piqua), <a href="https://www.boe.ohio.gov/clinton/" target="_blank" rel="noopener">Clinton</a> (Wilmington), <a href="https://www.boe.ohio.gov/champaign/" target="_blank" rel="noopener">Champaign</a> (Urbana).</li><li><b>State utility cases:</b> Search the state regulator’s <span class="nw">(<button type="button" class="term" data-term="puco" aria-expanded="false" aria-controls="term-pop">PUCO</button>)</span> case files for Duke Energy Ohio. <a href="https://dis.puc.state.oh.us/" target="_blank" rel="noopener">Open ↗</a></li><li><b>The statehouse bill:</b> Follow <button type="button" class="term" data-term="hb176" aria-expanded="false" aria-controls="term-pop">HB 176</button> on the Ohio Legislature site. <a href="https://www.legislature.ohio.gov/legislation/136/hb176" target="_blank" rel="noopener">Open ↗</a></li>        </ul>
+        <p class="note">This page tracks only some of Ohio’s roughly 20 local data-center ballot measures and takes no position on any of them. Results shown here are the certified counts from each county’s elections board.</p>
+        <div class="btns">
+          <button type="button" class="pbtn" id="free-go" data-free-go>Explore the map yourself</button>
+          <button type="button" class="pbtn ghost" data-print="1">Print a one-page summary</button>
+          <button type="button" class="pbtn ghost" data-level-switch="analyst">Open the Analyst version</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <aside class="panel layers a-only" id="layers-panel" aria-label="Search, layers and filters" tabindex="-1">
+    <div class="search">
+      <label class="sr" for="search">Search the map</label>
+      <input id="search" type="search" placeholder="Search projects, plants, places  ( / )" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results">
+      <ul id="search-results" role="listbox" hidden></ul>
+    </div>
+    <div class="sheet-only">
+      <h2>View</h2>
+      <div class="seg" role="group" aria-label="Arrangement">
+        <button type="button" data-arr="map" class="on" aria-pressed="true">Map</button>
+        <button type="button" data-arr="lineup" aria-pressed="false">Line up by size</button>
+      </div>
+    </div>
+    <h2>Layers</h2><div id="layer-list"></div>
+    <h2>Filters</h2>
+    <div id="filters">
+      <div class="gh">Region</div>
+      <div class="chips" role="group" aria-label="Region filter">
+        <button type="button" data-region="all" class="on" aria-pressed="true">All</button><button type="button" data-region="sw" aria-pressed="false">SW Ohio</button><button type="button" data-region="central" aria-pressed="false">Central</button><button type="button" data-region="other" aria-pressed="false">Other</button>
+      </div>
+      <div class="gh">How sure is the MW figure?</div>
+      <div class="chips" role="group" aria-label="MW basis filter">
+        <button type="button" data-basis="solid" class="on" aria-pressed="true">Disclosed</button><button type="button" data-basis="striped" class="on" aria-pressed="true">Reported</button><button type="button" data-basis="outline" class="on" aria-pressed="true">Requested</button><button type="button" data-basis="floor" class="on" aria-pressed="true">At least</button><button type="button" data-basis="none" class="on" aria-pressed="true">Not disclosed</button>
+      </div>
+    </div>
+    <h2>Scenario odds</h2>
+    <div class="lrow"><input type="checkbox" id="zones-on"><label for="zones-on">Shade sub-areas by our odds</label></div>
+    <div class="seg scen-a" role="group" aria-label="Scenario">
+      <button type="button" data-scen-a="bypass" aria-pressed="false">Lower</button><button type="button" data-scen-a="base" class="on" aria-pressed="true">Middle</button><button type="button" data-scen-a="capture" aria-pressed="false">Higher</button>
+    </div>
+    <div class="sheet-only"><h2>Legend</h2><div id="legend-sheet"></div></div>
+  </aside>
+  <button type="button" class="sheet-btn a-only" id="sheet-btn" aria-controls="layers-panel" aria-expanded="false">Search &amp; layers</button>
+  <aside class="panel inspector a-only" aria-label="Inspector" tabindex="0"><div class="insp-head"><h2>Inspector</h2><span class="insp-btns"><button type="button" class="linkbtn" id="copy-link" title="Copy a link that reopens this exact view">Copy link</button><button type="button" class="xclose" id="insp-close" aria-label="Close details and go back" title="Close ( Esc )" hidden>×</button></span></div>
+    <div id="inspector" aria-live="polite"><p class="muted">Click a tower, power plant, power line, pipeline or utility territory to see what it is and where the data comes from.</p></div></aside>
+  <aside class="panel legend a-only" aria-label="Legend" tabindex="0"><div id="legend"></div></aside>
+</main>
+
+<section id="appendix" class="appendix x-only" aria-label="Questions and answers">
+  <div class="wrap">
+    <h2>Your questions, answered</h2>
+    <div class="pqa">
+      <details data-src="#rate #p-power"><summary><span class="qt">Will a data center raise my electric bill?</span><span class="aud res">Residents</span></summary><div class="ans"><p>It can, indirectly. Here’s how:</p><ol><li>Data centers add a lot of demand to the regional grid run by <button type="button" class="term" data-term="pjm" aria-expanded="false" aria-controls="term-pop">PJM</button>.</li><li>When demand outruns supply, prices in the grid’s <button type="button" class="term" data-term="capacity" aria-expanded="false" aria-controls="term-pop">capacity auction</button> go up. The grid’s independent market monitor found data centers drove about 63% of the price increase in the 2025/26 auction.</li><li>Utilities pass those costs on to every customer’s bill.</li></ol><p>Around Columbus, state regulators made large new data centers pay for at least 85% of the power they reserve, even if they use less, to protect other customers. Whether the same protection will apply in <button type="button" class="term" data-term="duke" aria-expanded="false" aria-controls="term-pop">Duke Energy Ohio</button> territory is still unknown.</p><p>We have not found a reliable estimate of the dollar effect for Duke customers yet.</p></div></details>
+      <details data-src="site:trenton #p-water cited:epa_water" data-derived="140,100"><summary><span class="qt">How much water do they use?</span><span class="aud res">Residents</span></summary><div class="ans"><p>The Trenton project has disclosed about 15.8 million gallons a year. That is roughly what 140 average American families use at home in a year.</p><p>A state business group’s study looks ahead to 2030. It estimates data centers will then use about 1 in 100 gallons of the water people use in the Cincinnati–Dayton area. Around Columbus, it is 8 in 100. Our region draws on the Ohio River and a large underground <button type="button" class="term" data-term="aquifer" aria-expanded="false" aria-controls="term-pop">aquifer</button>.</p></div></details>
+      <details data-src="#p-policy site:piqua" data-derived="11"><summary><span class="qt">Do they pay taxes?</span><span class="aud off">Officials</span></summary><div class="ans"><p>Partly. Ohio gave data centers a <button type="button" class="term" data-term="exemption" aria-expanded="false" aria-controls="term-pop">break on sales tax</button> for their equipment. It cost the state $1.57 billion in 2025, about 11 times what was expected, so Gov. DeWine paused new breaks in May 2026.</p><p>Towns can also offer <button type="button" class="term" data-term="abatement" aria-expanded="false" aria-controls="term-pop">property-tax breaks</button>: Piqua approved a 15-year and a 30-year break for Meta’s project. Lawmakers passed <button type="button" class="term" data-term="hb176" aria-expanded="false" aria-controls="term-pop">HB 176</button> on Dec 17. It would halve the state break for new data centers and cap local breaks at 50%. Deals already signed would not change. The governor had not acted as of Dec 24.</p></div></details>
+      <details data-src="site:trenton site:wilmington #institutions"><summary><span class="qt">How many jobs do they bring?</span><span class="aud all">Residents and officials</span></summary><div class="ans"><p>Fewer permanent jobs than many people expect, and a lot of construction work for a few years. The Trenton and Wilmington projects are each expected to bring 100+ jobs. Building a large campus can take well over a thousand construction workers at its peak.</p></div></details>
+      <details data-src="project:mila project:klondike legacy:#p-policy"><summary><span class="qt">What do communities get from them?</span><span class="aud all">Residents and officials</span></summary><div class="ans"><p>Construction work for a few years and some permanent jobs — the Trenton project is expected to bring 100+ jobs. Towns can also negotiate payments: Meta pledged $8 million for Piqua’s emergency services.</p><p>How much tax a town collects depends on the tax breaks it grants. Piqua gave long property-tax breaks, and the state’s sales-tax break on equipment is paused.</p></div></details>
+      <details data-src="site:wilmington"><summary><span class="qt">What about noise?</span><span class="aud res">Residents</span></summary><div class="ans"><p>Cooling equipment and backup generators are loud. Noise has become a local issue. A federal judge ordered Wilmington to redo its rules on generator noise for the Amazon campus.</p></div></details>
+      <details data-src="#signals site:wilmington site:trenton"><summary><span class="qt">How do residents get a say?</span><span class="aud res">Residents</span></summary><div class="ans"><p>There are three main ways. Residents can speak for or against a project at public <button type="button" class="term" data-term="zoning" aria-expanded="false" aria-controls="term-pop">zoning</button> hearings. Voters can keep or overturn a council’s decision in a <button type="button" class="term" data-term="referendum" aria-expanded="false" aria-controls="term-pop">referendum</button>. And residents can write a <button type="button" class="term" data-term="charter" aria-expanded="false" aria-controls="term-pop">charter amendment</button>.</p><p>All three are in use this year. In September the Ohio Supreme Court ordered Trenton to put a ban on data centers over 25 megawatts on the Nov 3 ballot. Voters approved it, and the developer of Project Mila has sued to stop it applying there. The court kept a separate ordinance written by citizens off Wilmington’s ballot. This page does not take sides on any vote.</p></div></details>
+      <details data-src="#footer-gaps"><summary><span class="qt">What don’t we know yet?</span><span class="aud all">Everyone</span></summary><div class="ans"><ul><li>Whether Amazon formally confirms it is the company behind the Trenton project.</li><li>How much electricity most proposed sites would use.</li><li>What rules <button type="button" class="term" data-term="duke" aria-expanded="false" aria-controls="term-pop">Duke Energy Ohio</button> will set for large data centers.</li><li>Whether the governor signs <button type="button" class="term" data-term="hb176" aria-expanded="false" aria-controls="term-pop">HB 176</button>.</li></ul></div></details>
+    </div>
+
+    <h2>What do you pay for electricity today?</h2>
+    <div class="bill" data-src="#rate cited:eia_home">
+      <div class="intro"><p>If <button type="button" class="term" data-term="duke" aria-expanded="false" aria-controls="term-pop">Duke Energy Ohio</button> delivers your power, this shows what the <b>supply</b> part of your monthly bill costs at three different prices. It shows today’s prices, not a forecast. An average Ohio home uses about 846 <button type="button" class="term" data-term="kwh" aria-expanded="false" aria-controls="term-pop">kilowatt-hours</button> a month.</p></div>
+      <div class="calc">
+        <label for="kwh">Your monthly use <span class="muted">(kWh, on your bill)</span></label>
+        <div class="kwh-row"><input type="range" id="kwh-range" min="200" max="3000" step="50" value="1000" aria-label="Monthly kilowatt-hours slider"><input type="number" id="kwh" min="200" max="3000" step="50" value="1000" aria-label="Monthly kilowatt-hours"></div>
+        <div class="rows">
+          <div class="row"><span><b>Duke’s default price</b> <span class="nw">(<button type="button" class="term" data-term="standard" aria-expanded="false" aria-controls="term-pop">standard offer</button>)</span> · 10.445¢ per kWh since June 1, 2025, after a jump of more than 25%</span><b data-rate="std"></b></div>
+          <div class="row"><span><b>Average price if you shop</b> <span class="nw">(<button type="button" class="term" data-term="shop" aria-expanded="false" aria-controls="term-pop">choosing a supplier</button>)</span> · 10.5¢ (average of 126 plans, June 2026)</span><b data-rate="avg"></b></div>
+          <div class="row"><span><b>Cheapest plan you can switch to</b> · 6.19¢ (June 2026)</span><b data-rate="low"></b></div>
+        </div>
+        <p class="note">Supply part of your bill only, not delivery. Simple math on published prices, not a forecast. The average is higher than Duke’s default because it includes every plan on the market, and many cost more. Prices: Ohio Consumers’ Counsel (via WCPO-TV) and electricchoice.com, June 2026.</p>
+      </div>
+    </div>
+
+    <p class="pwho"><b>Who made this and why:</b> Jake Percy, whose research focuses on Bitcoin. This page tracks data centers because they compete for the same electricity Bitcoin miners need. It takes no position on any local vote. Data as of <b>2026-12-24</b>.</p>
+  </div>
+</section>
+
+<div class="evidence a-only" id="evidence" aria-label="Evidence library">
+  <nav class="ev-toc" aria-label="Evidence sections"><div class="wrap">
+    <button type="button" class="ev-up" id="ev-up">↑ Map</button><b>Evidence library</b>
+    <a href="#ev-judgment">Key judgment</a><a href="#scenario">Scenarios</a><a href="#layers">Five layers</a><a href="#projects">Ledger</a><a href="#zones">Sub-areas</a><a href="#institutions">Who decides</a><a href="#rate">Local bill</a><a href="#mining">Mining</a><a href="#signals">Watchlist</a><a href="#verify">Verify</a><a href="#ev-notes">Method &amp; changelog</a>
+  </div></nav>
+  <section id="ev-judgment"><div class="wrap"><div class="judgment">
+      <div class="kicker">Key Judgment</div>
+      <p id="judg-body" aria-live="polite">The AI buildout <b>very likely remains concentrated in central Ohio</b>, but southwest Ohio is <b>likely to capture a meaningful secondary share — roughly 5–15% of state data center load by the early 2030s</b> — driven by the one thing Columbus is running out of: deliverable power headroom and political permission. The binding constraints here are Duke Energy Ohio transmission timing and local opposition, <em>not</em> gas, water, or land, where the region is genuinely advantaged. Roughly even odds the region stalls at "a few campuses, no cluster" if interconnection can't match hyperscaler timelines.</p>
+      <span class="judg-shift base" id="judg-shift">Assessment stance: BASE — no confirmed triggers</span>
+      <div><span class="vstamp" id="judg-stamp">Last verified 2026-12-24</span></div>
+      <div class="changelog" id="changelog"></div>
+    </div>
+<div class="tv" style="border-color:var(--teal);background:repeating-linear-gradient(45deg,transparent,transparent 8px,rgba(60,232,208,.06) 8px,rgba(60,232,208,.06) 16px)">
+      <span class="tvtag" style="background:var(--teal)">UPDATED DEC 24 2026</span>
+      Dec 24: lawmakers passed a data-center bill on Dec 17 (<b>HB 176</b>, which absorbed HB 646). It would halve the sales-tax break for new projects, cap local abatements at 50% and make each utility file a data-center tariff. Gov. DeWine had not acted on it as of Dec 24. PJM's 2029/30 auction cleared at the cap and fell <b>16,313 MW short</b>. PUCO approved a data-center tariff for AES Ohio and ordered one for FirstEnergy; <b>Duke Energy Ohio's is still pending</b>. St. Clair Township banned data centers on Dec 7, and Butler County extended its six-township moratorium to Jun 16, 2027. The scenario odds and stance have <b>not been re-weighed</b> for these changes or the Nov 3 votes.<br><br>
+      Nov 25: the county boards have <b>certified</b> the Nov 3 local votes. Trenton (79.5%) and Piqua (66.6%) approved 25 MW bans and Urbana a 7.5 MW ban (77.3%); Wilmington voters overturned the separate ~546-acre rezoning (about 80%); Piqua recalled three commissioners and Urbana its mayor. Prologis has sued Trenton in federal court over the ban. The scenario odds and stance below have <b>not yet been re-weighed</b> for these results; that review is pending.<br><br>
+      Nov 19, since Oct 31: the Nov 3 local votes have been counted but <b>not yet certified</b> (county boards certify by Nov 24), so this assessment does not yet reflect them. Duke Energy Ohio's data-center tariff is now reported as <b>filed</b> (PUCO 26-0755-EL-ATA, Jul 27; decision pending). PJM refiled its backstop procurement Nov 9 for a Feb 28, 2027 start. HB 646 has had no lame-duck action yet. In Wilmington the Planning Commission approved the AWS site plan; the Nov 3 Wilmington referendums concerned a separate rezoning, not the AWS site (corrected). Stance stays BASE until certified results are in and the odds are reviewed.<br><br>
+      Earlier (Oct 31), since the Sep 3 refresh: <b>Project Mila's tenant has been reported as Amazon Web Services</b> (WVXU / Statehouse News Bureau, Aug 19 — press description, not yet a Prologis or AWS announcement), and AWS is also behind a <b>$4B, 471-acre campus in Wilmington</b> and a proposed <b>~$5B, 600-acre campus next to Trenton</b> (annexation withdrawn Sep 2026, to be revisited after Nov 3). <b>Meta is now on the record at Piqua</b> — the city disclosed it Aug 18 and Meta pledged $8M for emergency services. The counter-current is sharper too: the Ohio Supreme Court forced <b>Trenton's 25 MW data-center ban onto the Nov 3 ballot</b>, and Ohio has <b>~20 local data-center ballot measures</b> this fall, the most of any state (Ballotpedia). The <b>PJM emergency auction has not run yet</b>: FERC accepted it Sep 29 but suspended it to Feb 28, 2027, so the Sep 30–Oct 21 bid window did not open and new dates are not set. HB 646 remains stalled until lame duck. Stance stays <b>BASE</b>: demand pull in SW Ohio is stronger, and so is local friction.
+    </div>
+<div class="kpis">
+      <div class="kpi" style="--kc:var(--red)"><div class="v">30<small> GW</small></div><div class="l">AEP interconnection requests that froze central Ohio, Mar 2023 (vs AEP Ohio's own ~8–10.5 GW peak)</div></div>
+      <div class="kpi" style="--kc:var(--amber)"><div class="v">85<small>%</small></div><div class="l">Minimum demand data centers must pay under the PUCO-approved AEP tariff (Jul 2025)</div></div>
+      <div class="kpi" style="--kc:var(--teal)"><div class="v">8% <small>vs</small> 1%</div><div class="l">Data center share of human water consumption by 2030 — central Ohio vs Cincinnati-Dayton</div></div>
+      <div class="kpi" style="--kc:var(--slate)"><div class="v">$1.57<small>B</small></div><div class="l">2025 cost of Ohio's data center sales-tax exemption — 11× state estimates; now paused</div></div>
+      <div class="kpi" style="--kc:var(--green)"><div class="v">5–15<small>%</small></div><div class="l">Estimated SW Ohio capture of state DC load by early 2030s (this assessment)</div></div>
+    </div>
+</div></section>
+  <section id="scenario"><div class="wrap"><div class="sec-head"><span class="no">SEC 02</span><h2>Scenario Model</h2><span class="tag">Analytic bounds · ICD-203</span></div>
+    <p class="lede">The 5–15% capture figure is a <b>base case</b>, not a point forecast. Switch scenarios to see what each requires you to believe — the map's sub-area shading (Analyst map → Scenario odds) and every sub-area likelihood chip update to match. These percentages are <b>analytic estimates</b>, not sourced figures.</p>
+    <div class="seg" id="scen-seg" role="tablist" aria-label="Scenario selector">
+      <button data-scen="bypass" role="tab">Bypass</button>
+      <button data-scen="base" class="on" role="tab" aria-selected="true">Base</button>
+      <button data-scen="capture" role="tab">Capture</button>
+    </div>
+    <div class="scen-wrap">
+      <div>
+        <div class="scen-band" id="scen-band">5–15%<small id="scen-band-sub">Base case — SW Ohio capture of state DC load, early 2030s</small></div>
+        <div class="scen-believe">
+          <span class="k">What this scenario requires you to believe</span>
+          <p id="scen-believe"></p>
+        </div>
+        <div class="scen-est">Estimate — not a sourced figure · ICD-203 estimative language</div>
+      </div>
+      <div>
+        <div class="chart-title">Driving assumptions</div>
+        <ul class="scen-assume" id="scen-assume"></ul>
+      </div>
+    </div>
+</div></section>
+  <section id="layers"><div class="wrap"><div class="sec-head"><span class="no">SEC 03</span><h2>The Five Layers</h2><span class="tag">Power · Gas · Fiber · Land &amp; Water · Policy</span></div>
+    <div class="tabs brief-hide" id="tabs">
+      <button class="tab on visited" data-pane="p-power">⚡ Power<span class="unread"></span></button>
+      <button class="tab" data-pane="p-gas">◉ Gas<span class="unread"></span></button>
+      <button class="tab" data-pane="p-fiber">〰 Fiber<span class="unread"></span></button>
+      <button class="tab" data-pane="p-water">≈ Land &amp; Water<span class="unread"></span></button>
+      <button class="tab" data-pane="p-policy">§ Policy<span class="unread"></span></button>
+    </div>
+    <div class="tabpanes brief-hide">
+
+      <!-- POWER -->
+      <div class="pane on" id="p-power" data-print-title="Power">
+        <div class="pane-grid">
+          <div>
+            <h3>Central Ohio: saturated, rationed, re-priced <span class="chip verylikely">High confidence</span></h3>
+            <p>AEP Ohio froze all new data center service requests in <b>March 2023</b> after receiving <b>30+ GW of interconnection applications</b> — roughly 3× AEP Ohio's own peak demand (about 8,000–10,500 MW, per AEP Ohio). The PUCO's <b>July 9, 2025 order</b> (Case No. 24-508-EL-ATA) approved a settlement requiring data centers above 25 MW to pay for <b>at least 85% of contracted capacity</b> under 12-year agreements. Result: the speculative pipeline collapsed from ~30 GW to ~13 GW, with 5.6 GW still pending as of March 2026.</p>
+            <p>Capacity scarcity has produced improvisation — Meta and AEP asked the PUCO to reroute <b>250 MW from the idle Intel substation</b> to a Meta data center. That's how tight deliverable power is.</p>
+            <h3 style="margin-top:16px">Duke Energy Ohio: untested at hyperscale <span class="chip even">Moderate confidence</span></h3>
+            <p>No operating hyperscale campus in Duke's SW Ohio territory, and <b>no PUCO-approved Duke data-center tariff</b> (a proposal is pending; see below). Corporate parent is deep in the game — <b>7.6 GW of executed data center agreements</b> plus 7.8 GW late-stage pipeline — but concentrated in the Carolinas/Indiana. Ohio capex plan: ~$3.25B, a modest slice of its $103B national program. <b>HB 176</b>, passed Dec 17, 2026 and awaiting the governor's decision, would make each utility file a data-center tariff within 60 days.</p>
+            <div class="callout"><span class="k">Update Dec 2026 — filed, still not approved</span>Duke Energy Ohio's proposed data-center tariff ("Rate DC") is reported as <b>PUCO case 26-0755-EL-ATA, filed Jul 27, 2026</b>: it would apply to loads of 25 MW or more (or $10M+ of Duke wire work), with minimum bills of <b>60–85% of reserved capacity</b> set per contract, 10–20-year contracts, tiered collateral, and new load only. Comments closed Oct 22 and replies Nov 12; <b>no PUCO decision as of Dec 23</b>. In December PUCO approved a data-center tariff for AES Ohio and ordered one for FirstEnergy, each with an 85% minimum bill, so AEP, AES and FirstEnergy territory now have terms and Duke's does not. Sources: Ohio Capital Journal (Dec 23, 2026), The Cincinnati Exchange (Sep 25, 2026) and an industry large-load tariff tracker; the docket itself could not be opened for this build, so confirm terms on PUCO DIS. (The earlier Dec 2025 aggregator claim remains uncorroborated.)</div>
+            <div class="correction"><span class="k">Correction — added v6.1 (Sep 28, 2026)</span>Earlier versions called 9.4 GW "Ohio's peak load." That figure matches <b>AEP Ohio's</b> service-territory peak (AEP Ohio: "between approximately 8,000 and 10,500 MW," news release 2/13/26), not the state's. Ohio's statewide non-coincident summer peak was <b>29,308 MW in 2019</b> (PUCO staff long-term forecast, 2021). The 30 GW request figure is unchanged; the comparison is now to AEP Ohio's own peak.</div>
+            <div class="correction"><span class="k">Correction to earlier assessment — added v3</span>Prior versions implied SW Ohio has transmission <em>headroom by default</em>. PJM data contradicts that. <b>DEOK — the Duke Energy Ohio &amp; Kentucky zone — is a separately-modeled Locational Deliverability Area</b>, and Duke Energy Kentucky's own filing at the KY PSC (Case No. 2024-00285) states the DEOK zone <b>"has separated in three (3) of the last five (5) PJM BRAs, demonstrating that the zone is capacity constrained"</b> and, with announced retirements, likely will remain so. DEOK also cleared above the RTO price in the 2024/2025 BRA. <b>Implication:</b> SW Ohio is not an empty-grid story — it is a constrained zone that has not yet been asked to absorb hyperscale load. This strengthens the behind-the-meter gas case and weakens any "just plug into Duke" assumption.</div>
+            <div class="tv" style="border-color:var(--teal)"><span class="tvtag" style="background:var(--teal)">UPDATE DEC 2026</span>The 2029/30 Base Residual Auction (results Dec 22, 2026) cleared at the <b>$337.83/MW-day cap</b> across the region and still came up <b>16,313 MW short</b> of the reliability requirement, more than double the last gap. Reserve margin: 8.0% against a 20.4% target. PJM says the shortfall comes from rising load, "driven primarily but not entirely by data center development," and from fewer resources offered. It expects to meet demand under normal conditions, with a growing risk of falling short at other times. Systemwide, not SW-Ohio-specific. <span class="src">SOURCE: PJM Inside Lines (12/22/26) · Quartz (12/23/26)</span></div>
+            <div class="tv" style="border-color:var(--teal)"><span class="tvtag" style="background:var(--teal)">UPDATE SEP 2026</span>The 2028/29 Base Residual Auction actually ran July 14, 2026 — <b>the number of constrained LDAs was zero</b>; DEOK cleared at the flat RTO price of $325/MW-day along with everyone else, a decrease from $333.44 the year before. <b>This does not overturn the structural finding</b> — Duke Kentucky's own testimony describes a multi-year pattern, and one clean auction doesn't erase it — but it is the most current data point and should be weighted accordingly. More consequential: PJM's own reserve margin came in at 14.7%, <b>6,831 MW short</b> of the reliability requirement, and PJM has called a rare <b>emergency Reliability Backstop procurement</b> (FERC Docket ER26-3380; FERC accepted it Sep 29 but suspended it to Feb 28, 2027, so the planned Sep 30–Oct 21 bid window did not open; PJM now proposes to take bids Mar 1–28, 2027, if FERC approves) explicitly to patch the gap left by data-center-driven load growth. This is a systemwide signal, not SW-Ohio-specific, but it is the clearest evidence yet that the supply-demand math this whole assessment rests on is tightening in real time. <span class="src">SOURCE: PJM 2028/29 BRA Report (7/14/26) · Avalon Energy Services market update (7/24/26) · PJM answer in ER26-3380 (9/10/26) · FERC order in ER26-3380 (9/29/26) · PJM Inside Lines (9/30/26)</span></div>
+          </div>
+          <div>
+            <div class="chartbox">
+              <div class="chart-title">AEP Ohio DC interconnection pipeline (GW)</div>
+              <div class="hbar" id="ch-queue"></div>
+              <div class="chartnote">Post-tariff collapse = the 85% minimum-demand rule filtering speculation. Sources: PUCO, Signal Ohio, trade press.</div>
+            </div>
+            <div class="chartbox">
+              <div class="chart-title">Duke Energy — contracted DC load, companywide (GW)</div>
+              <div class="hbar" id="ch-duke"></div>
+              <div class="chartnote">Q1 2026 earnings. Companywide, NOT Ohio-specific — Ohio remains a small share. PJM context: data centers drove ~63% of the 2025/26 capacity auction price increase (Monitoring Analytics).</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GAS -->
+      <div class="pane" id="p-gas" data-print-title="Gas">
+        <div class="pane-grid">
+          <div>
+            <h3>SW Ohio's strongest under-appreciated card <span class="chip verylikely">BTM viable — very likely</span></h3>
+            <p>Ohio law now enables the workaround to grid delays: <b>behind-the-meter (BTM) gas generation</b>, sited through the OPSB's fast Letter of Notification track. Precedents: the <b>200 MW Socrates South</b> plant (Will-Power OH / Williams, serving Meta affiliate Sidecat) was approved <b>June 9, 2025</b> — dedicated to one customer, not grid-connected — and the <b>350 MW Apollo</b> facility in Wood County, filed Nov 5, 2025, was approved in early Feb 2026 with no public hearing. Newer central Ohio plants (a 250 MW Licking County plant approved Jun 2026; PowerConneX and EdgeConneX plants in OPSB hearings this fall) went through the slower full-certificate track instead. <b>No behind-the-meter gas filing has been found in Butler, Warren, Clermont or Hamilton counties as of Nov 19, 2026.</b></p>
+            <p>Southwest Ohio sits on the <b>Texas Eastern (Enbridge) mainline corridor</b> crossing Butler and Warren counties, anchored by the <b>Lebanon Hub</b> (~39.43°N, 84.21°W) — a long-established interstate trading and interconnection point with Texas Gas Transmission. Midstream operators are explicitly targeting the region: the <b>Borealis Project</b> (Boardwalk's Texas Gas Transmission) aims to serve rising gas demand in southwestern Ohio, Indiana, and Kentucky, much of it tied to new power generation. Boardwalk slimmed it down in Oct 2026 to target regional demand rather than Gulf export markets; it plans FERC pre-filing in 4Q26–1Q27 and service in 4Q 2029. No FERC docket exists yet.</p>
+            <div class="callout"><span class="k">Source conflict — resolved Nov 2026</span>Earlier sources split between Tennessee Gas Pipeline and Boardwalk's Texas Gas Transmission. Boardwalk's own project page names Texas Gas Transmission. Kinder Morgan's Tennessee Gas has a separate concept through Ohio, Kentucky and Tennessee around 2030, with no SW Ohio data-center tie found.</div>
+          </div>
+          <div>
+            <div class="chartbox">
+              <div class="chart-title">Behind-the-meter gas precedents (MW)</div>
+              <div class="hbar" id="ch-btm"></div>
+              <div class="chartnote">Judgment: BTM gas in Butler/Warren/Clermont is very likely technically and regulatorily viable. Firm transport contracts, not molecules, are the negotiation. Scale ceiling: SB Energy's Piketon project — 10 GW compute / 9.2 GW new gas / $4.2B AEP transmission (AEP's figure; DOE and SB Energy now cite $5B+). Reuters reported in Nov 2026 that the timeline is unchanged despite SoftBank's turbine-deposit losses.</div>
+            </div>
+            <div class="callout"><span class="k">Why it matters here</span>Every SW Ohio delivery-timing problem (Hamilton's paused 240 MW; Mila's 250 MW on Duke's schedule) has a BTM answer with a ~1-year siting clock. This is the mechanism by which the region routes around Duke's untested interconnection process.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FIBER -->
+      <div class="pane" id="p-fiber" data-print-title="Fiber">
+        <div class="pane-grid">
+          <div>
+            <h3>Honest read: Columbus wins this layer <span class="chip verylikely">High confidence</span></h3>
+            <p>Columbus sits at the crossroads of Midwest long-haul fiber. Zayo's AI buildout reinforces it: a new <b>Columbus–Indianapolis</b> route (under construction, Apr 2026) and a <b>Chicago–Columbus</b> route (in development), on top of an existing direct <b>Columbus–Ashburn</b> route. Cincinnati sits on legacy north–south routes (Chicago–Louisville–Atlanta along I-75/I-71) with 26 local data centers — but no carrier is naming it an AI interconnection hub.</p>
+            <h3 style="margin-top:16px">Does latency disqualify SW Ohio? No.</h3>
+            <p><b>Training</b> concentrates where power is plentiful and fiber gets built <em>to the site</em> — with owned dark fiber on a direct path, distance largely stops mattering. <b>Inference</b> favors dense interconnection ecosystems (Cologix/Lambda's Columbus AI clusters). Implication: SW Ohio competes for <b>training and single-tenant hyperscale</b>, not multi-tenant colo interconnection. A Trenton or Clermont campus is 30–50 fiber-route-miles from Cincinnati metro rings — a priceable problem, not a disqualifier.</p>
+          </div>
+          <div>
+            <div class="chartbox">
+              <div class="chart-title">Workload vs siting driver — schematic</div>
+              <div class="hbar" id="ch-fiber"></div>
+              <div class="chartnote">Qualitative weighting from carrier planning commentary (Zayo): training = power-led siting; inference = interconnection-led siting. SW Ohio's realistic lane is the top row.</div>
+            </div>
+            <div class="callout"><span class="k">Marker</span>Watch for any announced long-haul route or dark-fiber build terminating in Butler/Warren counties — that would be a leading indicator a hyperscale tenant has committed. None found as of Nov 19, 2026.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WATER -->
+      <div class="pane" id="p-water" data-print-title="Land &amp; water">
+        <div class="pane-grid">
+          <div>
+            <h3>Water: a quantifiable SW Ohio advantage <span class="chip verylikely">High confidence</span></h3>
+            <p>Ohio Chamber Foundation (Jun 2026): by 2030, data centers take <b>8% of central Ohio's human water consumption</b> vs <b>1% in Cincinnati-Dayton</b> — and 0.25–0.5% of total availability vs under 0.1%. Central Ohio's stress is documented: Ohio EPA projects industrial water demand <b>+120% (2021–2050)</b> with potential shortfalls; Columbus raised water rates <b>18% in 2026</b>, plans another 18% in 2027, and has proposed a surcharge on its ~426 largest users; MORPC flags <b>groundwater subsidence</b> as serious and worsening. SW Ohio draws on two large sources: <b>Ohio River intakes</b> (Greater Cincinnati Water Works) and the <b>Great Miami Buried Valley Aquifer</b> — with the Miami Conservancy District already pushing withdrawal-planning governance.</p>
+            <h3 style="margin-top:14px">Land: county by county</h3>
+            <p><b>Butler:</b> the anchor — Prologis bought Trenton's 141-acre industrial park for $7.78M (Oct 2025) for a 1–1.5M sq ft hyperscale campus. <b>Warren:</b> no confirmed project; asset is the Lebanon gas hub + I-75/I-71 land. <b>Clermont:</b> Beckjord (1,400+ ac) and Zimmer riverfront sites with legacy interconnection — but Clermont County sued in federal court under RCRA (Sep 24, 2026) over Beckjord coal ash above the county wellfield, while the owners seek a $13.5M sale. A small developer, Crane Data Centers, has pitched a ~300 MW campus on land next door; Pierce Township's moratorium runs to May 31, 2027, and no application has been filed. <b>Boone/Kenton (NKY):</b> no confirmed project, but KY HB 775 puts both in the top incentive tier ($450M threshold, 50-yr equipment exemption).</p>
+          </div>
+          <div>
+            <div class="chartbox">
+              <div class="chart-title">DC share of regional human water consumption, 2030 proj.</div>
+              <div class="hbar" id="ch-water"></div>
+              <div class="chartnote">Ohio Chamber Foundation, "Water Readiness and Data Centers," June 2026. The 8× differential is the cleanest structural argument in SW Ohio's favor.</div>
+            </div>
+            <div class="callout"><span class="k">Wildcard next door</span>An AES Ohio filing to PJM (Feb 3, 2026) shows a data center in <b>Adams County</b> ramping from 100 MW in 2028 to <b>~1,300 MW by 2032</b> — more than 20× the county's own consumption — at the former Buck Canyon landfill near the retired Stuart plant (developer entity 68 Yards LLC). County officials say <b>AWS is evaluating ~1,000 acres</b> (a $10B figure attributed to AWS); AWS has not announced it.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- POLICY -->
+      <div class="pane" id="p-policy" data-print-title="Policy">
+        <div class="pane-grid">
+          <div>
+            <h3>Tailwind → headwind in 12 months <span class="chip verylikely">High confidence</span></h3>
+            <p>Ohio's exemption ($100M investment + $1.5M payroll threshold) blew past projections — <b>$554.9M in 2024, $1.568B in 2025</b> vs ~$133–142M/yr estimated. Google, Meta, and Amazon each hold ~<b>$600M</b> exemptions over 40 years; total commitments <b>$2.3B+</b>. Gov. DeWine <b>paused new exemptions in May 2026</b> pending the Joint Data Center Committee's review. A bill passed Dec 17 would replace the pause with a conditional 50% break (below).</p>
+            <p><b>The real legislative vehicle turned out to be HB 646</b>, not the HB 957 / SB 374 repeal bills. HB 646 began in January as a simple 13-member Data Center Study Commission and passed the House <b>unanimously</b>. After Select Committee hearings in May–June, it was rewritten into a full regulatory package: a substitute bill would cut the state sales-tax exemption from <b>100% to 50%</b> (up to 75% for brownfield or self-generating projects), cap new <b>local</b> property-tax abatements at 50%, require <b>surety bonds</b> to back local incentive deals, terminate new "megaproject" tax breaks, and — notably — <b>require PUCO to establish a statewide data-center electric rate class</b>, which is precisely the mechanism the Base scenario assumes extends AEP-style protections to Duke territory. The Senate Energy Committee reported the substitute out <b>June 10, 2026</b>, but the full package <b>stalled before a floor vote</b> as chambers clashed over the incentive cut. <b>The General Assembly then recessed until November 2026</b>, with leadership saying further action on HB 646 was expected then. <b>Sep 2026:</b> the legislature returns Sep 30 for a one-day special session on a gas-tax holiday — data centers are not on the published agenda; Senate President McColley dismissed a call for a statutory data-center moratorium, noting DeWine's exemption pause already runs <b>through year-end</b>. HB 957 (Rader) and SB 374 (Smith/Blessing) — full repeals effective 10/1/26 and 10/1/27 respectively — remain pending in committee as the harder-line alternative if HB 646 fails to advance. <b>Nov 2026:</b> lame duck has begun (the House met Nov 18; sessions are scheduled Dec 2, Dec 9 if needed, and Dec 16). As of Nov 19 the legislature's site records no action on HB 646 since June 10; leaders have not ruled out taking it up, and Speaker Huffman called it a good bill that still needs work.</p>
+            <p><b>Dec 17, 2026: passed, as HB 176.</b> The Senate passed HB 646 21–11 late on Dec 16. The House then moved the text into <b>HB 176</b> and passed that 53–40 before 4 a.m. For new data centers, HB 176 would make a <b>50% sales-tax break automatic</b> if they offset their power use or build on brownfields, former coal mines or vacant sites; cap local property-tax abatements at 50%, with none for sites under 25 MW; collect at least $25,000 per MW a year from sites that take an abatement; make many loads above 100 MW offset the power they draw; have each utility file a data-center tariff; require quarterly water reports; and bar officials from signing NDAs. <b>Existing exemption agreements are not touched.</b> Opponents say it locks in tax breaks and was rushed. It reached Gov. DeWine on Dec 21, and he has 10 days, not counting Sundays, to sign or veto it; otherwise it becomes law. <b>No decision was reported as of Dec 24.</b> <span class="src">SOURCE: Statehouse News Bureau (12/17/26) · Ohio Capital Journal (12/17 and 12/23/26) · WTAP (12/22/26) · Sidney Daily News (12/21/26)</span></p>
+            <p>The statewide constitutional <b>ban failed for 2026</b> — Conserve Ohio gathered ~70k of 413k signatures by July 1 and now targets the <b>2027 ballot</b>. Marker: their third-strongest county was <b>Butler (4,030 signatures)</b>. Local friction is real: Hamilton's packed council chambers, Trenton's fight through a unanimous site-plan approval, and <b>Cincinnati's own IDC #89</b> freezing DC development in most commercial/industrial zones since Feb 2026.</p>
+          </div>
+          <div>
+            <div class="chartbox">
+              <div class="chart-title">Exemption cost vs estimate ($M / yr)</div>
+              <div class="hbar" id="ch-tax"></div>
+            </div>
+            <div class="chartbox">
+              <div class="chart-title">Policy timeline</div>
+              <div class="timeline">
+                <div class="tl-item red"><div class="d">Mar 2023</div><div class="t">AEP freezes new DC connections</div><div class="s">30+ GW of requests vs AEP Ohio's ~8–10.5 GW peak</div></div>
+                <div class="tl-item teal"><div class="d">Jul 9 2025</div><div class="t">PUCO approves AEP data center tariff</div><div class="s">85% minimum demand, 12-yr terms · 24-508-EL-ATA</div></div>
+                <div class="tl-item"><div class="d">Nov 2025 →</div><div class="t">Local backlash wave</div><div class="s">Hamilton, Trenton, Jerome Twp, Lordstown, 12+ city moratoria</div></div>
+                <div class="tl-item red"><div class="d">Feb 11 2026</div><div class="t">Cincinnati enacts IDC #89</div><div class="s">DC zoning freeze; 9-month extension considered</div></div>
+                <div class="tl-item"><div class="d">Mar 2026</div><div class="t">SB Energy / DOE Piketon announced</div><div class="s">10 GW compute, 9.2 GW gas, dedicated rate structure</div></div>
+                <div class="tl-item red"><div class="d">May 2026</div><div class="t">DeWine pauses new tax exemptions</div><div class="s">After 2025 cost hits $1.57B — 11× estimates</div></div>
+                <div class="tl-item teal"><div class="d">Jul 1 2026</div><div class="t">Statewide ban fails to qualify</div><div class="s">~70k of 413k signatures; retargeting 2027 ballot</div></div>
+                <div class="tl-item"><div class="d">Jun 10 2026</div><div class="t">HB 646 substitute clears Senate Energy Cmte</div><div class="s">50-75% exemption cut, PUCO rate class, 50%-capped local abatements — then stalls</div></div>
+                <div class="tl-item teal"><div class="d">Jul 14 2026</div><div class="t">PJM 2028/29 BRA clears at cap</div><div class="s">$325/MW-day, zero constrained LDAs — DEOK did not separate this round</div></div>
+                <div class="tl-item red"><div class="d">Sep 2026</div><div class="t">PJM emergency Reliability Backstop Auction</div><div class="s">One-time procurement to patch a 6,831 MW shortfall driven by data-center load; FERC accepted but suspended it Sep 29 (effective Feb 28, 2027), bidding delayed</div></div>
+                <div class="tl-item"><div class="d">Dec 17 2026</div><div class="t">HB 176 passes, absorbing HB 646</div><div class="s">50% exemption with conditions, 50%-capped abatements, a tariff from every utility — awaiting Gov. DeWine</div></div>
+                <div class="tl-item red"><div class="d">Dec 22 2026</div><div class="t">PJM 2029/30 BRA clears at cap</div><div class="s">$337.83/MW-day and 16,313 MW short of the reliability requirement</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h3 style="margin-top:22px;border-top:1px solid var(--rule);padding-top:18px">The Competitor Set Is Not Just Columbus <span class="chip verylikely">High confidence</span></h3>
+        <p>SW Ohio's real rivals are <b>across two state lines</b>. Indiana and Kentucky pair vertically integrated utilities — which can build generation for load, unlike Ohio's wires-only model — with incentive regimes Ohio has just paused. The arbitrage is not hypothetical: this dashboard's own Boone/Kenton and Maysville entries are the leading edge of it, and Indiana has already absorbed roughly <b>$26B and 4.6 GW of AWS commitment alone</b>.</p>
+        <div class="tbl-shell" style="margin-top:12px">
+        <table class="xtbl">
+          <thead><tr><th></th><th class="oh">Ohio</th><th class="ky">Kentucky</th><th class="inx">Indiana</th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="rowlbl">Incentive posture</td>
+              <td><b>PAUSED.</b> Sales-tax exemption ($100M / 3yr + $1.5M payroll) suspended by Gov. DeWine May 2026 pending Joint Data Center Committee review. <b>HB 646</b> — the real vehicle — nearly passed with a 50–75% exemption cut, a statewide PUCO data-center rate class, and 50%-capped local abatements, but stalled in June. It passed Dec 17 as <b>HB 176</b>, with a conditional 50% break for new projects, and awaits Gov. DeWine's decision (none reported as of Dec 24). HB 957 / SB 374 (full repeal) were still in committee at last check (Nov 19).</td>
+              <td><b>OPEN.</b> HB 775 (2025) extended the sales-and-use exemption statewide. Boone &amp; Kenton in top tier: <b>$450M minimum investment</b> → 50-year equipment exemption.</td>
+              <td><b>OPEN STATE INCENTIVE, BUT FRICTION AT THE METRO LEVEL.</b> IC § 6-2.5-15 exempts equipment <em>and electricity</em>; thresholds $25M–$150M by county population, &gt;$750M unlocks 50 years. HB 1333's farmland/zoning-override language <b>died in the Senate</b>, but its 1% local revenue-share idea was folded into <b>enacted HB 1210</b>. Critically: <b>Marion County (Indianapolis) passed a binding moratorium 23–1 on Aug 10, 2026</b> — no new data center construction through Dec 31, 2027, existing approvals grandfathered — and Valparaiso is advancing its own. Even Indiana's flagship metro has hit a local wall; the state incentive stays open, the welcome mat at the county level does not.</td>
+            </tr>
+            <tr>
+              <td class="rowlbl">Utility model</td>
+              <td><b>Restructured / wires-only.</b> Duke Ohio &amp; AEP Ohio cannot own generation. Load growth must clear PJM. <b>DEOK is a constrained LDA</b> (see Power layer).</td>
+              <td><b>Vertically integrated.</b> Duke Energy Kentucky can build generation for load — a structural speed advantage. Historically an FRR entity; filed at KY PSC (2024-00285) to move to PJM RPM auctions.</td>
+              <td><b>Vertically integrated</b> (NIPSCO, AES Indiana, I&amp;M). AWS's northern Indiana expansion is explicitly sited in NIPSCO territory.</td>
+            </tr>
+            <tr>
+              <td class="rowlbl">Notable wins</td>
+              <td>Meta "Prometheus" New Albany (&gt;1 GW); Google (250 MW); Vantage (192 MW); SB Energy Piketon (10 GW compute announced 3/2026). <b>All central/southern — none in SW Ohio.</b></td>
+              <td>No confirmed hyperscale in Boone/Kenton. Maysville (Mason Co.) 2,000+ acre six-building complex proposed, backer undisclosed.</td>
+              <td><b>AWS "Project Rainier," New Carlisle</b> — $11B, 1,200 acres, 2.2 GW / 30 buildings; construction began 9/2024. Plus a <b>$15B, 2.4 GW</b> northern Indiana expansion (11/2025) → ~$26B / 4.6 GW total. <b>Google Fort Wayne "Project Zodiac"</b> ~$2B, 12 buildings. <b>Meta Jeffersonville</b> $800M / 700k sq ft.</td>
+            </tr>
+            <tr>
+              <td class="rowlbl">Read</td>
+              <td colspan="3" style="color:var(--ink)"><b>Ohio paused its incentive at the exact moment its two neighbors kept theirs open and can build generation faster — but opposition is now a three-state phenomenon, not an Ohio problem.</b> Indianapolis just proved that even the most aggressive incentive state will hit a county-level wall once a metro area organizes. Kentucky's Boone/Kenton tier sits <em>15 miles from downtown Cincinnati</em> and has, notably, drawn <b>no confirmed project and no visible local opposition yet</b> — it is untested in both directions. If a hyperscaler wants the Cincinnati labor shed and CVG logistics without Ohio's policy risk, it does not need to leave the metro — it needs to cross a river. <span class="chip even" style="margin-left:6px">Roughly even odds the next metro-area hyperscale announcement is on the Kentucky side</span></td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="tv"><span class="tvtag">TO VERIFY</span>Whether Indiana's HB 1333 PILOT amendment passed the Senate (it sat in Senate Utilities without a hearing as of Feb 2026), and whether Gov. DeWine signs or vetoes HB 176. <span class="src">VERIFY AT: Indiana General Assembly bill tracker (iga.in.gov) → HB 1333 · Ohio Legislature (legislature.ohio.gov) → HB 176 status</span></div>
+      </div>
+
+    </div>
+</div></section>
+  <section id="projects"><div class="wrap"><div class="sec-head"><span class="no">SEC 04</span><h2>Verified Project Ledger</h2><span class="tag" id="tblcount"></span></div>
+    <p class="lede">Only projects verifiable in the research base. Load figures shown only where sourced — note the asymmetry: <b>only one SW Ohio project (Trenton's Mila, 250 MW) has a disclosed load;</b> Hamilton's 240 MW is a request and Piqua's ~180 MW is press-reported. The rest of the region's pipeline is measured in acres, not megawatts.</p>
+    <div class="asym brief-keep">
+      <div class="asym-head"><h3>Megawatts vs Acres</h3><span class="chip verylikely">The asymmetry IS the finding</span></div>
+      <p class="asym-note">Central Ohio's pipeline is disclosed in <b>megawatts</b>. Southwest Ohio's is mostly disclosed in <b>acres</b> — or not at all. Only Mila (250 MW, disclosed Mar 2026) has a disclosed load; Hamilton's 240 MW is a request and Piqua's ~180 MW is press-reported and unconfirmed. Until the other developers or tenants file with OPSB or PJM, most of the region's pipeline cannot be measured in the unit that actually determines grid impact, tax value, or job counts. <b>No MW figures are estimated for undisclosed projects below.</b></p>
+      <svg id="asym-svg" viewBox="0 0 900 340" role="img" aria-label="Comparison of disclosed megawatts in central Ohio versus undisclosed acreage in southwest Ohio"></svg>
+      <div class="asym-legend">
+        <span>◼ Disclosed MW (sourced)</span>
+        <span>▨ Undisclosed load — acreage only</span>
+        <span>▨ Undisclosed load — no acreage disclosed</span>
+        <span style="color:var(--amber-deep)">Bars are not comparable across panels — different units by necessity</span>
+      </div>
+    </div>
+    <div class="filters brief-hide" id="tfilters">
+      <button class="btn on" data-f="all">All Regions</button>
+      <button class="btn" data-f="sw">Southwest OH</button>
+      <button class="btn" data-f="central">Central OH</button>
+      <button class="btn" data-f="other">Other OH / Regional KY</button>
+      <span style="flex:1"></span>
+      <button class="btn on" data-s="all">All Statuses</button>
+      <button class="btn" data-s="Proposed">Proposed</button>
+      <button class="btn" data-s="Paused">Paused</button>
+    </div>
+    <div class="tbl-shell brief-hide">
+      <table>
+        <thead><tr><th>Project / Operator</th><th>Location</th><th>Status</th><th>Est. Load</th><th>Notes</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="tbl-foot">Context excluded from ledger: Meta's 20-year PPA for 2.1+ GW of Vistra nuclear output (Davis-Besse / Perry fleet) — supply agreement, not a facility.</div>
+    </div>
+</div></section>
+  <section id="zones"><div class="wrap"><div class="sec-head"><span class="no">SEC 05</span><h2>Best-Positioned Sub-Areas</h2><span class="tag">Geographic synthesis · 5 zones</span></div>
+    <div class="cards brief-hide">
+      <div class="zone" data-n="Z1">
+        <h4>Trenton–Middletown Corridor</h4>
+        <div class="coord">BUTLER CO · 39.481°N 84.457°W · I-75 / GREAT MIAMI</div>
+        <span class="chip likely" id="zc-Z1">Likely — first true hyperscale campus in Greater Cincinnati</span>
+        <p>The proven anchor. Project Mila is past zoning with a committed institutional developer (Prologis, targeting 10 GW nationally), an on-site substation, and 2028–29 delivery. Duke transmission, aquifer water, freight rail, I-75.</p>
+        <div class="watch"><b>Watch:</b> tenant now <b>reported as AWS</b> (Aug 2026 press). Formal confirmation closes it. Also: Trenton's 25 MW ban (approved Nov 3, 79.5%, certified) and Prologis's federal suit arguing it cannot apply to Mila and the ~600-acre AWS site next to Trenton, where the annexation was withdrawn and St. Clair Township banned data centers on Dec 7, 2026.</div>
+      </div>
+      <div class="zone" data-n="Z2">
+        <h4>Hamilton (Municipal Utility)</h4>
+        <div class="coord">BUTLER CO · ~39.42°N 84.51°W · UNIVERSITY BLVD</div>
+        <span class="chip even" id="zc-Z2">Roughly even odds project revives in modified form within 24 mo</span>
+        <p>More interesting than it looks: one of the few Ohio cities running its own electric utility (gas plant + four hydro stations) — a municipal counterparty that negotiates outside PUCO tariff politics. Paused on a ~240 MW delivery gap, likely solvable via a BTM gas partner.</p>
+        <div class="watch"><b>Watch:</b> results of Hamilton's second feasibility study; any Williams-style BTM partnership.</div>
+      </div>
+      <div class="zone" data-n="Z3">
+        <h4>Clermont Riverfront Brownfields</h4>
+        <div class="coord">BECKJORD 38.94°N 84.29°W · ZIMMER 38.87°N 84.23°W</div>
+        <span class="chip unlikely" id="zc-Z3">Unlikely to host a top-tier tenant before remediation clarity (2029+)</span>
+        <p>Highest theoretical ceiling, longest timeline. Retired-plant interconnection (Beckjord 1,433 MW; Zimmer 1,300 MW), direct Ohio River water, existing Duke switchyard. But Beckjord carries active RCRA litigation and coal ash above the county wellfield. Zimmer is cleaner on paper and undermarketed — the site to watch hardest for a repowering-plus-compute play.</p>
+        <div class="watch"><b>Watch:</b> RCRA suit outcome; any Vistra announcement at Zimmer.</div>
+      </div>
+      <div class="zone" data-n="Z4">
+        <h4>Dayton-North I-75 Corridor</h4>
+        <div class="coord">PIQUA 40.14°N · SIDNEY 40.28°N · SPRINGFIELD 39.92°N · WILMINGTON 39.44°N</div>
+        <span class="chip verylikely" id="zc-Z4">Very likely — already materializing, not just priced in</span>
+        <p><b>Updated Sep 2026:</b> this zone graduated from "proposals" to "confirmed" the hard way. Piqua's 607-acre "Project Klondike" was approved by emergency resolution under an NDA that hid the operator even from city officials — until investigative outlet Hunterbrook traced it to <b>Meta</b> via a Nevada corporate filing. That is a real hyperscaler build on the Great Miami aquifer, not a speculative filing. Sidney, Springfield, and Wilmington remain earlier-stage, but the corridor's thesis no longer needs "collectively significant" hedging for at least one node. <b>Sep 28:</b> Meta is now on the record at Piqua (city disclosure Aug 18, $8M pledge), and <b>Wilmington is an AWS campus</b> ($4B, nine buildings, 471 acres, zoned Aug 2025). Two named hyperscalers now sit in this corridor. Both sites face live legal and ballot fights. Sidney's data-center petitions head to a special election after an Ohio Supreme Court ruling.</p>
+        <div class="watch"><b>Watch:</b> how Piqua's 25 MW ban (approved Nov 3, 66.6%, with three commissioners recalled) applies to Klondike, which the city calls unclear, and what the new commission does after tabling a water contract for it on Dec 8; Wilmington's Nov 3 vote overturning a separate ~546-acre rezoning (not the AWS site); Urbana's 7.5 MW ban (77.3%) and Thor Equities' pending federal suit after it withdrew a settlement proposal on Nov 17; Wilmington's AWS site plan (approved by the Planning Commission in Nov 2026); whether the NDA-then-investigation pattern repeats at Sidney/Springfield; Miami Conservancy District withdrawal rules as multiple sites draw the same aquifer.</div>
+      </div>
+      <div class="zone" data-n="Z5">
+        <h4>Boone / Kenton Counties, NKY</h4>
+        <div class="coord">CVG ORBIT · ~39.05°N 84.66°W · DUKE ENERGY KENTUCKY</div>
+        <span class="chip likely" id="zc-Z5">More likely than not: a 100 MW+ announcement within 3 years</span>
+        <p>Zero confirmed projects — but top-tier KY HB 775 eligibility ($450M threshold, 50-year exemption), a vertically integrated utility that can actually build generation for load (unlike Ohio's wires-only model), and CVG logistics/fiber. Ohio's incentive pause creates a live cross-river arbitrage.</p>
+        <div class="watch"><b>Watch:</b> Ohio exemption pause duration; any Duke Energy Kentucky large-load filing at the KY PSC.</div>
+      </div>
+    </div>
+</div></section>
+  <section id="institutions"><div class="wrap"><div class="sec-head"><span class="no">SEC 06</span><h2>Who Actually Decides</h2><span class="tag">Institutional terrain</span></div>
+    <p class="lede">Geography doesn't site data centers — <b>institutions do.</b> A megasite with power and water still dies in a township trustee meeting, and a marginal site closes when a port authority structures the financing. This is the actor map for southwest Ohio, grouped by the lever each one pulls.</p>
+    <div class="lanes brief-hide">
+
+      <div class="lane">
+        <div class="lane-hd"><span class="ln" style="background:var(--amber)">Power</span><h4>Who can deliver electrons</h4><span class="why">Constraint: interconnection timing</span></div>
+        <div class="actors">
+          <div class="actor"><h5>Duke Energy Ohio</h5><div class="ctl">Wires-only distribution &amp; transmission across Hamilton, Butler, Warren, Clermont. Cannot own generation under Ohio restructuring. Owns the Beckjord switchyard.</div><div class="wtc"><b>What to watch</b>Any large-load tariff filing at PUCO; whether it declines service requests as AEP did in 2023.</div></div>
+          <div class="actor"><h5>City of Hamilton</h5><div class="ctl">One of Ohio's few municipal electric utilities — owns generation (gas plant, four hydro stations) and negotiates directly, outside PUCO tariff politics.</div><div class="wtc"><b>What to watch</b>Resolution of the ~240 MW delivery gap that paused the Logistix project; any BTM gas partnership.</div></div>
+          <div class="actor"><h5>AES Ohio</h5><div class="ctl">Serves the Dayton/Miami Valley corridor where the Piqua, Sidney, and Springfield proposals sit. Separate PJM zone (DAY) from Duke's (DEOK).</div><div class="wtc"><b>What to watch</b>How the data-center tariff PUCO approved for AES in December 2026 (85% minimum bill, 10-year contracts) affects the corridor's projects; DAY-zone capacity separation.</div></div>
+          <div class="actor"><h5>PJM Interconnection</h5><div class="ctl">Runs the interconnection queue and capacity auction. <b>DEOK is a separately-modeled LDA that has separated in 3 of the last 5 BRAs</b> — SW Ohio is already capacity-constrained.</div><div class="wtc"><b>What to watch</b>The backstop procurement PJM wants to open Mar 1, 2027; whether DEOK clears above RTO again.</div></div>
+        </div>
+      </div>
+
+      <div class="lane">
+        <div class="lane-hd"><span class="ln" style="background:var(--teal)">Dealmakers</span><h4>Who structures the transaction</h4><span class="why">Constraint: financing &amp; land assembly</span></div>
+        <div class="actors">
+          <div class="actor"><h5>County Port Authorities</h5><div class="ctl">The region's most under-appreciated tool. Ohio port authorities can hold title during construction to deliver a <b>sales-tax exemption on construction materials</b>, and can structure <b>PILOT</b> arrangements — a standard large-project mechanism here, and one that operates <em>independently of the paused state exemption.</em></div><div class="wtc"><b>What to watch</b>Board minutes for any capital-lease or bond structure naming a data center project.</div></div>
+          <div class="actor"><h5>JobsOhio</h5><div class="ctl">Private nonprofit state development corp. Discretionary grants and site prep; not subject to the Tax Credit Authority pause.</div><div class="wtc"><b>What to watch</b>Annual report project lists; whether SW Ohio site-prep grants appear.</div></div>
+          <div class="actor"><h5>REDI Cincinnati</h5><div class="ctl">Regional attraction org spanning OH/KY/IN — notably, the same organization markets both sides of the river, making the Kentucky arbitrage an in-house option.</div><div class="wtc"><b>What to watch</b>Whether announced wins land in Boone/Kenton rather than Butler.</div></div>
+          <div class="actor"><h5>Townships vs Cities</h5><div class="ctl">The decisive asymmetry. Ohio <b>townships</b> have limited zoning authority and no income tax — but trustees face voters directly. <b>Cities</b> (Trenton, Hamilton) hold full zoning power and earnings-tax upside, which changes the incentive math.</div><div class="wtc"><b>What to watch</b>Annexation requests — moving land from township to city is often the tell that a project is real.</div></div>
+        </div>
+      </div>
+
+      <div class="lane">
+        <div class="lane-hd"><span class="ln" style="background:var(--slate)">Regulators</span><h4>Who can say no</h4><span class="why">Constraint: permits &amp; approvals</span></div>
+        <div class="actors">
+          <div class="actor"><h5>PUCO</h5><div class="ctl">Approved the AEP data center tariff (Case 24-508-EL-ATA, 7/9/25) with its 85% minimum-demand rule, and in December 2026 approved one for AES Ohio and ordered one for FirstEnergy. Jurisdiction over any Duke equivalent.</div><div class="wtc"><b>What to watch</b>Its ruling on Duke Ohio's pending data-center tariff (reported as 26-0755-EL-ATA) — the single biggest open evidence gap in this assessment.</div></div>
+          <div class="actor"><h5>Ohio Power Siting Board</h5><div class="ctl">Gates behind-the-meter generation. The Letter of Notification track is fast — Apollo (350 MW) filed 11/5/25 and was approved in early Feb 2026 without a public hearing. Larger 2026 plants near New Albany are going through full certificate hearings.</div><div class="wtc"><b>What to watch</b>Any LON filing for a gas plant in Butler, Warren, or Clermont — that is the tell for a hyperscale tenant.</div></div>
+          <div class="actor"><h5>County Commissions</h5><div class="ctl">Control abatements, and can litigate. Clermont County commissioners served an RCRA notice of intent (Jun 1, 2026) and then sued in federal court (Sep 24) over Beckjord coal ash, while the site's owners seek a buyer.</div><div class="wtc"><b>What to watch</b>Butler County's posture — its residents supplied the state's third-highest ban-petition signature count.</div></div>
+          <div class="actor"><h5>Miami Conservancy District</h5><div class="ctl">Stewards the Great Miami Buried Valley Aquifer, which underlies the Trenton, Hamilton, Piqua, and Sidney sites. Has flagged that the aquifer and river exchange water and that withdrawals must be planned.</div><div class="wtc"><b>What to watch</b>Any move toward formal withdrawal permitting or a regional groundwater compact.</div></div>
+        </div>
+      </div>
+
+      <div class="lane">
+        <div class="lane-hd"><span class="ln" style="background:var(--red)">Opposition &amp; Labor</span><h4>Who sets the political price</h4><span class="why">Constraint: social license &amp; craft labor</span></div>
+        <div class="actors">
+          <div class="actor"><h5>Organized residents</h5><div class="ctl">Filled Hamilton council chambers in Nov 2025; fought Project Mila through a unanimous site-plan approval. Conserve Ohio missed the 2026 ballot (~70k of 413k signatures) and is retargeting 2027 — <b>Butler was its third-strongest county.</b> It helped draft the 25 MW local bans on the ballot in nine cities this November, including Trenton, where residents won an Ohio Supreme Court order (Sep 1) forcing the ban onto the ballot. Trenton, Piqua and Urbana voters approved their bans (certified Nov 2026).</div><div class="wtc"><b>What to watch</b>Prologis's federal challenge to Trenton's voter-approved ban and residents' motion to intervene; St. Clair Township's ban (adopted Dec 7); the Butler County (six townships, to Jun 16, 2027) and Warren County (five townships) moratoria; signature velocity for 2027.</div></div>
+          <div class="actor"><h5>City of Cincinnati</h5><div class="ctl">Interim Development Control Overlay #89 (Feb 2026) froze data center development across most commercial and manufacturing zones while the city writes a zoning definition. Extended Apr 1; now runs to <b>Feb 11, 2027</b>.</div><div class="wtc"><b>What to watch</b>The draft definition (public meetings were held Oct 1 &amp; Oct 19, 2026, survey closed Oct 23; no draft text posted as of Nov 19). It becomes the regional template.</div></div>
+          <div class="actor"><h5>IBEW &amp; building trades</h5><div class="ctl">Craft labor supply is a real siting constraint at GW scale — a large campus can need well over a thousand construction workers at peak, competing with Indiana's concurrent AWS buildout for the same regional labor pool.</div><div class="wtc"><b>What to watch</b>Project labor agreements; apprenticeship expansion announcements.</div></div>
+          <div class="actor"><h5>School districts</h5><div class="ctl">Bear the abatement math. Real property abatements divert the levy base; PILOT terms determine whether districts are made whole.</div><div class="wtc"><b>What to watch</b>Board resolutions on any Trenton/Hamilton abatement — districts hold informal veto weight.</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="tv brief-hide"><span class="tvtag">TO VERIFY</span>Named officeholders, current port authority leadership, and any specific PILOT or capital-lease structure already executed for a SW Ohio data center. <b>No individuals or executed deals are asserted here</b> because none were verified. <span class="src">VERIFY AT: Butler County Port Authority &amp; Port of Greater Cincinnati Development Authority board minutes · JobsOhio annual report project list · county recorder for lease/title transfers · PUCO DIS for utility-side agreements</span></div>
+</div></section>
+  <section id="rate"><div class="wrap"><div class="sec-head"><span class="no">SEC 07</span><h2>What It Means for a Local Bill</h2><span class="tag">For trustees &amp; school boards</span></div>
+    <p class="lede">The question every township trustee and school board actually asks: <b>what does this do to my bill and my district?</b> This uses only verified rate inputs (sourced below). Every projected figure is <b>illustrative arithmetic, not a forecast.</b></p>
+    <div class="rate-wrap brief-hide">
+      <div class="calc">
+        <h3>Supply-Cost Illustrator</h3>
+        <div class="sub">Duke Energy Ohio territory · monthly household use</div>
+        <div class="calc-input">
+          <label for="ev-kwh">Monthly usage</label>
+          <input type="number" id="ev-kwh" min="200" max="3000" step="50" value="1000" aria-label="Monthly kWh usage">
+          <span style="font-family:var(--mono);font-size:12px;color:var(--ink-faint)">kWh</span>
+        </div>
+        <div class="calc-input"><input type="range" id="ev-kwh-range" min="200" max="3000" step="50" value="1000" aria-label="Monthly kWh slider"></div>
+        <div class="calc-out">
+          <div class="calc-row hi"><span class="cl"><b>Standard offer</b> · 10.445 ¢/kWh (Duke, since 6/1/25 — a &gt;25% jump)</span><span class="cv" id="ev-cv-std"></span></div>
+          <div class="calc-row"><span class="cl"><b>Territory average</b> · 10.5 ¢/kWh (126-plan avg, 6/2026)</span><span class="cv" id="ev-cv-avg"></span></div>
+          <div class="calc-row lo"><span class="cl"><b>Cheapest competitive</b> · 6.19 ¢/kWh (lowest plan, 6/2026)</span><span class="cv" id="ev-cv-low"></span></div>
+        </div>
+        <div class="calc-disc">Supply portion only — excludes delivery/rider charges. Rates: Ohio Consumers' Counsel via WCPO (standard offer); electricchoice.com June 2026 snapshot (avg/low). This is arithmetic on published rates, <b>not a bill projection or forecast</b>. Rates change; verify current "Apples to Apples" figures before advising anyone.</div>
+      </div>
+      <div class="rate-cards">
+        <div class="rcard">
+          <div class="n">Mechanism 01</div>
+          <h4>Why auction pressure reaches your bill</h4>
+          <p>Monitoring Analytics attributes roughly <b>63% of the PJM 2025/26 capacity-auction price increase</b> to data centers. Capacity costs flow through the regional market to all load-serving entities — which is how a data center 40 miles away can nudge a residential supply rate even with no direct connection. It is not one-for-one, and it is not instantaneous.</p>
+        </div>
+        <div class="rcard">
+          <div class="n">Mechanism 02</div>
+          <h4>What the 85% tariff does &amp; doesn't do</h4>
+          <p>The PUCO-approved AEP tariff (7/9/25, Case 24-508-EL-ATA) makes covered data centers pay <b>≥85% of contracted capacity regardless of usage</b>, on 12-year terms with exit fees. Design intent: shield other customer classes from stranded infrastructure cost.</p>
+          <ul>
+            <li><b>Protects against:</b> ratepayers funding grid upgrades for projects that never materialize.</li>
+            <li><b>Does not address:</b> broad PJM capacity-price pressure, which reaches everyone regardless of the tariff.</li>
+            <li><b>Open question in SW Ohio:</b> whether Duke territory gets equivalent protection — unverified as of this build.</li>
+          </ul>
+        </div>
+        <div class="rcard">
+          <div class="n">Mechanism 03</div>
+          <h4>The school-district abatement questions</h4>
+          <p>A district facing a data-center abatement should ask these before taking a position — the answers, not assumed dollar figures, are what matter:</p>
+          <ul>
+            <li>Revenue <b>foregone vs PILOT</b> — what payment-in-lieu-of-taxes replaces the abated levy, and for how long?</li>
+            <li><b>Enrollment impact</b> — data centers add ~1 permanent job per Walmart-sized floor; construction jobs are temporary. Does the deal assume residential growth that won't come?</li>
+            <li><b>Reference point:</b> Ohio's statewide exemption cost <b>$1.568B in 2025</b> vs a ~$133M/yr estimate — an 11× miss. Local estimates deserve the same skepticism.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+</div></section>
+  <section id="mining"><div class="wrap"><div class="sec-head"><span class="no">SEC 08</span><h2>The Bitcoin Mining Link</h2><span class="tag">Hashprice · Power-cost curve · Local economy</span></div>
+    <p class="lede">This assessment is not a detour from Bitcoin research — it is the Bitcoin thesis expressed in megawatts. A Bitcoin miner's entire P&amp;L is <b>hashprice minus power cost</b>. Every layer above (Duke's untested interconnection, the Texas Eastern gas basis, PJM capacity clearing at the cap, the 85% minimum-demand tariff) moves one of those two numbers. The calculator below turns a hashprice into a <b>breakeven power price</b> and reads it against the exact Duke Energy Ohio rates used in the local-bill section. Every figure is <b>illustrative arithmetic on published inputs, not a forecast.</b></p>
+    <div class="mine-wrap brief-hide">
+      <div class="calc">
+        <h3>Hashprice → Power-Cost Breakeven</h3>
+        <div class="sub">Default ≈ $40 · computed 2026-09-28 from mempool.space (BTC $83.3k · 950 EH/s · 3.149 BTC/block) · $/PH/day</div>
+        <div class="calc-input">
+          <label for="hp">Hashprice</label>
+          <input type="number" id="hp" min="10" max="150" step="1" value="40" aria-label="Hashprice in dollars per petahash per day">
+          <span class="unit">$/PH/day</span>
+        </div>
+        <div class="calc-input"><input type="range" id="hp-range" min="10" max="150" step="1" value="40" aria-label="Hashprice slider"></div>
+        <div class="calc-input">
+          <label for="eff">Fleet efficiency</label>
+          <input type="number" id="eff" min="8" max="40" step="0.5" value="18" aria-label="Fleet efficiency in joules per terahash">
+          <span class="unit">J/TH</span>
+        </div>
+        <div class="calc-input"><input type="range" id="eff-range" min="8" max="40" step="0.5" value="18" aria-label="Fleet efficiency slider"></div>
+        <div class="calc-input">
+          <label for="pwr">All-in power cost</label>
+          <input type="number" id="pwr" min="1" max="15" step="0.1" value="4.5" aria-label="All-in power cost in cents per kilowatt-hour">
+          <span class="unit">¢/kWh</span>
+        </div>
+        <div class="calc-input"><input type="range" id="pwr-range" min="1" max="15" step="0.1" value="4.5" aria-label="Power cost slider"></div>
+        <label class="calc-toggle"><input type="checkbox" id="halving"> Apply the&nbsp;<b>2028 halving</b>&nbsp;(block subsidy 3.125 → 1.5625 BTC; hashprice −50% at constant price, fees &amp; difficulty)</label>
+        <div class="calc-out">
+          <div class="calc-row"><span class="cl"><b>Gross revenue</b> per MWh consumed</span><span class="cv" id="mv-rev"></span></div>
+          <div class="calc-row"><span class="cl"><b>Power cost</b> per MWh at your input</span><span class="cv" id="mv-pwr"></span></div>
+          <div class="calc-row mid" id="mv-margin-row"><span class="cl"><b>Gross margin</b> per MWh (power only)</span><span class="cv" id="mv-margin"></span></div>
+          <div class="calc-row hi"><span class="cl"><b>Breakeven power price</b> — the number this whole site is about</span><span class="cv" id="mv-be"></span></div>
+        </div>
+        <div class="verdict" id="mv-verdict"></div>
+        <div class="calc-disc">Power-only breakeven: <b>excludes</b> machine capex, hosting/opex, pool fees and curtailment revenue. Revenue per MWh = hashprice ÷ (efficiency × 24 kWh). Rule of thumb: <b>every 1 ¢/kWh is $10/MWh</b>. Efficiency reference points: S19-class ≈ 30 J/TH · S19 XP ≈ 21.5 · S21-class ≈ 17.5 · S21 XP / hydro ≈ 12–13.5 (manufacturer spec sheets — verify). Duke rates reused from the local-bill section. Hashprice default (<b>$40</b>) was computed 2026-09-28 from mempool.space difficulty, 1-week block rewards and spot BTC — a snapshot, not a live feed; re-check Hashrate Index before advising anyone.</div>
+      </div>
+      <div>
+        <div class="chartbox">
+          <div class="chart-title">Breakeven power price vs hashprice — three fleet generations, read against SW Ohio rates</div>
+          <svg id="hp-svg" viewBox="0 0 640 380" role="img" aria-label="Chart of breakeven power price in cents per kilowatt-hour versus hashprice for three miner efficiency classes, with Duke Energy Ohio rate reference lines"></svg>
+          <div class="chartnote">A site is only viable where its power price sits <b style="color:#fff">below</b> its fleet's curve. Duke's 10.445 ¢ standard offer sits above the current-generation curve at most plausible hashprices — which is why grid-supplied mining in Duke territory does not pencil, and why the sites that matter here are the <b style="color:#fff">behind-the-meter, stranded-interconnection and curtailable</b> ones catalogued above. The 2028 halving (toggle) slides every curve down by half unless efficiency doubles first.</div>
+        </div>
+        <div class="callout" style="margin-top:14px"><span class="k">Why the halving date matters to this assessment</span>The next halving lands around <b>April 2028</b> — the same window as Project Mila's completion, the PJM 2028/29 delivery year cleared at the cap, and whatever Duke large-load tariff emerges from PUCO or HB 176. A mining tenant signed on 2026 economics must survive 2028 economics; only sub-5 ¢ power or a planned hand-off to a hyperscale tenant does. That hand-off is exactly the "bridge tenant" angle in the positioning section.</div>
+      </div>
+    </div>
+
+    <div class="mine-cards brief-hide">
+      <div class="mcard">
+        <div class="n">Link 01</div>
+        <h4>Hashprice is a power-cost curve in disguise</h4>
+        <p>Hashprice bundles BTC price, network difficulty, transaction fees and the block subsidy into one number: <b>dollars earned per petahash per day</b>. Divide by the energy that petahash burns and you get revenue per MWh — a price a utility, a gas developer or a township trustee can compare directly to a tariff.</p>
+        <div class="math">1 PH/s @ <i>18 J/TH</i> = 18 kW → <i>0.432 MWh/day</i><br>$40/PH/day ÷ 0.432 = <i>$93/MWh</i> gross<br>Duke standard offer 10.445 ¢ = <i>$104/MWh</i> → margin ≈ <i>−$12/MWh</i><br>BTM gas @ ~4.5 ¢ = $45/MWh → margin ≈ <i>$48/MWh</i></div>
+        <p>That is the whole story: at late-September 2026 hashprice (~$40), <b>a current-generation fleet on Duke's standard offer loses about $12 on every MWh it burns</b> — breakeven is ~9.3 ¢. The site list in this assessment is the list of places that can beat that number.</p>
+      </div>
+      <div class="mcard">
+        <div class="n">Link 02</div>
+        <h4>The five layers, re-read as a mining thesis</h4>
+        <div class="layer-map">
+          <div class="lr"><span class="ln">Power</span><span><b>DEOK constrained, capacity at the cap ($325/MW-day for 2028/29, $337.83 for 2029/30).</b> Firm load pays that; curtailable load can be paid to avoid it. Scarcity raises the value of the one large load that can switch off in seconds.</span></div>
+          <div class="lr"><span class="ln">Gas</span><span><b>Texas Eastern + Lebanon Hub = the only path below the curve.</b> BTM gas at roughly 3.5–5 ¢ is where every public miner's all-in cost lives (verify against 10-Qs). The gas layer is the mining layer.</span></div>
+          <div class="lr"><span class="ln">Fiber</span><span><b>Irrelevant — and that is an advantage.</b> Mining needs kilobits, not Columbus's fiber rings. The one layer where Columbus wins outright does not apply to this tenant class.</span></div>
+          <div class="lr"><span class="ln">Land &amp; water</span><span><b>Zimmer &amp; Beckjord are stranded interconnection with river water.</b> Miners are the textbook monetizer of stranded interconnection; hydro and immersion cooling use a fraction of hyperscale water draw.</span></div>
+          <div class="lr"><span class="ln">Policy</span><span><b>The 85% minimum-demand design is hostile to interruptible load</b> unless a Duke tariff carves out a curtailable class. OCC already lumps mining with data centers as a rate driver — the framing fight is the policy risk.</span></div>
+        </div>
+      </div>
+      <div class="mcard">
+        <div class="n">Link 03</div>
+        <h4>The peak-shaving arithmetic trustees should hear</h4>
+        <p>PJM capacity obligations are set by load at the system's peak hours. A hyperscale campus runs flat through those hours; a miner that curtails through them contributes ~nothing to the peak that produced the <b>6,831 MW shortfall</b> behind the September 2026 emergency auction.</p>
+        <div class="math">100 MW firm load × $325/MW-day × 365<br>= <i>≈ $11.9M/yr</i> capacity cost carried into the zone<br>100 MW curtailable through peak hours → obligation <i>→ ~0</i><br>Same megawatts, different ratepayer bill.</div>
+        <p>This is the strongest pro-mining argument available in a hostile room, and it is a <b>ratepayer-protection</b> argument, not a crypto argument. It only holds if the load actually curtails — which is why tariff design (interruptible class, telemetry, penalties) is the thing to watch.</p>
+      </div>
+    </div>
+
+    <h3 class="mine-sub brief-hide">What it means for Ohio and the local economy</h3>
+    <p class="lede brief-hide" style="margin-bottom:6px">Graded with the same ICD-203 language as the rest of the assessment. The benefits are real but narrow; the caveats card is part of the case, not a disclaimer.</p>
+    <div class="benefits brief-hide">
+      <div class="bcard">
+        <div class="n">Benefit 01 <span class="chip likely" style="margin-left:6px">Likely</span></div>
+        <h4>A large-load taxpayer back on the coal-plant parcels</h4>
+        <p>Beckjord (2014) and Zimmer (2022) retired early and took a major share of Clermont County's and New Richmond's school tax base with them. The fastest path to a paying large load on those parcels is not a hyperscaler on a 2029+ timeline — it is a flexible tenant that can use the existing switchyard now, structured through a port-authority PILOT so the district sees revenue in year one.</p>
+        <div class="who"><b>Who benefits:</b> New Richmond EVSD · Clermont County · Vistra (Zimmer) · CLP (Beckjord, post-RCRA) · <b>Verify:</b> county auditor for the plants' historic tax contribution</div>
+      </div>
+      <div class="bcard">
+        <div class="n">Benefit 02 <span class="chip likely" style="margin-left:6px">Likely</span></div>
+        <h4>Bridge revenue keeps interconnection alive until the hyperscaler arrives</h4>
+        <p>Hamilton's 240 MW gap and every BTM commissioning ramp share a problem: capacity arrives in tranches, and hyperscalers won't sign for tranches. A miner takes partial capacity as it becomes deliverable, funds the substation, and steps aside. Mining-to-AI site conversion is now the dominant U.S. pattern — Core Scientific→CoreWeave, TeraWulf→Fluidstack, IREN→Microsoft (as reported; verify current status).</p>
+        <div class="who"><b>Who benefits:</b> City of Hamilton · Prologis (Mila) · gas developers with commissioning ramps · building trades (earlier construction start)</div>
+      </div>
+      <div class="bcard">
+        <div class="n">Benefit 03 <span class="chip likely" style="margin-left:6px">Likely</span></div>
+        <h4>Gas demand pull for one of the top gas-producing states</h4>
+        <p>Every BTM mining megawatt is firm Utica/Marcellus gas demand routed through the Lebanon Hub — the same demand pull the Borealis Project is built for. Local generation assets are taxable real property; firm-transport contracts are the tell that the region's gas card is finally being played, and mining is the tenant class that can sign them soonest.</p>
+        <div class="who"><b>Who benefits:</b> Ohio producers &amp; midstream · Warren/Butler tax rolls · pipefitters &amp; building trades · <b>Framing:</b> "Ohio gas, Ohio power, Ohio load"</div>
+      </div>
+      <div class="bcard">
+        <div class="n">Benefit 04 <span class="chip even" style="margin-left:6px">Roughly even odds</span></div>
+        <h4>Grid flexibility as a paid service for a stressed zone</h4>
+        <p>PJM is in an emergency-auction era. A 100 MW load that drops to zero on a dispatch signal is a grid resource, not just a grid burden — demand-response and curtailment revenue offset power cost and shave the zone's peak. Whether Duke territory ever gets a tariff that recognizes interruptible load is <b>the open question</b>; HB 176's tariff mandate, if the bill becomes law, could resolve it either way.</p>
+        <div class="who"><b>Who benefits:</b> every DEOK ratepayer (peak shaving) · Duke (deferred upgrades) · <b>Depends on:</b> Duke / PUCO tariff design</div>
+      </div>
+      <div class="bcard">
+        <div class="n">Benefit 05 <span class="chip likely" style="margin-left:6px">Likely</span></div>
+        <h4>Doesn't need the $1.57B exemption to pencil</h4>
+        <p>Mining economics are set by hashprice and power, not by a sales-tax break on capex. That makes a mining tenant the one large-load deal a county can negotiate <b>without adding to the exemption hole</b> that grew 11× past estimates — and a deal small enough that a school-district treasurer can actually model it.</p>
+        <div class="who"><b>Who benefits:</b> county EDOs needing a wins column that survives HB 176 · school boards</div>
+      </div>
+      <div class="bcard caveat">
+        <div class="n">Caveats <span class="chip lowconf" style="margin-left:6px">Part of the case</span></div>
+        <h4>What mining does not deliver</h4>
+        <p><b>Jobs are thin:</b> dozens of permanent roles per 100 MW, not hundreds — construction trades are the real payroll. <b>Noise</b> is the community fight (air-cooled fans; hydro/immersion mitigates). <b>Hashprice volatility</b> means a mining tenant can leave fast — surety-bond and exit-fee terms of the HB 646 kind apply here first. And a miner is <b>only a grid asset if it actually curtails</b>; firm-running mining is just a small, noisy data center.</p>
+        <div class="who"><b>Rule:</b> never pitch mining as a jobs program. Pitch it as tax base, grid flexibility, and a bridge — then let the numbers hold.</div>
+      </div>
+    </div>
+    <div class="tv brief-hide"><span class="tvtag">TO VERIFY</span>Current hashprice (default is a 9/28/26 snapshot, ~$40); current-generation miner efficiencies and public-miner all-in power costs; the historic property-tax contribution of Zimmer and Beckjord to New Richmond EVSD and Clermont County; the present status of Ohio HB 116 (the 2025 "Blockchain Basics" bill that passed the House with industrial-zone mining protections); PJM demand-response eligibility for large curtailable load in DEOK; and whether any Duke Energy Ohio tariff proposal contemplates an interruptible large-load class. <span class="src">VERIFY AT: Hashrate Index (Luxor) → hashprice · Bitmain / MicroBT spec sheets · public-miner 10-Q "cost of power" lines · Clermont County Auditor · legislature.ohio.gov → HB 116 · PJM Manual 18 / Load Management · PUCO DIS → Duke Energy Ohio</span></div>
+</div></section>
+  <section id="signals"><div class="wrap"><div class="sec-head"><span class="no">SEC 09</span><h2>Watchlist &amp; Change Signals</h2><span class="tag">Falsification triggers</span></div>
+    <p class="lede">A live monitoring surface, not a static list. Flag each trigger <b>Confirmed</b> or <b>Refuted</b> as reality moves, stamp the verification date, and log a note. Confirming <b>2+ bull</b> triggers upgrades the Key Judgment; <b>2+ bear</b> downgrades it. Every flip is timestamped in the changelog above.</p>
+    <div class="wl-bar">
+      <span class="wl-tally">BULL CONFIRMED: <b class="up" id="tally-up">0</b> / 5</span>
+      <span class="wl-tally">BEAR CONFIRMED: <b class="dn" id="tally-dn">0</b> / 5</span>
+      <span style="flex:1"></span>
+      <button class="btn copybtn" id="wl-export">Export watchlist state</button>
+      <button class="btn" id="wl-reset">Reset all</button>
+    </div>
+    <div class="watchgrid brief-hide" id="watchgrid"></div>
+    <p class="wl-caption">Session-only — trigger states reset on page reload (no data is stored). Use <b>Export</b> to copy a plain-text status summary into your monitoring log. For a persistent version, this becomes the front end of the Large-Load Monitor with a hosted backend.</p>
+
+    <h3 style="font-family:var(--disp);font-size:22px;font-weight:700;text-transform:uppercase;margin:30px 0 4px;border-top:1px solid var(--ink);padding-top:18px">Decision Calendar</h3>
+    <p class="lede" style="margin-bottom:6px">The watchlist says <b>what</b> would change the assessment. This says <b>when</b> to look. Entries with unknown windows are marked as such rather than guessed — click a trigger tag to jump to the surface it feeds.</p>
+    <div class="cal brief-hide">
+      <div class="cal-item unknown">
+        <div class="cal-when">Proposed bid window Mar 1–28, 2027 · FERC ruling pending</div>
+        <div class="cal-what">PJM emergency Reliability Backstop procurement</div>
+        <div class="cal-desc">A rare, one-time procurement to close the gap between what the 2028/29 BRA cleared and 100% of the reliability requirement — a <b>6,831 MW shortfall</b> PJM attributes largely to data-center load growth. <b>Not run yet as of Oct 31.</b> PJM filed it at FERC (ER26-3380) on Jul 31 and answered protests Sep 10. On Sep 29 FERC accepted the proposal but suspended it for five months, to an effective date of Feb 28, 2027, subject to refund, and flagged cost-allocation, transmission-owner-exit and collateral rules as possibly unjust. PJM said it would not open the Sep 30–Oct 21 bid window and that the new timeline is to be determined; the offer cap was set at $555/MW-day. <b>Nov 9, 2026:</b> PJM refiled the rules under section 205 (ER27-454-000, after an Oct 29 filing in ER27-330), asking FERC to rule by Jan 29, 2027 for a Feb 28, 2027 effective date; comments are due Nov 30. PJM proposes to open bids Mar 1, close them Mar 28 and post results May 10, 2027; no FERC ruling was found as of Dec 24. Systemwide, not SW-Ohio-specific.</div>
+        <span class="cal-feed" data-goto="p-power">→ Feeds: Power layer / rate impact</span>
+      </div>
+      <div class="cal-item done">
+        <div class="cal-when">RESOLVED · Dec 22, 2026</div>
+        <div class="cal-what">PJM 2029/30 Base Residual Auction</div>
+        <div class="cal-desc">Cleared at the <b>$337.83/MW-day</b> cap across the region and came up <b>16,313 MW short</b> of the reliability requirement, more than double the previous gap. Reserve margin: 8.0% against a 20.4% target. PJM names data-center growth as the main, but not the only, driver.</div>
+        <span class="cal-feed" data-goto="p-power">→ Feeds: Power layer / rate impact</span>
+      </div>
+      <div class="cal-item done">
+        <div class="cal-when">RESOLVED · Jul 14, 2026</div>
+        <div class="cal-what">PJM 2028/29 Base Residual Auction</div>
+        <div class="cal-desc">Cleared at the FERC-approved cap of <b>$325/MW-day</b> across the entire RTO — <b>zero constrained LDAs</b>, meaning DEOK did not separate this round. Reserve margin: 14.7%, short of the reliability requirement. The cap/floor construct was extended through the 2029/30 BRA.</div>
+        <span class="cal-feed" data-goto="p-power">→ Feeds: Power layer correction</span>
+      </div>
+      <div class="cal-item done">
+        <div class="cal-when">RESOLVED · Jun 10, 2026 → stalled</div>
+        <div class="cal-what">HB 646 substitute clears Senate Energy Committee, then stalls</div>
+        <div class="cal-desc">The real legislative vehicle (not HB 975/SB 374) — cutting the exemption to 50-75%, capping local abatements at 50%, requiring a statewide PUCO data-center rate class, and requiring surety bonds. Passed committee but never got a floor vote before recess. <b>It passed in lame duck on Dec 17 as HB 176</b> (see the governor's-decision entry below).</div>
+        <span class="cal-feed" data-goto="p-policy">→ Feeds: Policy layer / Bear &amp; Bull triggers</span>
+      </div>
+      <div class="cal-item done">
+        <div class="cal-when">RESOLVED · Nov 3, 2026 · Election Day · results certified by the county boards</div>
+        <div class="cal-what">~20 local data-center ballot measures, including Trenton's 25 MW ban</div>
+        <div class="cal-desc">Ohio led the nation in local data-center ballot questions (Ballotpedia, Sep 23). Certified results in SW Ohio (county boards of elections, Nov 2026): <b>Trenton</b> approved a charter ban on data centers over 25 MW, 3,594 to 927 (79.5%); the Ohio Supreme Court had ordered it onto the ballot on Sep 1. Prologis then sued Trenton in federal court (reported Nov 13), calling the ban unconstitutional and saying it cannot apply to the permitted Mila/AWS project already under way; the city says it will defend the ban, and a residents' group moved to intervene on Nov 19. <b>Piqua</b> approved a 25 MW ban, 4,118 to 2,066 (66.6%), and recalled three city commissioners (70.2% to 73.0% each); the AES Ohio franchise referendum was not on the ballot. <b>Wilmington</b> voters overturned all four ordinances of the Feb 2026 rezoning of ~546 acres near U.S. 68 for a separate (Ardent/TAC) data-center project, not the AWS site (79.5% to 80.2% against each); the Supreme Court had blocked a fifth measure Sep 18. <b>Urbana</b> approved a 7.5 MW ban, 3,020 to 887 (77.3%), and recalled Mayor Bill Bean (73.3%). In Adams County, <b>Sprigg Township</b> adopted a township zoning plan, 332 to 301. Trenton's ~600-acre AWS annexation was withdrawn in September (petitioners kept the right to refile); on Dec 7 St. Clair Township's trustees voted unanimously to ban data centers in their zoning code.</div>
+        <span class="cal-feed" data-goto="signals">→ Feeds: Bear triggers — local moratoria / ballot wave</span>
+      </div>
+      <div class="cal-item imminent">
+        <div class="cal-when">Passed Dec 17, 2026 · governor's deadline about Jan 1, 2027 (our count)</div>
+        <div class="cal-what">HB 176, the data-center bill, awaits Gov. DeWine's decision</div>
+        <div class="cal-desc">The House passed it 53–40 after moving HB 646's text into it. It would halve the sales-tax break for new data centers and tie it to power or brownfield conditions, cap local abatements at 50%, and make each utility file a data-center tariff within 60 days. It leaves existing agreements alone. DeWine got it Dec 21 and has 10 days, not counting Sundays; if he does nothing, it becomes law. (Jan 1 is our count from those dates; one outlet gives Dec 28.) No decision was reported as of Dec 24. His exemption pause was described as running through year-end. Gov.-elect Amy Acton has called for a conditional moratorium on data-center construction. Separately, <b>Cincinnati IDC #89 was already extended (Apr 1) and runs to Feb 11, 2027</b>. The city is drafting its zoning definition; public input meetings were held Oct 1 (virtual) and Oct 19 (Walnut Hills), and its survey closed Oct 23. As of Nov 19 no draft rules are posted and the staff conference is not scheduled. That definition becomes the regional template.</div>
+        <span class="cal-feed" data-goto="institutions">→ Feeds: Opposition &amp; Labor lane / Policy layer</span>
+      </div>
+      <div class="cal-item">
+        <div class="cal-when">Jul 2026 – Jul 2027 · signature window</div>
+        <div class="cal-what">Conserve Ohio 2027 ballot attempt</div>
+        <div class="cal-desc">After collecting ~70,000 of the required ~413,000 signatures by the July 1, 2026 deadline, the group (coordinating as "Ohio Residents for Responsible Development") is retargeting 2027. Butler County was its third-strongest county (4,030 signatures); the local Trenton-area group is named <b>W.A.T.E.R.</b> (Woodsdale and Trenton Environmental Resistance) — <b>signature velocity there is the leading indicator.</b></div>
+        <span class="cal-feed" data-goto="signals">→ Feeds: Bear trigger — 2027 ballot qualifies</span>
+      </div>
+      <div class="cal-item">
+        <div class="cal-when">Under way → 2028</div>
+        <div class="cal-what">Project Mila: tenant reported as AWS; construction reported under way</div>
+        <div class="cal-desc">WVXU / Statehouse News Bureau (Aug 19) describe Mila as a ~1M sq ft, 250 MW data center "for Amazon Web Services," under construction, with 100+ jobs. Journal-News also calls it the AWS data center already under construction. <b>This is press attribution, not a Prologis or AWS announcement</b>, so the bull trigger is flagged "reported" rather than confirmed. Completion 2028, full buildout 2029. Formal confirmation, or an AWS filing with OPSB or PJM, would close it.</div>
+        <span class="cal-feed" data-goto="map-sec">→ Feeds: Bull trigger — named tenant at Trenton</span>
+      </div>
+      <div class="cal-item done">
+        <div class="cal-when">RESOLVED · Nov 2025 approved · Apr 2026 traced · Aug 18 2026 confirmed</div>
+        <div class="cal-what">"Project Klondike" (Piqua) is Meta — now on the record</div>
+        <div class="cal-desc">The City of Piqua publicly named Meta on Aug 18, 2026, its first acknowledgment of the operator. Meta's economic development director spoke on the record, pledged <b>$8M for emergency services</b>, and committed $1B if the project proceeds. The same night the commission approved an AES Ohio franchise 4–1. The franchise referendum did not reach the ballot. On Nov 3 Piqua voters approved a 25 MW ban and recalled three commissioners (certified). The city says it is unclear if and how the ban affects the project; Meta says it will work with local officials to decide the future of its investment in Piqua. On Dec 8 the new city commission tabled a contract for a water booster station that would help serve the project.</div>
+        <span class="cal-feed" data-goto="zones">→ Feeds: Zone 4 reassessment</span>
+      </div>
+      <div class="cal-item unknown">
+        <div class="cal-when">Filed Jul 27, 2026 · PUCO decision pending</div>
+        <div class="cal-what">Duke Energy Ohio data-center tariff ("Rate DC")</div>
+        <div class="cal-desc">Reported as PUCO case <b>26-0755-EL-ATA</b> (The Cincinnati Exchange, Sep 25, 2026): 25 MW+ loads, a 60–85% minimum bill on reserved capacity, 10–20-year contracts, tiered collateral, new load only. Comments closed Oct 22; replies and intervention motions were due Nov 12. No decision as of Dec 23. <b>Confirm the docket on PUCO DIS</b> — it could not be opened for this build. The trigger needs filing <em>and</em> approval, so it stays open. HB 176, if it becomes law, would make each utility file a data-center tariff within 60 days, which could settle this by statute rather than by Duke's own filing. Until then, the terms under which a hyperscaler could connect in DEOK remain <b>genuinely unknown</b>.</div>
+        <span class="cal-feed" data-goto="p-power">→ Feeds: Bull trigger — Duke tariff approved</span>
+      </div>
+      <div class="cal-item done">
+        <div class="cal-when">RESOLVED · Approved May 16, 2025</div>
+        <div class="cal-what">Duke Energy Kentucky FRR → PJM RPM transition</div>
+        <div class="cal-desc">KY PSC Case 2024-00285 approved the transition; Duke Kentucky filed its notice of FRR termination with PJM Oct 31, 2025. Duke Kentucky becomes a full RPM participant beginning with the <b>2027/2028 delivery year</b>. This was decided before this dashboard's first version and should have been marked resolved from the start — corrected here.</div>
+        <span class="cal-feed" data-goto="zones">→ Feeds: Bull trigger — Boone County project (context, not confirmation)</span>
+      </div>
+    </div>
+    <div class="tv"><span class="tvtag">TO VERIFY</span>FERC's ruling on PJM's Nov 9 backstop refiling (ER27-454) and any new bid window; whether Gov. DeWine signs or vetoes HB 176; whether Prologis or AWS formally confirms AWS at Mila; the docket text of Duke Energy Ohio's data-center tariff case (26-0755-EL-ATA, reported from secondary sources); Prologis's federal suit over Trenton's voter-approved ban and whether the ban reaches Mila; how Piqua's ban applies to Klondike; and what rules Butler and Warren counties write before their township moratoria end. <span class="src">VERIFY AT: FERC eLibrary → ER27-454 · ER26-3380 · legislature.ohio.gov → HB 176 · PUCO DIS → Duke Energy Ohio · federal court docket (S.D. Ohio) → Prologis v. City of Trenton · Warren County Commission minutes</span></div>
+</div></section>
+  <section id="verify"><div class="wrap"><div class="sec-head"><span class="no">SEC 10</span><h2>Verify It Yourself</h2><span class="tag">Methodology exhibit</span></div>
+    <p class="lede">Zero-fabrication is a standard, not a slogan. Every claim category below names the <b>primary source system</b> and the search path to reach it. Nothing in this dashboard should be taken on trust — including the parts that flatter the thesis. Where a claim could not be verified, it is marked <span class="tv" style="display:inline;padding:2px 6px;margin:0"><span class="tvtag" style="margin:0">TO VERIFY</span></span> rather than smoothed over.</p>
+    <div class="brief-hide">
+    <details class="drawer"><summary>Utility tariffs &amp; large-load agreements</summary><div class="dbody">
+      <span class="sys">PUCO — Docketing Information System (DIS)</span>
+      <div class="path">Search by case number. The AEP Ohio data center tariff is <b>Case No. 24-508-EL-ATA</b> (settlement approved July 9, 2025). Search Duke Energy Ohio as an applicant to read its pending data-center tariff, reported as Case No. 26-0755-EL-ATA; the docket itself could not be opened for this build.</div>
+      <span class="sys">Kentucky PSC — Case Search</span>
+      <div class="path">Case No. 2024-00285 — Duke Energy Kentucky's application to exit FRR and join PJM RPM auctions. <b>Resolved:</b> approved May 16, 2025; FRR termination notice filed Oct 31, 2025. Contains the DEOK capacity-constraint testimony cited in the Power layer.</div>
+    </div></details>
+    <details class="drawer"><summary>Ownership behind NDA-shielded projects</summary><div class="dbody">
+      <span class="sys">Investigative journalism (e.g. Hunterbrook Media)</span>
+      <div class="path">The Piqua/"Project Klondike" → Meta attribution came from tracing a Nevada Secretary of State corporate filing for J5 LLC to Meta's Menlo Park headquarters address — not from any company disclosure or government docket. Treat operator attributions sourced this way as <b>reported, not confirmed</b>, exactly as this dashboard labels them.</div>
+      <span class="sys">Nevada / Delaware Secretary of State — business entity search</span>
+      <div class="path">Where shell-LLC registered agents and addresses are publicly searchable — the mechanism that makes this kind of tracing possible at all.</div>
+      <span class="sys">Independent county-level trackers (e.g. stopohiodatacenters.org)</span>
+      <div class="path">Useful for surfacing NDA patterns and petition activity quickly, but these are advocacy-adjacent aggregators, not primary sources — verify any specific figure against the underlying city council record or news report before relying on it.</div>
+    </div></details>
+    <details class="drawer"><summary>Behind-the-meter generation &amp; siting</summary><div class="dbody">
+      <span class="sys">Ohio Power Siting Board — Case Search</span>
+      <div class="path">Search Will-Power OH LLC for the Socrates South (200 MW, approved 6/9/25, case 25-0185-EL-BLN) and Apollo (350 MW, filed 11/5/25, approved Feb 2026) filings. The Letter of Notification track is the fast path; watch for any LON naming a Butler, Warren, or Clermont parcel.</div>
+    </div></details>
+    <details class="drawer"><summary>Capacity prices, queue position &amp; the DEOK zone</summary><div class="dbody">
+      <span class="sys">PJM — Markets &amp; Operations &#8250; RPM</span>
+      <div class="path">Base Residual Auction reports by delivery year. The 2027/28 BRA report (Dec 17, 2025) lists DEOK among modeled Locational Deliverability Areas. Cross-check the interconnection queue for Ohio entries under the New Services Queue.</div>
+      <span class="sys">Monitoring Analytics — State of the Market Report</span>
+      <div class="path">PJM's independent market monitor. Source for the attribution of ~63% of the 2025/26 capacity price increase to data centers.</div>
+    </div></details>
+    <details class="drawer"><summary>Hashprice, miner efficiency &amp; curtailment economics</summary><div class="dbody">
+      <span class="sys">Hashrate Index (Luxor) — Bitcoin hashprice</span>
+      <div class="path">Daily hashprice in $/PH/day (also quoted per TH). The SEC 08 calculator default is a <b>dated snapshot</b> (~$40, 9/28/26, computed from mempool.space); replace it with the current print before any client use. Difficulty and fee share are on the same page.</div>
+      <span class="sys">Manufacturer spec sheets — Bitmain (Antminer S19 / S21 series), MicroBT (Whatsminer M-series)</span>
+      <div class="path">Rated J/TH at the wall for each model. Fleet-average efficiency, not the best machine, is the number to use; public miners disclose fleet averages in investor decks.</div>
+      <span class="sys">Public-miner 10-K / 10-Q filings (SEC EDGAR)</span>
+      <div class="path">"Cost of power" or "energy cost per kWh" lines are the source for the ~3.5–5 ¢ all-in band drawn on the SEC 08 chart. Also the source for demand-response / power-credit revenue disclosures.</div>
+      <span class="sys">PJM — Manual 18 (Capacity Market) &amp; Load Management / Demand Response rules</span>
+      <div class="path">How peak-load contribution sets a load's capacity obligation and what a curtailable load must do (telemetry, notice, penalties) to be treated as a resource. Governs whether the peak-shaving arithmetic in SEC 08 actually applies in DEOK.</div>
+      <span class="sys">Ohio Legislature — HB 116 (2025 "Blockchain Basics")</span>
+      <div class="path">Passed the House in June 2025 with provisions protecting mining in industrial zones; check Senate status. Separate from the data-center bills (HB 176, which absorbed HB 646; HB 957; SB 374).</div>
+    </div></details>
+    <details class="drawer"><summary>Tax exemptions &amp; incentive cost</summary><div class="dbody">
+      <span class="sys">Ohio Department of Taxation — Tax Expenditure Report</span>
+      <div class="path">The Nov 2024 report estimated ~$135.8M in forgone revenue. Actuals later disclosed: $554.9M (CY2024) and &gt;$1.5B (CY2025). Cross-reference Ohio Tax Credit Authority minutes for individual awards.</div>
+      <span class="sys">Ohio Legislature — Bill Status</span>
+      <div class="path">HB 176 (passed Dec 17, 2026, carrying the former HB 646). HB 957 (Rader; earlier versions of this page said HB 975, which is an unrelated bill) and SB 374 (Smith / Blessing). Check committee referral and hearing schedule.</div>
+      <span class="sys">Indiana IEDC / Indiana General Assembly</span>
+      <div class="path">IC § 6-2.5-15 for the data center exemption structure; HB 1333 for the proposed 1% local PILOT.</div>
+    </div></details>
+    <details class="drawer"><summary>Land, water &amp; environmental liability</summary><div class="dbody">
+      <span class="sys">County Recorder / Auditor (Butler, Warren, Clermont)</span>
+      <div class="path">Deed transfers and parcel records. The Prologis acquisition of the 141-acre Trenton Industrial Park ($7.78M, Oct 2025) is recorded in Butler County. Also the venue for any annexation filing — often the earliest public tell of a serious project.</div>
+      <span class="sys">County Port Authority board minutes</span>
+      <div class="path">Where construction-materials sales-tax exemptions and PILOT structures are approved. Independent of the paused state exemption.</div>
+      <span class="sys">Ohio Chamber Foundation — water readiness study (June 2026)</span>
+      <div class="path">Source for the 8% (central Ohio) vs 1% (Cincinnati–Dayton) data center share of human water consumption by 2030.</div>
+      <span class="sys">U.S. EPA / Ohio EPA — RCRA docket</span>
+      <div class="path">Clermont County's RCRA suit over Beckjord coal ash (S.D. Ohio, filed Sep 24, 2026, after a Jun 1 notice of intent). Determines the site's realistic timeline.</div>
+    </div></details>
+    </div>
+</div></section>
+  <section id="ev-notes"><div class="wrap ev-foot"><div class="cols">
+      <div>
+        <h5>Estimative Language (ICD-203)</h5>
+        <div class="icd">
+          <span class="chip unlikely">Remote / Unlikely</span>
+          <span class="chip even">Roughly Even Odds</span>
+          <span class="chip likely">Likely / More Likely Than Not</span>
+          <span class="chip verylikely">Very Likely</span>
+          <span class="chip lowconf">Low-Confidence / Unverified</span>
+        </div>
+        <p style="margin-top:10px">Open-source synthesis. All project statuses, docket references, and figures derive from public reporting and primary releases; low-quality or conflicting sources are flagged inline, and unverified items carry a TO VERIFY tag. Scenario percentages are analytic estimates, not sourced figures. This document contains at least one <b>correction to a prior version</b> (the DEOK capacity-constraint finding) — corrections are surfaced, not silently patched.</p>
+      </div>
+      <div>
+        <h5>Change Log</h5>
+        <ul>
+          <li>v6.7 — New address (Dec 25, 2026): the page moved to ohio-datacenter.jakepercy.com; author credit updated; the former SEC 09 was retired and later sections renumbered. No data, odds or stance changed.</li>
+          <li>v6.6 — Refresh pass (Dec 24, 2026): HB 176 passed Dec 17, absorbing HB 646, and awaits the governor's decision (Policy layer, Decision Calendar, competitor table); PJM 2029/30 auction result (cap, 16,313 MW short) and proposed backstop dates; PUCO approved AES Ohio's data-center tariff and ordered FirstEnergy's, Duke's still pending; St. Clair Township ban (Dec 7); Butler County moratorium extended to Jun 16, 2027; Piqua water contract tabled Dec 8. CORRECTION: Warren County did adopt a moratorium, in September 2026, for five townships; earlier versions said adoption had not been found. Gas, fiber, and land &amp; water layers were not re-verified. Scenario odds and stance not re-weighed.</li>
+          <li>v6.5 — Certified Nov 3 results (Nov 25, 2026): Trenton 25 MW ban approved (3,594&ndash;927, 79.5%); Piqua 25 MW ban approved (4,118&ndash;2,066, 66.6%) and three commissioners recalled; Wilmington's four ordinances rezoning a separate ~546-acre site (not AWS) overturned (79.5&ndash;80.2% against); Urbana 7.5 MW ban approved (3,020&ndash;887, 77.3%) and Mayor Bean recalled (73.3%); Sprigg Township zoning plan adopted (332&ndash;301). Added Prologis's federal suit over Trenton's ban, residents' motion to intervene, and Piqua/Meta statements (Decision Calendar, sub-area watch lines, institutions, assessment note). Scenario odds and stance not yet re-weighed.</li>
+          <li>v6.4 — Refresh pass (Nov 19, 2026): Duke Energy Ohio data-center tariff reported filed (PUCO 26-0755-EL-ATA, Jul 27, 2026; pending); PJM backstop refiled Nov 9 (ER27-454); lame-duck session dates; Cincinnati IDC #89 survey closed, no draft yet; Apollo (350 MW) approved Feb 2026; Borealis operator resolved (Boardwalk / Texas Gas Transmission); Clermont County's Beckjord RCRA suit filed Sep 24; Adams County site and AWS interest; Columbus water surcharge; Wilmington AWS site plan approved; St. Clair Township zoning move. CORRECTIONS: the Nov 3 Wilmington referendums concerned a separate ~546-acre rezoning, not the AWS campus; Piqua's AES franchise referendum was not on the Nov 3 ballot; the House repeal bill is HB 957, not HB 975; Zayo's Columbus&ndash;Ashburn route is existing, not a confirmed overbuild. Nov 3 results are held until certified.</li>
+          <li>v6.3 — Refresh pass (Oct 31, 2026): PJM backstop procurement updated &mdash; FERC accepted it Sep 29 but suspended it to Feb 28, 2027, so the Sep 30&ndash;Oct 21 bid window did not open and no new dates are set (Decision Calendar, Power layer, assessment note, known gaps)</li>
+          <li>v6.2 — CORRECTIONS: Beckjord map marker moved to EIA-860M plant coordinates (38.992&deg;N, 84.298&deg;W); it had been plotted ~5 km south, across the Ohio River; the Power-tab queue chart still labelled 9.4 GW &ldquo;Ohio statewide peak&rdquo; (now &ldquo;AEP Ohio peak&rdquo;, matching the v6.1 correction); the MW-vs-acres chart said &ldquo;0 MW disclosed&rdquo; for SW Ohio although Mila&rsquo;s 250 MW has been disclosed since Mar 2026 &mdash; chart and text now show Mila 250 MW disclosed, Hamilton 240 MW requested, Piqua ~180 MW press-reported, Wilmington/Piqua acreage</li>
+          <li>v6.1 — Plain reading mode (default for first visits; Analyst switch in the nav, <code>?view=analyst</code> for direct links): 60-second summary, plain Q&amp;A, project list, five-factor scorecard, odds with numeric ranges, &ldquo;who&rsquo;s in charge&rdquo; flow, key dates and neutral ballot guidance, tap-to-define glossary, printable one-page summary. CORRECTION: &ldquo;9.4 GW state peak&rdquo; relabeled as AEP Ohio&rsquo;s peak (Ohio statewide ~29.3 GW, 2019). Fixes: layer tabs now switch (Gas/Fiber/Land &amp; Water/Policy were unreachable), Brief-mode expanders keep grid layouts, no scroll-jump on phone load, map no longer traps touch scrolling, legend filter keyed by status code, map&harr;ledger link for Wilmington, Mila status set to under construction, print no longer white-on-white</li>
+          <li>v6 — Refresh pass (Sep 28, 2026): Mila tenant reported as AWS (press, not company-confirmed) and marked under construction; AWS Wilmington ($4B, 471 ac) upgraded from anonymous proposal; AWS ~600-ac Trenton-area annexation (withdrawn) added; Klondike/Meta moved from third-party attribution to city-disclosed with Meta on record; Nov 3 local ballot wave added to calendar (Trenton, Piqua, Wilmington, Urbana); PJM backstop procurement corrected from "happening now" to Sep 30–Oct 21 window pending FERC, results early Dec; Cincinnati IDC #89 corrected (already extended, runs to Feb 11, 2027); Duke tariff lead noted (unverified); watchlist triggers pre-seeded with dated evidence notes; SEC 08 hashprice default set to ~$40 (computed 9/28 from mempool.space) and peak-shaving math reworked; power &amp; policy layer stamps advanced</li>
+          <li>v5.3 — Bitcoin link made explicit: new SEC 08 (hashprice → breakeven power-price calculator with 2028-halving toggle; breakeven-vs-hashprice curve read against Duke rates; the five layers re-read as a mining thesis; peak-shaving arithmetic; Ohio &amp; local-economy benefit cards with caveats); hero "why" strip; verify drawer for hashprice / efficiency / curtailment sources; downstream sections renumbered</li>
+          <li>v5.2 — Bug fixes &amp; readability pass: fixed map label "shake" during rotation (render-order bug — labels were projected one frame behind the camera); fixed card-text overflow bleeding into adjacent cards (chip white-space bug); nav restructured into a scrollable links region + always-visible stance/brief actions, now pinned to top on desktop/larger tablets and bottom on mobile/smaller tablets; card-grid overflow risk on narrow phones fixed; WCAG contrast raised on tertiary text; touch targets enlarged across watchlist, map toolbar, legend, and tabs; chart bars that were collapsing to ~16px on small screens now stack; tooltip edge-clamping; map caption truncation; table wrapper consistency</li>
+          <li>v5.1 — Full visual rebuild: Three.js hero scene, interactive 3D survey map (extruded terrain, glowing site pillars, drag-to-orbit, scroll-to-zoom) replacing the flat SVG map; new dark "grid operations" visual system across every section; graceful fallback to full data access if WebGL is unavailable</li>
+          <li>v4 — Refresh pass (Sep 3, 2026): Piqua "Project Klondike" added &amp; traced to Meta; Mila load disclosed (250 MW); PJM 2028/29 BRA resolved + emergency Sep 2026 RBA added; HB 646 replaces HB 975/SB 374 as primary policy narrative; Indiana cross-border updated with Marion County moratorium; KY PSC 2024-00285 marked resolved; Zone 4 upgraded</li>
+          <li>v3.2 — CORRECTION: DEOK identified as a constrained PJM LDA; "headroom by default" framing retired</li>
+          <li>v3.1 — Institutional terrain, cross-border panel, decision calendar, MW-vs-acres chart, verification drawer, brief mode, map clustering &amp; cross-linking</li>
+          <li>v2 — Scenario model, interactive watchlist, rate-impact calculator, verify stamps</li>
+          <li>v1 — Layered assessment, survey map, project ledger, sub-area synthesis</li>
+        </ul>
+        <h5 style="margin-top:14px">Known Gaps</h5>
+        <ul id="footer-gaps">
+          <li>Duke Energy Ohio's data-center tariff case (26-0755-EL-ATA) is confirmed from secondary sources only; PUCO decision pending</li>
+          <li>Mila's AWS tenant is press-reported, not formally announced by Prologis or AWS</li>
+          <li>Klondike MW figure unconfirmed (trackers ~180 MW; one report cites ~1,400 MW)</li>
+          <li>Adams County marker placed near the Buck Canyon site; parcel boundary not mapped</li>
+          <li>Gov. DeWine's decision on HB 176 is not known; PJM's proposed Mar 1–28, 2027 backstop bid window needs FERC approval</li>
+          <li>Scenario odds and assessment stance have not yet been re-weighed for the certified Nov 3 results or HB 176</li>
+          <li>SEC 08 hashprice default is a 9/28/26 snapshot, not a live feed; Zimmer/Beckjord historic tax contribution and public-miner power-cost band unverified for this build</li>
+        </ul>
+      </div>
+    </div>
+</div></section>
+</div>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <details class="drawer" id="glossary"><summary>Glossary — plain definitions of the terms on this page</summary>
+      <div class="dbody"><input type="search" class="gsearch" placeholder="Search terms…" aria-label="Search the glossary">
+        <dl class="gl-list">
+<div class="gl-item" data-k="aep"><dt>AEP Ohio</dt><dd>The utility serving the Columbus area and much of central and southern Ohio.<span class="why">It was flooded with data-center requests and paused new ones in 2023.</span></dd></div><div class="gl-item" data-k="aes"><dt>AES Ohio</dt><dd>The utility serving the Dayton area and much of the Miami Valley, including the Piqua, Sidney and Springfield proposals.</dd></div><div class="gl-item" data-k="aws"><dt>Amazon Web Services (AWS)</dt><dd>Amazon’s cloud-computing business, which builds and runs data centers.</dd></div><div class="gl-item" data-k="annex"><dt>Annexation</dt><dd>When a city takes in land from a neighboring township, usually so it can provide water, sewer and zoning.</dd></div><div class="gl-item" data-k="aquifer"><dt>Aquifer</dt><dd>Water stored underground in sand and gravel. The Great Miami Buried Valley Aquifer supplies much of the Dayton–Hamilton area.</dd></div><div class="gl-item" data-k="mining"><dt>Bitcoin mining</dt><dd>Running special computers that secure the Bitcoin network in return for new bitcoin. It uses a lot of electricity and can switch off quickly.</dd></div><div class="gl-item" data-k="brownfield"><dt>Brownfield</dt><dd>A former industrial site that may need environmental cleanup, like the old Beckjord and Zimmer power plants.</dd></div><div class="gl-item" data-k="capacity"><dt>Capacity auction</dt><dd>PJM’s auction that pays power plants, years in advance, to be ready on the hottest and coldest days.<span class="why">When data-center demand rises, these prices rise, and the cost is spread across customers’ bills.</span></dd></div><div class="gl-item" data-k="charter"><dt>Charter amendment</dt><dd>A change to a city’s own constitution, voted on by residents.</dd></div><div class="gl-item" data-k="shop"><dt>Choosing a supplier</dt><dd>In Ohio you can buy the supply part of your electricity from a competing company; your utility still delivers it.</dd></div><div class="gl-item" data-k="freeze"><dt>Cincinnati’s temporary freeze</dt><dd>A temporary zoning rule that has paused new data centers in most of Cincinnati’s business and industrial areas since February 2026 while the city writes permanent rules.<span class="why">It runs until February 11, 2027.</span></dd></div><div class="gl-item" data-k="datacenter"><dt>Data center</dt><dd>A building full of computer servers that store and process data for websites, apps and AI.</dd></div><div class="gl-item" data-k="duke"><dt>Duke Energy Ohio</dt><dd>The utility that delivers electricity across much of the Cincinnati area.<span class="why">Whether it can deliver large amounts of power on time is the biggest open question for our region.</span></dd></div><div class="gl-item" data-k="ferc"><dt>FERC</dt><dd>The Federal Energy Regulatory Commission, the national agency that oversees PJM and interstate power markets.</dd></div><div class="gl-item" data-k="fiber"><dt>Fiber</dt><dd>Cables that carry internet data as light.<span class="why">Columbus has more of it; for data centers that train AI, it matters less.</span></dd></div><div class="gl-item" data-k="gw"><dt>Gigawatt</dt><dd>1,000 megawatts — enough to describe a whole utility's peak demand or the very largest data-center campuses.</dd></div><div class="gl-item" data-k="interconnection"><dt>Grid connection</dt><dd>The process, and the wires, needed to hook a big new user or power plant into the grid. It can take years.<span class="why">Delays here are a main reason projects stall.</span></dd></div><div class="gl-item" data-k="hashprice"><dt>Hashprice</dt><dd>What a Bitcoin miner earns per unit of computing power per day.<span class="why">Compared with the price of power, it shows whether mining makes money at a site.</span></dd></div><div class="gl-item" data-k="hb176"><dt>HB 176</dt><dd>An Ohio bill that would halve the state tax break for new data centers, cap local tax breaks and require special electric rates for data centers. It took over the text of an earlier bill, HB 646.<span class="why">Lawmakers passed it on December 17, 2026. As of December 24, the governor had not signed or vetoed it.</span></dd></div><div class="gl-item" data-k="odds"><dt>How we state odds</dt><dd>We use the standard words U.S. intelligence analysts use: unlikely ≈ 20–45%, even odds ≈ 45–55%, likely ≈ 55–80%, very likely ≈ 80–95%.</dd></div><div class="gl-item" data-k="hyperscale"><dt>Hyperscale data center</dt><dd>A very large data center run by a big tech company such as Amazon, Google, Meta or Microsoft.<span class="why">These are the projects that use the most power and raise the biggest tax and grid questions.</span></dd></div><div class="gl-item" data-k="kwh"><dt>Kilowatt-hour (kWh)</dt><dd>The unit on your electric bill: using 1,000 watts for one hour.<span class="why">Electricity prices are quoted in cents per kilowatt-hour.</span></dd></div><div class="gl-item" data-k="mw"><dt>Megawatt</dt><dd>A measure of how much electricity something uses at one moment. One megawatt is 1,000 kilowatts.<span class="why">Data centers are sized in megawatts. A big campus can be hundreds of megawatts.</span></dd></div><div class="gl-item" data-k="moratorium"><dt>Moratorium</dt><dd>A temporary pause — here, on approving or building new data centers.</dd></div><div class="gl-item" data-k="opsb"><dt>Ohio Power Siting Board</dt><dd>The state board that approves new power plants and large power lines.<span class="why">Data centers that build their own gas power plants need its approval.</span></dd></div><div class="gl-item" data-k="onsite"><dt>On-site power plant</dt><dd>A power plant built right next to a data center so it does not have to wait for the grid (analysts call this “behind the meter”).<span class="why">Southwest Ohio’s big gas pipelines make this possible here.</span></dd></div><div class="gl-item" data-k="pjm"><dt>PJM</dt><dd>The organization that runs the power grid and wholesale electricity market for Ohio, 12 other states and Washington, D.C.<span class="why">It decides how big new users connect, and it runs the auctions that affect everyone’s bill.</span></dd></div><div class="gl-item" data-k="abatement"><dt>Property-tax break (abatement)</dt><dd>A local deal that cuts a company’s property taxes for a set number of years.<span class="why">It can reduce what schools and local governments collect.</span></dd></div><div class="gl-item" data-k="puco"><dt>PUCO</dt><dd>The Public Utilities Commission of Ohio, the state agency that approves electric rates and rules for utilities.<span class="why">It decides what large data centers must pay and what protection other customers get.</span></dd></div><div class="gl-item" data-k="recall"><dt>Recall petition</dt><dd>A petition to force a vote on removing an elected official before the end of their term.</dd></div><div class="gl-item" data-k="referendum"><dt>Referendum</dt><dd>A public vote that can overturn an ordinance a city council passed.</dd></div><div class="gl-item" data-k="exemption"><dt>Sales-tax break</dt><dd>A state tax break that lets data centers skip sales tax on their computer equipment.<span class="why">It cost Ohio far more than expected. New breaks are paused, and a bill passed in December 2026 would halve them.</span></dd></div><div class="gl-item" data-k="standard"><dt>Standard offer</dt><dd>Duke Energy’s default electricity price if you haven’t picked another supplier.</dd></div><div class="gl-item" data-k="curtail"><dt>Switching off (curtailment)</dt><dd>Turning off on purpose when power is scarce or expensive.<span class="why">Miners can do this in minutes, which is why grid operators sometimes welcome them.</span></dd></div><div class="gl-item" data-k="zoning"><dt>Zoning</dt><dd>Local rules on what can be built where.</dd></div>        </dl></div></details>
+    <details class="drawer" id="map-data"><summary>Map data sources</summary>
+      <div class="dbody"><ul class="srcs">
+<li><b>Elevation (for shaded relief)</b> — U.S. Geological Survey 3D Elevation Program; 3DEP current; retrieved 2026-09-28; Public domain (U.S. Government work). <i>Used only as a shaded-relief texture; vertical relief is not to scale.</i></li><li><b>Elevation (for shaded relief)</b> — U.S. Geological Survey 3D Elevation Program; 3DEP current; retrieved 2026-09-28; Public domain (U.S. Government work). <i>Used only as a shaded-relief texture; vertical relief is not to scale.</i></li><li><b>State boundaries</b> — U.S. Census Bureau TIGERweb; TIGERweb current; retrieved 2026-09-28; Public domain (U.S. Government work).</li><li><b>County boundaries</b> — U.S. Census Bureau TIGERweb; TIGERweb current; retrieved 2026-09-28; Public domain (U.S. Government work).</li><li><b>Electric retail service territories</b> — U.S. DHS HIFLD (copy hosted by the National Broadband Availability Map); Source 2023-08, data year 2022; retrieved 2026-09-28; Public domain (U.S. Government work). <i>Co-op and municipal territories are not drawn; they overlap the investor-owned territories in this dataset.</i> <i>AES Ohio appears under its former name, Dayton Power & Light.</i> <i>PJM transmission zones are not published as GIS; zone outlines here are derived by merging retail territories by holding company.</i></li><li><b>Major rivers (Ohio, Great Miami, Little Miami, Scioto)</b> — U.S. Geological Survey, National Hydrography Dataset (small scale); NHD current; retrieved 2026-09-28; Public domain (U.S. Government work).</li><li><b>Interstate highways</b> — U.S. Census Bureau TIGERweb; TIGERweb current; retrieved 2026-09-28; Public domain (U.S. Government work).</li><li><b>Electric power transmission lines, 345 kV and above</b> — U.S. DHS HIFLD (archived copy hosted by Esri Federal User Community); HIFLD release of 2024-09-26 (archived; no longer updated); retrieved 2026-09-28; Public domain (U.S. Government work). <i>HIFLD Open was shut down on 2025-08-26; this archived copy omits lines built after 2024-09.</i> <i>Lines show where wires are, not how much power flows or in which direction.</i> <i>Shown only for southwest Ohio and Northern Kentucky to keep the map readable.</i></li><li><b>Natural gas interstate and intrastate pipelines</b> — U.S. EIA (via Esri Federal User Community mirror); Layer last edited 2025-12-04; retrieved 2026-09-28; Public domain (U.S. Government work). <i>Pipeline routes are approximate at map scale; lines do not show flow direction or volume.</i></li><li><b>Great Miami Buried Valley Aquifer (sole-source aquifer outline)</b> — U.S. EPA Sole Source Aquifers (NEPAssist); EPA current; retrieved 2026-09-28; Public domain (U.S. Government work). <i>Outline only. The layer has no depth or volume information.</i></li><li><b>City and village boundaries (incorporated places)</b> — U.S. Census Bureau TIGERweb; TIGERweb current; retrieved 2026-09-28; Public domain (U.S. Government work). <i>Ballot measures apply within these city limits; project sites may lie outside them.</i></li><li><b>Generators — operating, retired and planned (EIA-860M)</b> — U.S. Energy Information Administration; EIA-860M, August 2026; retrieved 2026-09-28; Public domain (U.S. Government work). <i>Capacity is nameplate generation; plants feed the whole grid, not a nearby building.</i></li><li><b>Natural gas market hubs</b> — U.S. DHS HIFLD (copy hosted on ArcGIS Online); HIFLD (undated copy); retrieved 2026-09-28; Public domain (U.S. Government work). <i>HIFLD notes the Lebanon market-hub service closed in 1998; Lebanon remains a published NGI price point with seven interconnecting interstate pipelines (ANR, Columbia Gas Transmission, Eastern Gas Transmission, Panhandle Eastern, Rockies Express, Texas Eastern, Texas Gas).</i></li>      </ul></div></details>
+    <p class="data-line">Geodata built 2026-09-28 · Content as of 2026-12-24 · Jake Percy · takes no position on any local vote.</p>
+  </div>
+</footer>
+
+<div id="term-pop" role="tooltip" hidden></div>
+<div id="handout" aria-hidden="true"></div>
+<noscript><p class="nojs">The 3D map needs JavaScript; the story text above works without it.</p></noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

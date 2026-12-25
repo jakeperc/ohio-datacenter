@@ -1,0 +1,349 @@
+{
+ "built": "2026-09-28",
+ "projection": "+proj=laea +lat_0=40.2 +lon_0=-82.8 +x_0=0 +y_0=0 +ellps=WGS84 +units=km +no_defs",
+ "units": "km",
+ "quantum_km": 0.01,
+ "bbox_lonlat": [
+  -85.2,
+  38.3,
+  -80.4,
+  42.1
+ ],
+ "layers": {
+  "relief": {
+   "file": "relief.webp",
+   "bytes": 23026,
+   "sha256": "b087e38e89a75f655b85cdce0ad0590e07d0463b116c1ff7e3fe20801c4ec0e0",
+   "processing": "3DEP DEM 512x405 -> hillshade (az 315, alt 40, 6x vertical exaggeration) -> WebP q72",
+   "counts": {
+    "pixels": "512x405"
+   },
+   "sources": [
+    {
+     "id": "terrain",
+     "title": "Elevation (for shaded relief)",
+     "publisher": "U.S. Geological Survey 3D Elevation Program",
+     "license": "Public domain (U.S. Government work)",
+     "data_period": "3DEP current",
+     "endpoint": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-85.2%2C38.3%2C-80.4%2C42.1&bboxSR=4326&imageSR=4326&size=512%2C405&format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation&f=json",
+     "retrieved": "2026-09-28",
+     "raw_sha256": "4b807bebbfa55f1e665a292e97cdda1701dbf0eb61b3ab6f83ba8c52c6b57242"
+    }
+   ],
+   "caveats": [
+    "Used only as a shaded-relief texture; vertical relief is not to scale."
+   ]
+  },
+  "ground": {
+   "file": "ground.lyr",
+   "bytes": 30236,
+   "sha256": "01b9752a5c0c076e09ff33e572b1281e7cf217ef8c7bf0ffbb7162cb6dce9ffd",
+   "processing": "lat/lon grid 97x77 projected to LAEA km",
+   "counts": {
+    "vertices": 7469
+   },
+   "sources": [
+    {
+     "id": "terrain",
+     "title": "Elevation (for shaded relief)",
+     "publisher": "U.S. Geological Survey 3D Elevation Program",
+     "license": "Public domain (U.S. Government work)",
+     "data_period": "3DEP current",
+     "endpoint": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-85.2%2C38.3%2C-80.4%2C42.1&bboxSR=4326&imageSR=4326&size=512%2C405&format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation&f=json",
+     "retrieved": "2026-09-28",
+     "raw_sha256": "4b807bebbfa55f1e665a292e97cdda1701dbf0eb61b3ab6f83ba8c52c6b57242"
+    }
+   ],
+   "caveats": [
+    "Used only as a shaded-relief texture; vertical relief is not to scale."
+   ]
+  },
+  "states": {
+   "file": "states.lyr",
+   "bytes": 12486,
+   "sha256": "2886bd71eadafca1f86ed825ba527811dfc028f3e3a947c2198a585a8235d919",
+   "processing": "clip to bbox; LAEA km; simplify 0.25 km; earcut",
+   "counts": {
+    "states": 6,
+    "triangles": 615,
+    "border_lines": 219
+   },
+   "sources": [
+    {
+     "id": "states",
+     "title": "State boundaries",
+     "publisher": "U.S. Census Bureau TIGERweb",
+     "license": "Public domain (U.S. Government work)",
+     "data_period": "TIGERweb current",
+     "endpoint": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/0/query?inSR=4326&outSR=4326&spatialRel=esriSpatialRelIntersects&geometryType=esriGeometryEnvelope&f=geojson&where=STATE+IN+%28%2739%27%2C%2721%27%2C%2718%27%2C%2754%27%2C%2742%27%2C%2726%27%29&outFields=STATE%2CNAME%2CSTUSAB&returnGeometry=true&geometry=-85.2%2C38.3%2C-80.4%2C42.1&maxAllowableOffset=0.002&geometryPrecision=4",
+     "retrieved": "2026-09-28",
+     "raw_sha256": "5927a9b1badbffb68430d7961a9eb28a10148a3dcad208baee3f2079841ca0b7"
+    }
+   ],
+   "caveats": []
+  },
+  "counties": {
+   "file": "counties.lyr",
+   "bytes": 114582,
+   "sha256": "8f978f93f0e38621e3d29775f3e5e25d19290924777bdbb19d98360180bcae71",
+   "processing": "clip; shared borders drawn once; LAEA km; simplify 0.3 km; earcut",
+   "counts": {
+    "counties": 176,
+    "triangles": 3533,
+    "border_lines": 3307
+   },
+   "sources": [
+    {
+     "id": "counties",
+     "title": "County boundaries",
+     "publisher": "U.S. Census Bureau TIGERweb",
+     "license": "Public domain (U.S. Government work)",
+     "data_period": "TIGERweb current",
+     "endpoint": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/1/query?inSR=4326&outSR=4326&spatialRel=esriSpatialRelIntersects&geometryType=esriGeometryEnvelope&f=geojson&where=STATE+IN+%28%2739%27%2C%2721%27%2C%2718%27%2C%2754%27%2C%2742%27%2C%2726%27%29&outFields=GEOID%2CSTATE%2CCOUNTY%2CNAME%2CBASENAME&returnGeometry=true&geometry=-85.2%2C38.3%2C-80.4%2C42.1&maxAllowableOffset=0.002&geometryPrecision=4",
+     "retrieved": "2026-09-28",
+     "raw_sha256": "0ac23b1c3f0856b50572bfd61a97dac2c8e3024225746243ad79cac0095df526"
+    }
+   ],
+   "caveats": []
+  },
+  "territories": {
+   "file": "territories.lyr",
+   "bytes": 32632,
+   "sha256": "e8754ce37b183fea51385c3b8e7a4fb948d828018c957261c1bc0923fb4c64a0",
+   "processing": "select investor-owned utilities; union by utility; LAEA km; simplify 0.5 km",
+   "counts": {
+    "zones": 4,
+    "triangles": 2023
+   },
+   "sources": [
+    {
+     "id": "territories",
+     "title": "Electric retail service territories",
+     "publisher": "U.S. DHS HIFLD (copy hosted by the National Broadband Availability Map)",
+     "license": "Public domain (U.S. Government work)",
+     "data_period": "Source 2023-08, data year 2022",
+     "endpoint": "https://services3.arcgis.com/OYP7N6mAJJCyH6hd/arcgis/rest/services/Electric_Retail_Service_Territories_HIFLD/FeatureServer/0/query?inSR=4326&outSR=4326&spatialRel=esriSpatialRelIntersects&geometryType=esriGeometryEnvelope&f=geojson&where=1%3D1&outFields=ID%2CNAME%2CTYPE%2CHOLDING_CO%2CCNTRL_AREA%2CCUSTOMERS%2CSTATE&returnGeometry=true&geometry=-85.2%2C38.3%2C-80.4%2C42.1&maxAllowableOffset=0.004&geometryPrecision=4",
+     "retrieved": "2026-09-28",
+     "raw_sha256": "e107616a1b56960ee25010a95446bdb094ba05576b85b56605cbe2c55ebe3746"
+    }
+   ],
+   "caveats": [
+    "Co-op and municipal territories are not drawn; they overlap the investor-owned territories in this dataset.",
+    "AES Ohio appears under its former name, Dayton Power & Light.",
+    "PJM transmission zones are not published as GIS; zone outlines here are derived by merging retail territories by holding company."
+   ]
+  },
+  "rivers": {
+   "file": "rivers.lyr",
+   "bytes": 4500,
+   "sha256": "b354a527087c1d2dea108062104180fd93c596afdc5a7ff92bedfeb3061e9e27",
+   "processing": "clip; merge by feature key; LAEA km; simplify 0.12 km",
+   "counts": {
+    "features": 6,
+    "polylines": 6,
+    "vertices": 1014
+   },
+   "sources": [
+    {
+     "id": "rivers",
+     "title": "Major rivers (Ohio, Great Miami, Little Miami, Scioto)",
+     "publisher": "U.S. Geological Survey, National Hydrography Dataset (small scale)",
+     "license": "Public domain (U.S. Government work)",
+     "data_period": "NHD current",
+     "endpoint": "https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/4/query?inSR=4326&outSR=4326&spatialRel=esriSpatialRelIntersects&geometryType=esriGeometryEnvelope&f=geojson&where=GNIS_NAME+IN+%28%27Ohio+River%27%2C%27Great+Miami+River%27%2C%27Little+Miami+River%27%2C%27Scioto+River%27%2C%27Mad+River%27%2C%27Stillwater+River%27%29&outFields=GNIS_NAME&returnGeometry=true&geometry=-85.2%2C38.3%2C-80.4%2C42.1&maxAllowableOffset=0.003&geometryPrecision=4",
+     "retrieved": "2026-09-28",
+     "raw_sha256": "3b13afe1d0a9bd9500f6b0290f226e5024a88c19cea0460e2e6c6ec1fcd8791d"
+    }
+   ],
+   "caveats": []
+  },
+  "roads": {
+   "file": "roads.lyr",
+   "bytes": 6482,
+   "sha256": "e2275d9594f27975adca3b7701e23214cbe753d6b506c5ca0c57a8f6563aa6f8",
+   "processing": "clip; merge by feature key; LAEA km; simplify 0.25 km",
+   "counts": {
+    "features": 11,
+    "polylines": 37,
+    "vertices": 1453
+   },
+   "sources": [
+    {
+     "id": "interstates",
+     "title": "Interstate highways",
+     "publisher": "U.S. Census Bureau TIGERweb",
+     "license": "Public domain (U.S. Government work)",
+     "data_period": "TIGERweb current",
+     "endpoint": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer/0/query?inSR=4326&outSR=4326&spatialRel=esriSpatialRelIntersects&geometryType=esriGeometryEnvelope&f=geojson&where=BASENAME+IN+%28%2770%27%2C%2771%27%2C%2774%27%2C%2775%27%2C%27275%27%2C%27270%27%2C%27675%27%2C%2777%27%2C%2776%27%2C%2780%27%2C%2790%27%29&outFields=NAME%2CBASENAME&returnGeometry=true&geometry=-85.2%2C38.3%2C-80.4%2C42.1&maxAllowableOffset=0.003&geometryPrecision=4",
+     "retrieved": "2026-09-28",
+     "raw_sha256": "7ab50fc4ca698868c862eec0cca1b893ca17f6ea913765ee729a60895075782f"
+    }
+   ],
+   "caveats": []
+  },
+  "transmission": {
+   "file": "transmission.lyr",
+   "bytes": 82220,
+   "sha256": "2537b8d473f321f4ed5b6621264bf662ceb1ddbbc842236701616472da92a7ce",
+   "processing": "clip; merge by feature key; LAEA km; simplify 0.12 km",
+   "counts": {
+    "features": 578,
+    "polylines": 578,
+    "vertices": 5611
+   },
+   "sources": [
+    {
+     "id": "transmission_hv",
+     "title": "Electric power transmission lines, 345 kV and above",
+     "publisher": "U.S. DHS HIFLD (archived copy hosted by Esri Federal User Community)",
+     "license": "Public domain (U.S. Government work)",
+     "data_period": "HIFLD release of 2024-09-26 (archived; no longer updated)",
+     "endpoint": "https://services2.arcgis.com/FiaPA4ga0iQKduv3/arcgis/rest/services/US_Electric_Power_Transmission_Lines/FeatureServer/0/query?inSR=4326&outSR=4326&spatialRel=esriSpatialRelIntersects&geometryType=esriGeometryEnvelope&f=geojson&where=VOLTAGE+%3E%3D+345&outFields=VOLTAGE%2CVOLT_CLASS%2COWNER%2CSUB_1%2CSUB_2%2CTYPE&returnGeometry=true&geometry=-85.2%2C38.3%2C-80.4%2C42.1&maxAllowableOffset=0.002&geometryPrecision=5",
+     "retrieved": "2026-09-28",
+     "raw_sha256": "9e9a939c783241a70f679e02338b5a968d5c0f9733a27a6001526572388b85be"
+    },
+    {
+     "id": "transmission_mv",
+     "title": "Electric power transmission lines, 100-161 kV (southwest Ohio only)",
+     "publisher": "U.S. DHS HIFLD (archived copy hosted by Esri Federal User Community)",
+     "license": "Public domain (U.S. Government work)",
+     "data_period": "HIFLD release of 2024-09-26 (archived; no longer updated)",
+     "endpoint": "https://services2.arcgis.com/FiaPA4ga0iQKduv3/arcgis/rest/services/US_Electric_Power_Transmission_Lines/FeatureServer/0/query?inSR=4326&outSR=4326&spatialRel=esriSpatialRelIntersects&geometryType=esriGeometryEnvelope&f=geojson&where=VOLTAGE+%3E%3D+100+AND+VOLTAGE+%3C+200&outFields=VOLTAGE%2CVOLT_CLASS%2COWNER%2CSUB_1%2CSUB_2&returnGeometry=true&geometry=-85.1%2C38.75%2C-83.3%2C40.45&maxAllowableOffset=0.002&geometryPrecision=5",
+     "retrieved": "2026-09-28",
+     "raw_sha256": "665862f21416239fef865b91390abb8053259692077a7d09556ec5e4c76b8d24"
+    }
+   ],
+   "caveats": [
+    "HIFLD Open was shut down on 2025-08-26; this archived copy omits lines built after 2024-09.",
+    "Lines show where wires are, not how much power flows or in which direction.",
+    "Shown only for southwest Ohio and Northern Kentucky to keep the map readable."
+   ]
+  },
+  "gas": {
+   "file": "gas.lyr",
+   "bytes": 15664,
+   "sha256": "b02b91bd62e404bd4b79715c2f339aceef68c1628d39170392ec631e57ed45ae",
+   "processing": "clip; merge by feature key; LAEA km; simplify 0.3 km",
+   "counts": {
+    "features": 23,
+    "polylines": 664,
+    "vertices": 2411
+   },
+   "sources": [
+    {
+     "id": "gas_pipelines",
+     "title": "Natural gas interstate and intrastate pipelines",
+     "publisher": "U.S. EIA (via Esri Federal User Community mirror)",
+     "license": "Public domain (U.S. Government work)",
+     "data_period": "Layer last edited 2025-12-04",
+     "endpoint": "https://services2.arcgis.com/FiaPA4ga0iQKduv3/arcgis/rest/services/Natural_Gas_Interstate_and_Intrastate_Pipelines_1/FeatureServer/0/query?inSR=4326&outSR=4326&spatialRel=esriSpatialRelIntersects&geometryType=esriGeometryEnvelope&f=geojson&where=1%3D1&outFields=Operator%2CTYPEPIPE%2CStatus&returnGeometry=true&geometry=-85.2%2C38.3%2C-80.4%2C42.1&maxAllowableOffset=0.003&geometryPrecision=4",
+     "retrieved": "2026-09-28",
+     "raw_sha256": "28fac75515f019151d09ff74cb12d38b84f3baa0dbaa4c8ec0161b660d806ab9"
+    }
+   ],
+   "caveats": [
+    "Pipeline routes are approximate at map scale; lines do not show flow direction or volume."
+   ]
+  },
+  "aquifer": {
+   "file": "aquifer.lyr",
+   "bytes": 22270,
+   "sha256": "48429b07583c97f285524b964fbc81c42cd99f8e9a2ff88cbd48b4dfde1c7efc",
+   "processing": "rings re-oriented; LAEA km; simplify 0.2 km; earcut",
+   "counts": {
+    "polygons": 19,
+    "triangles": 1430
+   },
+   "sources": [
+    {
+     "id": "aquifer",
+     "title": "Great Miami Buried Valley Aquifer (sole-source aquifer outline)",
+     "publisher": "U.S. EPA Sole Source Aquifers (NEPAssist)",
+     "license": "Public domain (U.S. Government work)",
+     "data_period": "EPA current",
+     "endpoint": "https://geopub.epa.gov/arcgis/rest/services/NEPAssist/Water/MapServer/6/query?outSR=4326&f=geojson&where=SSA_ID%3D%27SSA39_SSA41%27&outFields=SSA_NAME&returnGeometry=true&maxAllowableOffset=0.003&geometryPrecision=4",
+     "retrieved": "2026-09-28",
+     "raw_sha256": "5a71cfad49727b1fc742a61c9515f28410ee3b5b6977e7de8ebde639c6a4ab4b"
+    }
+   ],
+   "caveats": [
+    "Outline only. The layer has no depth or volume information."
+   ]
+  },
+  "places": {
+   "file": "places.lyr",
+   "bytes": 18198,
+   "sha256": "a23b474616b2a4164348ef6b8661fb01cb33a3f6d130d39b707bb1ec33407788",
+   "processing": "city limits as outlines + fills; LAEA km; simplify 0.12 km; earcut",
+   "counts": {
+    "places": 27,
+    "polylines": 7
+   },
+   "sources": [
+    {
+     "id": "places",
+     "title": "City and village boundaries (incorporated places)",
+     "publisher": "U.S. Census Bureau TIGERweb",
+     "license": "Public domain (U.S. Government work)",
+     "data_period": "TIGERweb current",
+     "endpoint": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Places_CouSub_ConCity_SubMCD/MapServer/4/query?inSR=4326&outSR=4326&spatialRel=esriSpatialRelIntersects&geometryType=esriGeometryEnvelope&f=geojson&where=%28STATE%3D%2739%27+AND+BASENAME+IN+%28%27Cincinnati%27%2C%27Columbus%27%2C%27Dayton%27%2C%27Toledo%27%2C%27Cleveland%27%2C%27Akron%27%2C%27Hamilton%27%2C%27Middletown%27%2C%27Trenton%27%2C%27Piqua%27%2C%27Sidney%27%2C%27Springfield%27%2C%27Wilmington%27%2C%27Urbana%27%2C%27Lebanon%27%2C%27Mason%27%2C%27New+Albany%27%2C%27Portsmouth%27%2C%27Piketon%27%2C%27Lordstown%27%2C%27Ashville%27%2C%27Youngstown%27%2C%27Chillicothe%27%29%29+OR+%28STATE%3D%2721%27+AND+BASENAME+IN+%28%27Covington%27%2C%27Maysville%27%2C%27Florence%27%2C%27Newport%27%29%29&outFields=GEOID%2CSTATE%2CNAME%2CBASENAME%2CINTPTLAT%2CINTPTLON%2CLSADC&returnGeometry=true&geometry=-85.2%2C38.3%2C-80.4%2C42.1&maxAllowableOffset=0.0008&geometryPrecision=5",
+     "retrieved": "2026-09-28",
+     "raw_sha256": "b3b98bc2df2440129fc72d407cd5cd0d7288b909e5a7b1c2424ce404f8171a3a"
+    }
+   ],
+   "caveats": [
+    "Ballot measures apply within these city limits; project sites may lie outside them."
+   ]
+  },
+  "plants": {
+   "file": "plants.json",
+   "bytes": 48160,
+   "sha256": "a3645149035f0b4d1ec1ec4367e5eadde825249d5b0dab975c79194e75b73370",
+   "processing": "EIA-860M generators aggregated to plants; operating >=20 MW, retired >=150 MW (no operating units), planned >=50 MW",
+   "counts": {
+    "op": 136,
+    "retired": 21,
+    "planned": 28
+   },
+   "sources": [
+    {
+     "id": "plants_860m",
+     "title": "Generators \u2014 operating, retired and planned (EIA-860M)",
+     "publisher": "U.S. Energy Information Administration",
+     "license": "Public domain (U.S. Government work)",
+     "data_period": "EIA-860M, August 2026",
+     "endpoint": "https://www.eia.gov/electricity/data/eia860m/xls/august_generator2026.xlsx",
+     "retrieved": "2026-09-28",
+     "raw_sha256": "b4b70abb4c217e8e2658c3bde7608a3d530e86a81279ccc572ced82a200e9f1c"
+    }
+   ],
+   "caveats": [
+    "Capacity is nameplate generation; plants feed the whole grid, not a nearby building."
+   ]
+  },
+  "points": {
+   "file": "points.json",
+   "bytes": 247,
+   "sha256": "0fad20f2cbc1c46db652e818134016188b5d555a25a674bc90c0914dc2c2b6df",
+   "processing": "point features projected to LAEA km",
+   "counts": {
+    "points": 1
+   },
+   "sources": [
+    {
+     "id": "gas_hubs",
+     "title": "Natural gas market hubs",
+     "publisher": "U.S. DHS HIFLD (copy hosted on ArcGIS Online)",
+     "license": "Public domain (U.S. Government work)",
+     "data_period": "HIFLD (undated copy)",
+     "endpoint": "https://services2.arcgis.com/LYMgRMwHfrWWEg3s/arcgis/rest/services/HIFLD_US_Natural_Gas_Market_Hubs/FeatureServer/0/query?inSR=4326&outSR=4326&spatialRel=esriSpatialRelIntersects&geometryType=esriGeometryEnvelope&f=geojson&where=1%3D1&outFields=%2A&returnGeometry=true&geometry=-85.2%2C38.3%2C-80.4%2C42.1",
+     "retrieved": "2026-09-28",
+     "raw_sha256": "2c5fd3a7206e6470aaa111c7f66f84e5a5c86379e5a9cad71c2cf9775739f299"
+    }
+   ],
+   "caveats": [
+    "HIFLD notes the Lebanon market-hub service closed in 1998; Lebanon remains a published NGI price point with seven interconnecting interstate pipelines (ANR, Columbia Gas Transmission, Eastern Gas Transmission, Panhandle Eastern, Rockies Express, Texas Eastern, Texas Gas)."
+   ]
+  }
+ }
+}

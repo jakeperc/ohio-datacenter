@@ -1,0 +1,981 @@
+# Project registry: the single source for map towers, ledger rows, plain cards and the handout.
+# mw.basis: disclosed | reported | requested | planned | floor | filing | none
+# location.precision: exact | approximate | cluster | county | none
+# legacy: true = carried over from the v6 research base; add concrete sources[] when re-verified.
+projects:
+- id: meta_prometheus
+  name: Meta "Prometheus" campus
+  kind: data_center
+  status: uc
+  region: central
+  county_fips: '39089'
+  location:
+    precision: cluster
+    lat: 40.081
+    lon: -82.759
+  cluster: newalbany
+  mw:
+    value: 1000
+    basis: floor
+  dates:
+    online: '2026'
+  ledger:
+    sub: Sidecat LLC affiliate
+    loc: New Albany, Beech Rd
+    status_label: Under construction
+    load_label: '>1 GW'
+    notes: First DC over 1 GW; completing 2026; ~400 MW on-site gas planned
+  map:
+    legacy_site: newalbany
+    label: New Albany Cluster
+    load_label: '>1 GW (Meta Prometheus) + 250 MW Google + 192 MW Vantage'
+    blurb: The epicenter. 40 operational data centers at the New Albany International Business Park, 28 more planned
+      or under construction. Meta’s Prometheus — first data center over 1 GW — completes 2026. Google (250 MW),
+      Vantage (192 MW), EdgeConneX, Edged all here.
+    rows:
+    - - Operators
+      - Meta · Google · Vantage · EdgeConneX · Edged
+    - - Status
+      - Operational + under construction
+    - - BTM gas
+      - Socrates South 200 MW approved 6/9/25
+    - - Note
+      - Intel substation 250 MW reroute to Meta pending at PUCO
+  plain:
+    src: site:newalbany
+    plain: The center of Ohio’s boom, near Columbus. About 40 data centers already run here and 28 more are planned
+      or being built, including Meta’s giant “Prometheus” campus.
+  legacy: true
+  sources: []
+- id: google_newalbany
+  name: Google New Albany
+  kind: data_center
+  status: op
+  region: central
+  county_fips: '39089'
+  location:
+    precision: cluster
+    lat: 40.081
+    lon: -82.759
+  cluster: newalbany
+  mw:
+    value: 250
+    basis: reported
+  dates:
+    online: '2019'
+  ledger:
+    sub: + Columbus & Lancaster sites
+    loc: New Albany (Licking Co.)
+    status_label: Operational
+    load_label: 250 MW
+    notes: Anchor since 2019; expansions 2023
+  legacy: true
+  sources: []
+- id: vantage_newalbany
+  name: Vantage Data Centers
+  kind: data_center
+  status: uc
+  region: central
+  county_fips: '39089'
+  location:
+    precision: cluster
+    lat: 40.081
+    lon: -82.759
+  cluster: newalbany
+  mw:
+    value: 192
+    basis: reported
+  ledger:
+    sub: ''
+    loc: New Albany
+    status_label: Under construction
+    load_label: 192 MW
+    notes: 1.5M sq ft, adjacent to Google
+  legacy: true
+  sources: []
+- id: edgeconnex_newalbany
+  name: EdgeConneX + PowerConneX I & II
+  kind: data_center
+  status: uc
+  region: central
+  county_fips: '39089'
+  location:
+    precision: cluster
+    lat: 40.081
+    lon: -82.759
+  cluster: newalbany
+  mw:
+    value: null
+    basis: none
+  ledger:
+    sub: Self-generation strategy
+    loc: New Albany
+    status_label: Under constr. / siting
+    load_label: n.d. (1.2M+ sq ft)
+    notes: Avoids AEP tariff entirely via BTM
+  legacy: true
+  sources: []
+- id: edged_columbus
+  name: Edged Columbus
+  kind: data_center
+  status: uc
+  region: central
+  county_fips: '39089'
+  location:
+    precision: cluster
+    lat: 40.081
+    lon: -82.759
+  cluster: newalbany
+  mw:
+    value: null
+    basis: none
+  ledger:
+    sub: ''
+    loc: New Albany
+    status_label: Under construction
+    load_label: n.d. (206k sq ft)
+    notes: ''
+  legacy: true
+  sources: []
+- id: socrates_south
+  name: Socrates South (Will-Power OH / Meta)
+  kind: onsite_power
+  status: ap
+  region: central
+  county_fips: '39089'
+  location:
+    precision: cluster
+    lat: 40.081
+    lon: -82.759
+  cluster: newalbany
+  mw:
+    value: 200
+    basis: planned
+  dates:
+    approved: '2025-06-09'
+  ledger:
+    sub: Williams subsidiary
+    loc: New Albany
+    status_label: Approved 6/9/25
+    load_label: 200 MW BTM gas
+    notes: Not grid-connected; ops target late 2026
+  legacy: true
+  sources: []
+- id: aws_central
+  name: AWS (multiple)
+  kind: data_center
+  status: op
+  region: central
+  location:
+    precision: none
+  mw:
+    value: null
+    basis: none
+  ledger:
+    sub: Largest Columbus-market landowner
+    loc: Central Ohio
+    status_label: Operational + expanding
+    load_label: n.d.
+    notes: ~39% of big-four acreage (Colliers)
+  legacy: true
+  sources: []
+- id: cologix
+  name: Cologix campus
+  kind: data_center
+  status: ap
+  region: central
+  county_fips: '39041'
+  location:
+    precision: approximate
+    lat: 40.3
+    lon: -83.068
+  mw:
+    value: 800
+    basis: planned
+  ledger:
+    sub: $7B program
+    loc: Delaware + Licking Cos.
+    status_label: Announced / approved
+    load_label: 800 MW at completion
+    notes: $42.3M exemption 6/2026; Delaware site 25→75 MW
+  map:
+    legacy_site: cologix
+    label: Cologix Campus (Delaware / Licking)
+    load_label: 800 MW at completion
+    blurb: $7B program; Delaware Co. site opens at 25 MW, up to 75 MW. Received the final $42.3M exemption in June
+      2026 — days before the statewide pause.
+    rows:
+    - - Operator
+      - Cologix
+    - - Status
+      - Announced / approved
+    - - Incentive
+      - $42.3M exemption, 6/2026
+    - - Commitment
+      - 90 FTE by 2035, 13-yr operation
+  plain:
+    src: site:cologix
+    plain: A planned $7 billion data-center program north and east of Columbus.
+  legacy: true
+  sources: []
+- id: edgeconnex_ashville
+  name: EdgeConneX Ashville
+  kind: data_center
+  status: pr
+  region: central
+  county_fips: '39129'
+  location:
+    precision: approximate
+    lat: 39.716
+    lon: -82.953
+  mw:
+    value: null
+    basis: none
+  ledger:
+    sub: ''
+    loc: Pickaway Co.
+    status_label: Proposed
+    load_label: n.d. + 200 MW gas
+    notes: 18 buildings; community backlash
+  map:
+    legacy_site: ashville
+    label: EdgeConneX Ashville
+    load_label: Undisclosed + 200 MW on-site gas
+    blurb: 680 acres of farmland on the edge of a village of 4,600. 18 buildings planned, plus a 200 MW gas plant.
+      Significant community backlash.
+    rows:
+    - - Operator
+      - EdgeConneX
+    - - Status
+      - Proposed
+    - - County
+      - Pickaway
+    - - Friction
+      - Open house moved venues for crowd size
+  plain:
+    src: site:ashville
+    plain: A proposed 18-building campus south of Columbus with its own gas power plant. Local residents have pushed
+      back.
+  legacy: true
+  sources: []
+- id: piketon
+  name: SB Energy / SoftBank — DOE Portsmouth
+  kind: data_center
+  status: pr
+  region: other
+  county_fips: '39131'
+  location:
+    precision: exact
+    lat: 39.03
+    lon: -83.02
+  mw:
+    value: 10000
+    basis: planned
+  dates:
+    announced: 2026-03
+  ledger:
+    sub: Federal land lease
+    loc: Piketon (Pike Co.)
+    status_label: Announced 3/2026
+    load_label: 10 GW compute / 9.2 GW gas
+    notes: $4.2B AEP transmission paid by project; dedicated rate
+  map:
+    legacy_site: piketon
+    label: SB Energy / DOE Portsmouth Site
+    load_label: 10 GW compute / 9.2 GW gas
+    blurb: Announced March 2026 on federal land at the former Portsmouth Gaseous Diffusion Plant. $4.2B in AEP transmission
+      paid by the project; dedicated rate structure. Proof that gas-anchored campuses in SOUTHERN Ohio, not just
+      Columbus, are now the flagship model.
+    rows:
+    - - Operator
+      - SB Energy / SoftBank
+    - - Status
+      - Announced 3/2026
+    - - Gas
+      - 9.2 GW new generation
+    - - Jobs
+      - 10,000+ construction / 2,000+ ops claimed
+  plain:
+    src: site:piketon
+    plain: A very large proposal on federal land in southern Ohio, announced in March 2026, that would build its
+      own gas power plants.
+  legacy: true
+  sources: []
+- id: mila
+  name: Prologis "Project Mila"
+  kind: data_center
+  status: uc
+  region: sw
+  county_fips: '39017'
+  location:
+    precision: exact
+    lat: 39.481
+    lon: -84.457
+  mw:
+    value: 250
+    basis: disclosed
+  acres:
+    value: 141
+  dates:
+    land_sale: 2025-10
+    approved: '2026-03-30'
+    online: '2028'
+  ledger:
+    sub: SW OHIO ANCHOR
+    loc: Trenton (Butler Co.)
+    status_label: Under construction (reported)
+    load_label: 250 MW (disclosed)
+    notes: 899k sq ft, 4 buildings + substation; ~15.8M gal water/yr; tenant reported as AWS (press, 8/2026); Trenton
+      25 MW ban approved 11/3/26 (79.5%, certified); Prologis federal suit (11/2026)
+  map:
+    legacy_site: trenton
+    label: Prologis "Project Mila" — Trenton
+    load_label: 250 MW (disclosed) · on-site substation
+    blurb: The SW Ohio anchor. 141-acre site bought from the City of Trenton for $7.78M (10/2025). 899,065 sq ft
+      across four buildings + substation; site plan approved in a 10-minute Trenton Planning Commission meeting
+      3/30/26 with no public-hearing requirement (land already zoned industrial); ground prep underway. Load disclosed
+      at 250 MW and water use at ~15.8M gal/yr. Completion 2028, full buildout 2029. <b>Tenant reported as Amazon
+      Web Services</b> (WVXU / Statehouse News Bureau, Aug 19, 2026; press attribution, not a company announcement),
+      and reported under construction. Residents forced a 25 MW data-center ban onto Trenton’s Nov 3 ballot via
+      the Ohio Supreme Court; voters approved it (79.5%, certified). Prologis sued in federal court (Nov 2026), saying the
+      ban is unconstitutional and cannot apply to its permitted project already under way; the city says it will defend it.
+    rows:
+    - - Developer
+      - Prologis (targets 10 GW nationally)
+    - - Status
+      - Under construction (reported)
+    - - Load
+      - 250 MW disclosed (Mar 2026)
+    - - Tenant
+      - AWS (press-reported 8/2026, not company-confirmed)
+    - - Friction
+      - 25 MW ban approved 11/3/26; Prologis federal suit; AWS 600-ac annexation withdrawn 9/2026
+  plain:
+    src: site:trenton
+    name: Trenton — “Project Mila”
+    where: Trenton, Butler County
+    who: Prologis (developer); news reports name Amazon Web Services as the user
+    plain: 'The biggest project in our region: a 250-megawatt campus in Trenton’s industrial park, reported to be
+      under construction. Planned to finish in 2028.'
+    flag: In court
+    contested: Trenton voters approved a ban on new data centers over 25 megawatts on Nov 3. The developer has sued,
+      saying the ban can’t apply to a project already permitted and under way. The city says it will defend the ban.
+  legacy: true
+  sources: []
+- id: aws_trenton_area
+  name: AWS Trenton-area campus
+  kind: data_center
+  status: pa
+  region: sw
+  county_fips: '39017'
+  location:
+    precision: none
+  mw:
+    value: null
+    basis: none
+  acres:
+    value: 600
+  ledger:
+    sub: ~$5B · 18 buildings
+    loc: Madison & St. Clair Twps. (Butler Co.)
+    status_label: Annexation withdrawn 9/2026
+    load_label: n.d. · ~600 acres
+    notes: Both townships objected; petitioners may refile; St. Clair Twp. banned data centers 12/7/26; Trenton
+      25 MW ban approved 11/3/26
+  plain:
+    src: '#projects'
+    name: Amazon campus next to Trenton
+    where: Madison and St. Clair townships, Butler County
+    who: Amazon Web Services
+    plain: Amazon also wants an 18-building, roughly $5 billion campus on about 600 acres next to Trenton.
+    flag: On hold
+    contested: Trenton withdrew its request to [[annex|annex]] the land in September after both townships objected.
+      On Dec 7, St. Clair Township banned data centers. On Nov 3, Trenton voters approved a ban
+      on new data centers over 25 megawatts inside the city.
+  legacy: true
+  sources: []
+- id: aws_wilmington
+  name: AWS Wilmington campus
+  kind: data_center
+  status: pr
+  region: sw
+  county_fips: '39027'
+  location:
+    precision: approximate
+    lat: 39.445
+    lon: -83.828
+  mw:
+    value: null
+    basis: none
+  acres:
+    value: 471
+  dates:
+    approved: 2025-08
+  ledger:
+    sub: $4B · 9 buildings
+    loc: Wilmington (Clinton Co.)
+    status_label: Site plan approved 11/2026 (reported)
+    load_label: n.d. · 471 acres
+    notes: Ordinances re-passed 9/3/26 after federal order; Planning Commission approved site plan 4–1 (11/2026); Nov 3 voters overturned a separate ~546-ac rezoning (certified)
+  map:
+    legacy_site: wilmington
+    label: AWS — Wilmington
+    load_label: Undisclosed · 471 acres
+    blurb: 'Amazon Web Services plans a $4B, nine-building campus on 471 acres annexed and zoned Light Industrial
+      in Aug 2025, chosen partly for proximity to the city wastewater plant. Heavily contested: federal lawsuits,
+      a federal judge ordering the city to redo its rezoning, data-center-use and generator-noise ordinances (re-passed
+      Sep 3, 2026), and a resident suit over the emergency clauses. The Planning Commission approved the AWS site plan
+      4–1 in November 2026 (Wilmington News Journal, Nov 13); building and state permits are still needed. The four
+      Nov 3 referendums concerned a separate ~546-acre rezoning near U.S. 68 for another data-center project; voters
+      overturned all four rezoning ordinances (about 80% against, certified). The Ohio
+      Supreme Court blocked a separate citizen ordinance on Sep 18, 2026.'
+    rows:
+    - - County
+      - Clinton
+    - - Operator
+      - Amazon Web Services
+    - - Status
+      - Zoned 8/2025 · ordinances re-passed 9/2026 · site plan approved 11/2026
+    - - Scale
+      - $4B · 9 buildings · 100+ jobs
+    - - Friction
+      - Federal suits; nearby rezoning overturned 11/3/26
+  plain:
+    src: site:wilmington
+    name: Wilmington
+    where: Wilmington, Clinton County
+    who: Amazon Web Services
+    plain: Amazon plans a $4 billion, nine-building campus on 471 acres.
+    contested: The city’s planning board approved Amazon’s site plan in November; building and state permits are still
+      needed. A federal judge had ordered the city to redo several ordinances, which it did in September. On Nov 3,
+      voters overturned all four rezonings of nearby land for a different data-center project.
+  legacy: true
+  sources: []
+- id: klondike
+  name: '"Project Klondike" (J5 LLC / Shaytura LLC)'
+  kind: data_center
+  status: ap
+  region: sw
+  county_fips: '39109'
+  location:
+    precision: approximate
+    lat: 40.145
+    lon: -84.243
+  mw:
+    value: 180
+    basis: reported
+  acres:
+    value: 607
+  dates:
+    approved: 2025-11
+  ledger:
+    sub: Meta (city-disclosed 8/18/26)
+    loc: Piqua (Miami Co.)
+    status_label: Approved by emergency resolution 11/2025
+    load_label: ~180 MW (reported, unconfirmed by Meta)
+    notes: 607 ac, $1B, 2 x 350k sq ft; NDA hid operator; traced to Meta by Hunterbrook (4/2026), named by city
+      8/18/26 + $8M Meta pledge; 25 MW ban approved & 3 commissioners recalled 11/3/26 (certified);
+      water booster contract tabled 12/8/26
+  map:
+    legacy_site: piqua
+    label: '"Project Klondike" — Piqua'
+    load_label: ~180 MW reported (MW unconfirmed)
+    blurb: 607 acres at Farrington &amp; Washington roads. Piqua City Commission approved by emergency resolution
+      in Nov 2025 — a 15-yr 100% improvement tax exemption plus a 30-yr 100% real-property exemption via PILOT/TIF
+      — while under an NDA that hid the operator's identity even from city officials. In April 2026, investigative
+      outlet Hunterbrook (reporter ex-WSJ) traced the developer, J5 LLC / Shaytura LLC, to Meta's Menlo Park HQ
+      via a Nevada Secretary of State filing. On Aug 18, 2026 the city publicly named Meta, which pledged $8M for
+      emergency services and $1B if the project proceeds. Two 350,000 sq ft buildings planned over 3-5 years. A
+      2,500+ signature petition opposes it. <b>This is the closest real-world precedent to what a "named tenant"
+      disclosure at Mila would look like</b> — it took outside investigative journalism, not company disclosure,
+      to surface it.
+    rows:
+    - - County
+      - Miami
+    - - Status
+      - Approved · AES Ohio franchise passed 4–1 (8/18/26)
+    - - Operator
+      - Meta (city-disclosed 8/18/26; Meta on record)
+    - - Load
+      - ~180 MW reported, not company-confirmed
+    - - Friction
+      - 25 MW ban approved & 3 commissioners recalled 11/3/26
+  plain:
+    src: site:piqua
+    name: Piqua — “Project Klondike”
+    where: Piqua, Miami County
+    who: Meta
+    plain: Meta’s planned campus on 607 acres. The city approved large tax breaks in 2025, and Meta pledged $8 million
+      for local emergency services.
+    contested: Piqua voters approved a 25-megawatt limit on data centers and [[recall|recalled]] three city commissioners
+      on Nov 3. The city says it is unclear how the limit affects this project. Meta says it will work with local
+      officials on the future of its investment. On Dec 8 the new commission put off a water contract for the project.
+  legacy: true
+  sources: []
+- id: logistix_hamilton
+  name: Logistix data center
+  kind: data_center
+  status: pa
+  region: sw
+  county_fips: '39017'
+  location:
+    precision: approximate
+    lat: 39.418
+    lon: -84.512
+  mw:
+    value: 240
+    basis: requested
+  ledger:
+    sub: $1B project
+    loc: Hamilton (Butler Co.)
+    status_label: Paused
+    load_label: Up to 240 MW requested
+    notes: City utility couldn’t meet demand in required timeframe
+  map:
+    legacy_site: hamilton
+    label: Logistix — Hamilton
+    load_label: Up to 240 MW requested
+    blurb: '320k sq ft, $1B project on University Boulevard. PAUSED: Hamilton’s municipal utility determined it
+      could not meet the electric demand in the required timeframe. The city runs its own gas plant + four hydro
+      stations — a uniquely flexible counterparty if the delivery gap gets solved (likely via BTM gas).'
+    rows:
+    - - Developer
+      - Logistix Property Group
+    - - Status
+      - Paused — power delivery gap
+    - - Utility
+      - City of Hamilton (municipal)
+    - - Assessment
+      - Roughly even odds of modified revival in 24 mo
+  plain:
+    src: site:hamilton
+    name: Hamilton
+    where: Hamilton, Butler County
+    who: Logistix (developer)
+    plain: A proposed $1 billion data center, on hold because the city’s own power utility couldn’t deliver up to
+      240 megawatts in time.
+    flag: On hold
+    contested: Paused at the developer’s request.
+  legacy: true
+  sources: []
+- id: cyrusone_cin4
+  name: CyrusOne CIN4
+  kind: data_center
+  status: op
+  region: sw
+  county_fips: '39017'
+  location:
+    precision: approximate
+    lat: 39.395
+    lon: -84.532
+  mw:
+    value: 4.8
+    basis: reported
+  ledger:
+    sub: ''
+    loc: Hamilton
+    status_label: Operational
+    load_label: 4.8 MW
+    notes: Legacy colo
+  map:
+    legacy_site: cyrusone
+    label: CyrusOne CIN4 — Hamilton
+    load_label: 4.8 MW
+    blurb: Legacy colocation on Knightsbridge Drive. 83,000 sq ft.
+    rows:
+    - - Operator
+      - CyrusOne
+    - - Status
+      - Operational
+    - - Class
+      - Enterprise colo
+  plain:
+    src: site:cyrusone
+    plain: A small, older data center in Hamilton that is already running.
+  legacy: true
+  sources: []
+- id: flexential_westchester
+  name: Flexential Cincinnati
+  kind: data_center
+  status: op
+  region: sw
+  county_fips: '39017'
+  location:
+    precision: approximate
+    lat: 39.335
+    lon: -84.401
+  mw:
+    value: 3.8
+    basis: reported
+  ledger:
+    sub: ''
+    loc: West Chester Twp.
+    status_label: Operational
+    load_label: 3.8 MW
+    notes: Legacy colo
+  map:
+    legacy_site: westchester
+    label: Flexential — West Chester
+    load_label: 3.8 MW
+    blurb: Legacy colocation. 43,551 sq ft. Represents the region’s existing (small) installed base.
+    rows:
+    - - Operator
+      - Flexential
+    - - Status
+      - Operational
+    - - Class
+      - Enterprise colo
+  plain:
+    src: site:westchester
+    plain: A small, older data center in West Chester that is already running.
+  legacy: true
+  sources: []
+- id: springfield
+  name: Unnamed proposals
+  kind: data_center
+  status: pr
+  region: sw
+  county_fips: '39023'
+  location:
+    precision: approximate
+    lat: 39.924
+    lon: -83.809
+  mw:
+    value: null
+    basis: none
+  ledger:
+    sub: DDN/Journal-News investigation
+    loc: Springfield · Sidney
+    status_label: Proposed
+    load_label: n.d.
+    notes: Miami Valley / I-75 corridor wave
+  map:
+    legacy_site: springfield
+    label: Springfield Proposal
+    load_label: Undisclosed
+    blurb: Part of the Dayton-north I-75 corridor wave. AES Ohio / municipal territory on the Great Miami Buried
+      Valley Aquifer.
+    rows:
+    - - County
+      - Clark
+    - - Status
+      - Proposed
+  plain:
+    src: site:springfield
+    name: Springfield
+    where: Springfield, Clark County
+    who: Not disclosed
+    plain: An early-stage proposal with few public details.
+  legacy: true
+  sources: []
+- id: sidney
+  name: Unnamed proposals
+  kind: data_center
+  status: pr
+  region: sw
+  county_fips: '39149'
+  location:
+    precision: approximate
+    lat: 40.284
+    lon: -84.155
+  mw:
+    value: null
+    basis: none
+  ledger:
+    sub: DDN/Journal-News investigation
+    loc: Springfield · Sidney
+    status_label: Proposed
+    load_label: n.d.
+    notes: Miami Valley / I-75 corridor wave
+  map:
+    legacy_site: sidney
+    label: Sidney Proposal
+    load_label: Undisclosed
+    blurb: Northernmost of the Miami Valley proposal wave on I-75.
+    rows:
+    - - County
+      - Shelby
+    - - Status
+      - Proposed
+  plain:
+    src: 'site:sidney #zones'
+    name: Sidney
+    where: Sidney, Shelby County
+    who: Not disclosed
+    plain: An early-stage proposal.
+    flag: Petitions
+    contested: The Ohio Supreme Court ruled the city clerk wrongly blocked three data-center petitions, which now
+      head toward a special election.
+  legacy: true
+  sources: []
+- id: beckjord
+  name: Beckjord Site (former 1,433 MW plant)
+  kind: site
+  status: pa
+  region: sw
+  county_fips: '39025'
+  location:
+    precision: exact
+    lat: 38.9917
+    lon: -84.2981
+  mw:
+    value: null
+    basis: none
+  acres:
+    value: 1400
+  map:
+    legacy_site: beckjord
+    label: Beckjord Site (former 1,433 MW plant)
+    load_label: Interconnection asset · no project
+    blurb: 1,400+ acre riverfront brownfield; Duke still owns the transmission substation and switchyard. County
+      owners seek a $13.5M sale, while Clermont County sues them in federal court under RCRA (filed Sep 24, 2026) over unlined
+      coal ash ponds above the drinking-water wellfield. Crane Data Centers has pitched a ~300 MW campus on ~300 acres next
+      door (Sep 2026); Pierce Township’s moratorium runs to May 31, 2027. Unlikely to host a top-tier tenant before remediation clarity (2029+).
+    rows:
+    - - Owner
+      - CLP / New Richmond Dev. Corp.
+    - - Status
+      - County RCRA suit filed 9/24/26
+    - - Asset
+      - Duke switchyard + Ohio River water
+    - - Liability
+      - 67M+ cu yd coal ash region-wide context
+  plain:
+    src: site:beckjord
+    name: Old Beckjord power plant
+    where: Clermont County, on the Ohio River
+    who: No project announced
+    plain: A retired coal power plant with a grid connection a data center could use. A legal fight over coal ash
+      has to be settled first.
+  legacy: true
+  sources:
+  - 'EIA-860M (Aug 2026), plant 2830 Walter C Beckjord: coordinates; retired 2012-2014, 1,432.9 MW nameplate'
+- id: zimmer
+  name: Zimmer Site (former 1,300 MW plant)
+  kind: site
+  status: pr
+  region: sw
+  county_fips: '39025'
+  location:
+    precision: exact
+    lat: 38.8675
+    lon: -84.2289
+  mw:
+    value: null
+    basis: none
+  map:
+    legacy_site: zimmer
+    label: Zimmer Site (former 1,300 MW plant)
+    load_label: Interconnection asset · no project
+    blurb: 'Retired May 2022 (Vistra), five years early. Cleaner on paper than Beckjord and undermarketed — the
+      site to watch hardest for a repowering-plus-compute announcement. Note: Meta signed a 20-yr PPA for 2.1+ GW
+      of Vistra nuclear output elsewhere in Ohio, so the relationship exists.'
+    rows:
+    - - Owner
+      - Vistra
+    - - Status
+      - No announced redevelopment
+    - - Asset
+      - 1,300 MW-class interconnection
+    - - Watch
+      - Any Vistra siting filing
+  plain:
+    src: site:zimmer
+    name: Old Zimmer power plant
+    where: Clermont County, on the Ohio River
+    who: No project announced
+    plain: Another retired power plant with a grid connection already in place. No project has been announced.
+  legacy: true
+  sources:
+  - 'EIA-860M (Aug 2026), plant 6019 W H Zimmer: coordinates; retired 2022, 1,425.6 MW nameplate'
+- id: lebanon
+  name: Lebanon Gas Hub
+  kind: node
+  status: op
+  region: sw
+  county_fips: '39165'
+  location:
+    precision: exact
+    lat: 39.4159
+    lon: -84.1811
+  mw:
+    value: null
+    basis: none
+  map:
+    legacy_site: lebanon
+    label: Lebanon Gas Hub
+    load_label: Gas infrastructure node
+    blurb: Long-established interstate gas trading and interconnection point between Texas Eastern and Texas Gas
+      Transmission in Warren County. The physical basis for the region’s behind-the-meter gas case; Boardwalk’s Borealis
+      Project (Texas Gas Transmission) targets SW Ohio demand growth, with service planned for late 2029.
+    rows:
+    - - Type
+      - Interstate gas hub
+    - - Systems
+      - Texas Eastern · Texas Gas Transmission
+    - - Relevance
+      - BTM fuel supply for Butler/Warren sites
+  plain:
+    src: site:lebanon
+    plain: 'Not a data center: a major natural-gas hub in Warren County where big pipelines meet. It’s why on-site
+      gas power is possible here.'
+  legacy: true
+  sources:
+  - 'HIFLD natural gas market hubs: Lebanon Hub point (Warren Co.)'
+  - 'NGI Lebanon price point (NEALEB): interconnections ANR, Columbia Gas Transmission, Eastern Gas Transmission, Panhandle Eastern, Rockies Express, Texas Eastern, Texas Gas'
+- id: adams
+  name: Adams County campus (AWS evaluating)
+  kind: data_center
+  status: pr
+  region: other
+  county_fips: '39001'
+  location:
+    precision: approximate
+    lat: 38.66
+    lon: -83.69
+    note: Marker placed near the former Buck Canyon landfill by the retired Stuart plant (Sprigg Township); parcel boundary not mapped.
+  mw:
+    value: 1300
+    basis: filing
+  ledger:
+    sub: AES Ohio filing to PJM (2/2026)
+    loc: Sprigg Twp., Adams County
+    status_label: Pre-development
+    load_label: ~1,300 MW per filing (by 2032)
+    notes: Buck Canyon site; developer 68 Yards LLC; county says AWS evaluating ~1,000 ac (not announced by AWS)
+  map:
+    legacy_site: adams
+    label: Adams County Filing
+    load_label: ~1,300 MW per filing
+    blurb: An AES Ohio filing to PJM (Feb 3, 2026) shows a data center ramping from 100 MW in 2028 to roughly 1,300 MW
+      by 2032 — 20×+ the county’s own consumption — at the former Buck Canyon landfill near the retired Stuart plant.
+      The developer entity is 68 Yards LLC; the Army Corps issued a permit in Feb 2026. County officials say AWS is
+      evaluating about 1,000 acres; AWS has not announced the project.
+    rows:
+    - - Operator
+      - 68 Yards LLC · AWS evaluating (county officials)
+    - - Status
+      - Pre-development / filings
+    - - Scale
+      - ~31× county annual consumption
+    - - Caveat
+      - Marker position approximate
+  plain:
+    src: site:adams
+    plain: A filing with the regional grid operator shows a very large data center planned at an old landfill in
+      Adams County. County officials say Amazon is looking at the site; Amazon has not announced it.
+  legacy: true
+  sources: []
+- id: apollo
+  name: Apollo (Will-Power OH)
+  kind: onsite_power
+  status: pr
+  region: other
+  county_fips: '39173'
+  location:
+    precision: county
+  mw:
+    value: 350
+    basis: planned
+  dates:
+    filed: '2025-11-05'
+    approved: 2026-02
+  ledger:
+    sub: Williams subsidiary
+    loc: Wood Co. (NW Ohio)
+    status_label: Approved 2/2026, LON track
+    load_label: 350 MW BTM gas + BESS
+    notes: Adjacent DC development; filed 11/5/25, approved by OPSB in early Feb 2026 with no public hearing
+  legacy: true
+  sources: []
+- id: lordstown
+  name: Lordstown project
+  kind: data_center
+  status: pr
+  region: other
+  county_fips: '39155'
+  location:
+    precision: county
+  mw:
+    value: null
+    basis: none
+  ledger:
+    sub: $3.6B
+    loc: Trumbull Co.
+    status_label: Proposed
+    load_label: n.d.
+    notes: Village initially banned data centers
+  legacy: true
+  sources: []
+- id: boone_nky
+  name: Boone/Kenton NKY (no project yet)
+  kind: zone
+  status: pr
+  region: other
+  county_fips: '21015'
+  location:
+    precision: none
+  mw:
+    value: null
+    basis: none
+  map:
+    legacy_site: boone
+    label: Boone/Kenton NKY (no project yet)
+    load_label: None confirmed
+    blurb: 'Zero confirmed projects — but top-tier KY HB 775 eligibility ($450M threshold, 50-yr equipment exemption),
+      Duke Energy Kentucky (vertically integrated — can build generation for load), and CVG logistics/fiber. Ohio’s
+      incentive pause creates a live cross-river arbitrage. More likely than not: a 100 MW+ announcement within
+      3 years.'
+    rows:
+    - - Utility
+      - Duke Energy Kentucky
+    - - Incentive
+      - KY HB 775 top tier
+    - - Status
+      - Assessment zone — no filing
+  plain:
+    src: site:boone
+    plain: Northern Kentucky counties with strong state tax breaks for data centers, but no confirmed project yet.
+  legacy: true
+  sources: []
+- id: maysville
+  name: Maysville complex
+  kind: data_center
+  status: pr
+  region: other
+  county_fips: '21161'
+  location:
+    precision: approximate
+    lat: 38.641
+    lon: -83.769
+  mw:
+    value: null
+    basis: none
+  acres:
+    value: 2000
+  ledger:
+    sub: Regional KY
+    loc: Mason Co., KY
+    status_label: Proposed · zoning pending
+    load_label: n.d. · 2,000+ acres
+    notes: Six buildings; undisclosed Fortune-tier backer
+  map:
+    legacy_site: maysville
+    label: Maysville Complex (Mason Co, KY)
+    load_label: Undisclosed · 2,000+ acres
+    blurb: Six-building hyperscale complex spanning 2,000+ acres, backed by an undisclosed Fortune-tier company.
+      NDAs, land assembly at up to 10× market value, active lawsuit, zoning pending. The southern outlier of the
+      regional wave, ~60 mi SE of Cincinnati.
+    rows:
+    - - Operator
+      - Undisclosed (Fortune 100-tier)
+    - - Status
+      - Proposed · zoning pending
+    - - Friction
+      - Lawsuit filed; mobile-home park displacement
+  plain:
+    src: site:maysville
+    plain: A proposed six-building complex on 2,000+ acres near Maysville, Kentucky, backed by an unnamed large
+      company. Zoning is pending and there is a lawsuit.
+  legacy: true
+  sources: []

@@ -1,0 +1,28 @@
+# Runs on every pull request, and by hand: the text checks, then the same assembly the deploy does.
+name: verify
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install --quiet pyyaml
+      - name: Plain words, acronyms, claim tracing
+        run: python3 tools/checks/plain_checks.py
+      - name: Assemble dist/ from src/
+        run: |
+          python3 tools/dist.py
+          python3 tools/dist.py --check
+          python3 tools/checks/test_dist_strip.py
+      - name: llms.txt still matches the page
+        run: python3 tools/llms.py --check

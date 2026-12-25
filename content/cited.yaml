@@ -1,0 +1,15 @@
+# Outside figures cited in plain copy (value + URL).
+cited:
+  eia_home:
+    label: U.S. Energy Information Administration — average monthly electricity use of an Ohio home
+    url: https://www.eia.gov/electricity/sales_revenue_price/pdf/table_5A.pdf
+    value: 846 kWh per month (2024)
+  epa_water:
+    label: U.S. EPA WaterSense — the average American family uses more than 300 gallons of water per day at home
+    url: https://www.epa.gov/watersense/how-we-use-water
+    value: 300 gallons per day; 300 × 365 = 109,500 gallons per year
+  icd203:
+    label: Office of the Director of National Intelligence — Intelligence Community Directive 203 (standard probability
+      words)
+    url: https://www.dni.gov/files/documents/ICD/ICD-203.pdf
+    value: unlikely 20–45%; roughly even 45–55%; likely 55–80%; very likely 80–95%

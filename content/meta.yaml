@@ -1,0 +1,15 @@
+# Page-level metadata.
+data_as_of: '2026-12-24'
+pane_verified:
+  p-power: '2026-12-24'
+  p-gas: '2026-11-19'
+  p-fiber: '2026-11-19'
+  p-water: '2026-11-19'
+  p-policy: '2026-12-24'
+cluster_members_legacy:
+- Meta "Prometheus" (>1 GW, UC)
+- Google New Albany (250 MW, operational)
+- Vantage (192 MW, UC)
+- Socrates South (200 MW BTM gas, approved)
+- EdgeConneX + PowerConneX I & II (UC/siting)
+- Edged Columbus (UC)

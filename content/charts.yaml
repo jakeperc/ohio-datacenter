@@ -1,0 +1,50 @@
+# Bar charts in the analyst evidence library (Five Layers tabs).
+# Each chart names where its numbers come from; `c` is a colour token, `d` an optional display label.
+charts:
+  ch-queue:
+    unit: " GW"
+    max: 30
+    src: "PUCO, Signal Ohio, trade press; AEP Ohio news release 2/13/26 for the 8,000–10,500 MW peak range (Power layer)"
+    rows:
+      - {l: "Requests pre-tariff (Mar 2023)", v: 30, c: red}
+      - {l: "Pipeline post-tariff", v: 13, c: amber}
+      - {l: "AEP Ohio peak load (ref., ~8–10.5 GW range)", v: 9.4, c: slate}
+      - {l: "Pending w/ AEP (Mar 2026)", v: 5.6, c: teal}
+  ch-duke:
+    unit: " GW"
+    max: 8
+    src: "Duke Energy Q1 2026 earnings — company-wide, not Ohio-specific (Power layer)"
+    rows:
+      - {l: "Executed DC agreements (Q1 26)", v: 7.6, c: teal}
+      - {l: "Late-stage pipeline", v: 7.8, c: slate}
+      - {l: "Ohio capex share ($B, all uses)", v: 3.25, c: amber, d: "$3.25B"}
+  ch-btm:
+    unit: " MW"
+    max: 350
+    src: "v6 research base: Socrates South approved 6/9/25, Apollo filed 11/5/25 and approved 2/2026 (OPSB), Hamilton 240 MW request (Gas layer; primary filings to be linked)"
+    rows:
+      - {l: "Socrates South · New Albany (approved)", v: 200, c: teal}
+      - {l: "Apollo · Wood Co. (approved, LON)", v: 350, c: teal}
+      - {l: "Hamilton gap a BTM plant could fill", v: 240, c: red}
+  ch-fiber:
+    unit: ""
+    max: 100
+    src: "Qualitative weighting from carrier planning commentary (Zayo) — not measured values (Fiber layer)"
+    rows:
+      - {l: "Training / single-tenant — power-led (SW Ohio lane)", v: 80, c: green, d: ""}
+      - {l: "Inference / colo — interconnection-led (Columbus lane)", v: 80, c: slate, d: ""}
+  ch-water:
+    unit: "%"
+    max: 8
+    src: "Ohio Chamber Foundation, Water Readiness and Data Centers (June 2026); see Land & Water layer"
+    rows:
+      - {l: "Central Ohio (Upper Scioto)", v: 8, c: red}
+      - {l: "Cincinnati–Dayton region", v: 1, c: teal}
+  ch-tax:
+    unit: ""
+    max: 1568
+    src: "v6 research base: state estimate vs FY2024–25 actuals (Policy layer; primary tax-department source to be linked)"
+    rows:
+      - {l: "State estimate (~/yr)", v: 133, c: slate, d: "$133M"}
+      - {l: "Actual FY2024", v: 554.9, c: amber, d: "$555M"}
+      - {l: "Actual FY2025", v: 1568, c: red, d: "$1.57B"}

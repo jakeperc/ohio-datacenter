@@ -1,0 +1,9 @@
+{
+  "id": "rivers",
+  "url": "https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/4/query?inSR=4326&outSR=4326&spatialRel=esriSpatialRelIntersects&geometryType=esriGeometryEnvelope&f=geojson&where=GNIS_NAME+IN+%28%27Ohio+River%27%2C%27Great+Miami+River%27%2C%27Little+Miami+River%27%2C%27Scioto+River%27%2C%27Mad+River%27%2C%27Stillwater+River%27%29&outFields=GNIS_NAME&returnGeometry=true&geometry=-85.2%2C38.3%2C-80.4%2C42.1&maxAllowableOffset=0.003&geometryPrecision=4",
+  "retrieved": "2026-09-28",
+  "bytes": 206414,
+  "sha256": "3b13afe1d0a9bd9500f6b0290f226e5024a88c19cea0460e2e6c6ec1fcd8791d",
+  "file": "rivers.geojson",
+  "features": 1358
+}

@@ -1,0 +1,9 @@
+{
+  "id": "transmission_hv",
+  "url": "https://services2.arcgis.com/FiaPA4ga0iQKduv3/arcgis/rest/services/US_Electric_Power_Transmission_Lines/FeatureServer/0/query?inSR=4326&outSR=4326&spatialRel=esriSpatialRelIntersects&geometryType=esriGeometryEnvelope&f=geojson&where=VOLTAGE+%3E%3D+345&outFields=VOLTAGE%2CVOLT_CLASS%2COWNER%2CSUB_1%2CSUB_2%2CTYPE&returnGeometry=true&geometry=-85.2%2C38.3%2C-80.4%2C42.1&maxAllowableOffset=0.002&geometryPrecision=5",
+  "retrieved": "2026-09-28",
+  "bytes": 183157,
+  "sha256": "9e9a939c783241a70f679e02338b5a968d5c0f9733a27a6001526572388b85be",
+  "file": "transmission_hv.geojson",
+  "features": 325
+}

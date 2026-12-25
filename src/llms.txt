@@ -1,0 +1,48 @@
+# Ohio Data Center Buildout
+
+> Where Ohio's data centers are going, where the power comes from, and what it means for southwest Ohio: a plain-language story and an interactive 3D map built from public EIA, HIFLD, Census, USGS and EPA data. Scenario percentages are analytic estimates, not sourced figures, and its author, Jake Percy, takes no position on any local vote.
+
+**What it shows.** One page, two reading modes. Plain, the default for a first visit, is a scroll story titled "Ohio's data-center boom, and where southwest Ohio stands", then questions and answers and a calculator for the supply part of a Duke Energy Ohio bill. Analyst is a 3D map explorer (layers, filters, search, an inspector) above an evidence library. The story, the Q&A and the evidence text are in the page's HTML; the map, charts, ledger rows, scenario assumptions, watchlist and calculators are drawn by JavaScript from the data files.
+
+**How to read it.** Each tower is a data center; its height is its electricity use in megawatts (MW) on one scale for all of them (1 GW is 40 km tall, and anything over 2 GW is cut with a break mark and labeled); the chapter "ceiling" uses its own scale and says so on screen. The fill shows how sure the MW figure is (Solid: MW disclosed or filed; Striped: press-reported / announced; Outline: requested ('up to'); Open top: 'at least' value; Ring: MW not disclosed); a ring has no height. Tower color is status (op = Operational, uc = Under construction, ap = Approved, pr = Proposed, pa = Paused / contested). Each registry entry has a location precision (exact, approximate, cluster, county, none), and the Analyst inspector shows "Location: <precision>" unless it is exact. Where the page shades sub-areas by odds, its glossary says: "We use the standard words U.S. intelligence analysts use: unlikely ~ 20-45%, even odds ~ 45-55%, likely ~ 55-80%, very likely ~ 80-95%." The page labels this estimative language "ICD-203".
+
+**Do not conclude.** The page calls its scenario percentages "analytic estimates, not sourced figures" and its cases "estimates, not official forecasts". The percentages estimate southwest Ohio's share of Ohio's data-center electricity use in the early 2030s; the figures are under scenarios in content.json, and this file does not repeat them. A tower's height is the MW figure the registry holds for that project, with its basis shown; of the ledger the page says "No MW figures are estimated for undisclosed projects below." For an entry with no source list of its own, the Analyst inspector says "carried over from the v6 research base (see the Analyst evidence); primary links to be attached on re-verification." Operator names traced through news reporting are "reported, not confirmed" on the page. Of a power plant the inspector says "Plants feed the whole regional grid, not the building next to them", and of a power line "Shows where the wires are, not how much power flows". Of the bill figures the page says "Every projected figure is illustrative arithmetic, not a forecast".
+
+**Data and freshness.** Everything is baked in at build time: nothing is fetched live and there is no API. The data the page loads comes only from its own folder: the JSON files below, binary .lyr map layers and a relief image. The as-of date is meta.data_as_of in content.json; its built field is only the build date. Each Five Layers pane shows its own "Layer last verified" date (meta.pane_verified); the manifest gives each map layer's retrieval date and data period.
+
+**Current state (data as of 2026-12-24; treat as stale after 30 days).** The registry (projects in content.json) has 27 entries by kind: data_center 21, onsite_power 2, site 2, node 1, zone 1. Of the 21 data_center entries, 19 have a map location: towers (an MW figure) 11, rings (no MW figure) 8; 2 have none and are not drawn. By mw.basis, all 21: disclosed 1, filing 1, reported 5, planned 2, requested 1, floor 1, none 10. Entries with no source list of their own: 24 of 27. Southwest Ohio is 14 counties (regions.sw_ohio). The Plain story has 11 chapters ("#ch=<id>"): opening (Ohio is building for AI); one (What does one look like?); columbus (Most of the boom is around Columbus); ceiling (Columbus hit a ceiling); southwest (So builders are looking southwest); wires (Old power plants, existing wires); gas (Gas pipelines make on-site power possible); water; votes (Voters weighed in on Nov 3); cases (How much of the boom could land here?); next (What happens next); then 8 questions and answers ("#appendix"). Five Layers panes last verified: Power 2026-12-24; Gas 2026-11-19; Fiber 2026-11-19; Land & Water 2026-11-19; Policy 2026-12-24. Map layers retrieved 2026-09-28; each has its own data period (data_period in the manifest), and some are older.
+
+**Author.** The page credits "Jake Percy, whose research focuses on Bitcoin. This page tracks data centers because they compete for the same electricity Bitcoin miners need. It takes no position on any local vote." jakepercy.com is the author's own site and lists this page among his dashboards (see the file linked under Related).
+
+## Views
+
+- [Plain story](https://ohio-datacenter.jakepercy.com/?view=plain): the default first view; "#ch=<id>" opens a chapter; "lite=1" shows still images instead of the 3D map
+- [Analyst view](https://ohio-datacenter.jakepercy.com/?view=analyst): the map explorer; its state is written to the URL hash (#sel=, l=, z=, sc=, arr=, f=, b=, cam=) and the Copy link button returns it
+- [One project on the map](https://ohio-datacenter.jakepercy.com/?view=analyst&sel=mila&layers=supply,transmission): "sel=" takes a project id from content.json, "layers=" takes layer ids (ground, states, counties, rivers, roads, territories, transmission, gas, aquifer, places, demand, supply), "arr=lineup" lines the towers up by size
+
+## Evidence library
+
+- [Scenario Model](https://ohio-datacenter.jakepercy.com/#scenario): three scenarios (Bypass, Base, Capture) for southwest Ohio's share of state data-center load in the early 2030s
+- [The Five Layers](https://ohio-datacenter.jakepercy.com/#layers): Power, Gas, Fiber, Land & Water, Policy; one tab each, with a last-verified date
+- [Verified Project Ledger](https://ohio-datacenter.jakepercy.com/#projects): location, status and MW with its basis for each entry; "Load figures shown only where sourced"
+- [Best-Positioned Sub-Areas](https://ohio-datacenter.jakepercy.com/#zones): five sub-areas, each with a likelihood chip and a watch note
+- [Who Actually Decides](https://ohio-datacenter.jakepercy.com/#institutions): an actor map grouped by the lever each pulls
+- [What It Means for a Local Bill](https://ohio-datacenter.jakepercy.com/#rate): a supply-cost illustrator for a Duke Energy Ohio household, and how data centers can reach a bill
+- [The Bitcoin Mining Link](https://ohio-datacenter.jakepercy.com/#mining): hashprice to breakeven power price, and what a mining tenant could mean locally
+- [Watchlist & Change Signals](https://ohio-datacenter.jakepercy.com/#signals): triggers a visitor can mark Pending, Confirmed or Refuted (session-only: "no data is stored"), and a dated decision calendar
+- [Verify It Yourself](https://ohio-datacenter.jakepercy.com/#verify): the primary source and search path for each kind of claim; "TO VERIFY" marks what could not be verified
+- [Method and changelog](https://ohio-datacenter.jakepercy.com/?view=analyst#ev-notes): estimative-language legend, change log, known gaps
+
+## Data
+
+- [content.json](https://ohio-datacenter.jakepercy.com/data/content.json): all page content in one file (about 75 KB). Keys: built, meta (data_as_of, pane_verified), regions, projects (the registry), terms, dates, scenarios, judgment (three Key Judgment texts; the watchlist marks a visitor sets choose which one shows), triggers, rates, cited, plain_legacy (the Q&A and bill copy, plus older copy not shown now), story (the Plain chapters), charts. A project has id, name, kind (data_center = data center, onsite_power = on-site power plant, site = former power-plant site, node = gas infrastructure, zone = assessment zone), status (codes under How to read it), region, county_fips, location (precision, lat, lon), mw (value, basis), ledger, sources. mw.value is null exactly when mw.basis is none; mw.basis values are disclosed; filing = in a regulatory filing; reported = press-reported; planned = announced / at completion; requested = requested ("up to"); floor = at least (floor value); none = not disclosed.
+- [geo/manifest.json](https://ohio-datacenter.jakepercy.com/data/geo/manifest.json): provenance of the 13 map layers: publisher, title, data period, query endpoint, retrieval date, licence, processing, caveats, sha256 of the shipped file.
+
+## Related
+
+- [Ohio Data Center Buildout](https://ohio-datacenter.jakepercy.com/): the dashboard
+- [Jake Percy](https://jakepercy.com/llms.txt): the author's own site and his other dashboards
+
+## Optional
+
+- [geo/plants.json](https://ohio-datacenter.jakepercy.com/data/geo/plants.json): the power plants drawn on the map, from EIA-860M, August 2026 (136 operating, 21 retired, 28 planned). Selection: operating >=20 MW, retired >=150 MW (no operating units), planned >=50 MW. x and y are km on the map projection, not latitude and longitude.

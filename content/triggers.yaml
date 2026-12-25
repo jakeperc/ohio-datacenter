@@ -1,0 +1,49 @@
+# Watchlist triggers and their dated evidence notes.
+triggers:
+  up:
+  - id: u1
+    t: Named <b>hyperscaler tenant</b> announced at Trenton / Project Mila
+  - id: u2
+    t: Verified <b>Duke Energy Ohio large-load tariff</b> filed AND approved at PUCO (check DIS — top evidence gap)
+  - id: u3
+    t: <b>Zimmer repowering / compute</b> announcement from Vistra
+  - id: u4
+    t: Confirmed <b>Boone County (KY) project</b> — the cross-river arbitrage activating
+  - id: u5
+    t: Long-haul <b>fiber route terminating in Butler/Warren</b> counties
+  dn:
+  - id: d1
+    t: Statehouse <b>repeal of the tax exemption</b> without replacement (HB 957 / SB 374 live)
+  - id: d2
+    t: <b>Butler County-wide moratorium</b> enacted — watch the per-capita signature strength
+  - id: d3
+    t: <b>2027 statewide ballot measure</b> qualifies
+  - id: d4
+    t: Duke publicly <b>declining large-load service requests</b> the way AEP did in 2023
+  - id: d5
+    t: Prologis Mila stalls at the <b>stormwater / engineering review</b> stage
+seed_notes:
+  u1:
+    date: '2026-11-19'
+    note: 'Still REPORTED, not announced: Nov 2026 coverage (Dayton Daily News) still calls Mila an AWS data center,
+      and construction continues. Prologis/AWS have not formally named the tenant. Confirm before flipping.'
+  u2:
+    date: '2026-12-24'
+    note: 'FILED, not approved: Duke Energy Ohio "Rate DC" proposal reported as PUCO case 26-0755-EL-ATA (filed
+      7/27/26; replies due 11/12/26). No PUCO decision as of 12/23/26 (Ohio Capital Journal), though PUCO approved AES Ohio''s and ordered FirstEnergy''s
+      in December. HB 176 would make each utility file one within 60 days. Docket not opened;
+      check DIS.'
+  d1:
+    date: '2026-12-24'
+    note: Not a repeal. HB 176 (which absorbed HB 646) passed 12/17/26 and would cut the break to 50% with conditions; awaiting
+      the governor as of 12/24/26. HB 957 (Rader; earlier listed here as HB 975 in error) / SB 374, the repeal bills, were in
+      committee at last check (11/19/26).
+  d2:
+    date: '2026-12-24'
+    note: No Butler County-wide moratorium (the county's moratorium covers six townships; extended in Dec to 6/16/27). St.
+      Clair Twp. trustees banned data centers 12/7/26. Certified Nov 3 results - Trenton approved a city-only 25 MW ban (79.5%), now challenged by Prologis in federal court; Piqua
+      and Urbana approved city bans too. None is county-wide. Warren County adopted a
+      moratorium for five townships in Sept 2026.
+  d3:
+    date: '2026-11-19'
+    note: Conserve Ohio still collecting signatures for 2027 (NPR, 10/28/26); no new signature count since June.

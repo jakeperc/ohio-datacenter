@@ -1,0 +1,8 @@
+{
+  "id": "plants_860m",
+  "url": "https://www.eia.gov/electricity/data/eia860m/xls/august_generator2026.xlsx",
+  "retrieved": "2026-09-28",
+  "bytes": 13955142,
+  "sha256": "b4b70abb4c217e8e2658c3bde7608a3d530e86a81279ccc572ced82a200e9f1c",
+  "file": "plants_860m.xlsx"
+}

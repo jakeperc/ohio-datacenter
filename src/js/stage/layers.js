@@ -1,0 +1,127 @@
+// Builders that turn decoded .lyr layers into Three.js objects.
+// World frame: x = east (km), y = up (km), z = -north (km).
+import * as THREE from 'three';
+import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
+import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import { eachPolyline } from './lyr.js';
+
+export const PAL = {
+  bg: 0x04070c, teal: 0x3ce8d0, amber: 0xffb640, red: 0xff6e5e, slate: 0x8aa6d6, green: 0x6fe08a,
+  ink: 0xe7edf3, faint: 0x7690aa,
+};
+
+const _c = new THREE.Color();
+
+/**
+ * Fat lines from a line section. opts:
+ *  y: height above ground (km); width: px; color(feature, index) -> hex|null (null = skip);
+ *  prefix: 'l'; opacity
+ */
+export function buildLines(L, opts) {
+  const { y = 0.1, width = 1.2, prefix = 'l', color, opacity = 1 } = opts;
+  const pos = L.arrays[prefix + '_pos'], q = L.q;
+  const P = [], C = [];
+  eachPolyline(L, prefix, (fi, a, b) => {
+    const hex = color ? color(L.features[fi] || {}, fi) : 0xffffff;
+    if (hex == null) return;
+    _c.set(hex);
+    for (let k = a; k < b - 1; k++) {
+      P.push(pos[2 * k] * q, y, -pos[2 * k + 1] * q, pos[2 * k + 2] * q, y, -pos[2 * k + 3] * q);
+      C.push(_c.r, _c.g, _c.b, _c.r, _c.g, _c.b);
+    }
+  });
+  const geo = new LineSegmentsGeometry();
+  geo.setPositions(P);
+  geo.setColors(C);
+  const mat = new LineMaterial({
+    linewidth: width, vertexColors: true, transparent: opacity < 1, opacity,
+    depthWrite: false, worldUnits: false,
+  });
+  const obj = new LineSegments2(geo, mat);
+  obj.computeLineDistances?.();
+  obj.renderOrder = 5;
+  obj.userData.lineMaterial = mat;
+  return obj;
+}
+
+/** Flat filled polygons. color(feature, index) -> hex|null (null = transparent / skipped) */
+export function buildPolys(L, opts) {
+  const { y = 0.02, prefix = 'p', color, opacity = 0.2 } = opts;
+  const pos = L.arrays[prefix + '_pos'], idx = L.arrays[prefix + '_idx'], vf = L.arrays[prefix + '_vfeat'], q = L.q;
+  const n = vf.length;
+  const P = new Float32Array(n * 3), C = new Float32Array(n * 4);
+  const cache = new Map();
+  for (let i = 0; i < n; i++) {
+    P[3 * i] = pos[2 * i] * q; P[3 * i + 1] = y; P[3 * i + 2] = -pos[2 * i + 1] * q;
+    const fi = vf[i];
+    if (!cache.has(fi)) { const h = color ? color(L.features[fi] || {}, fi) : 0xffffff; cache.set(fi, h); }
+    const h = cache.get(fi);
+    if (h == null) { C[4 * i + 3] = 0; continue; }
+    _c.set(h); C[4 * i] = _c.r; C[4 * i + 1] = _c.g; C[4 * i + 2] = _c.b; C[4 * i + 3] = 1;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(P, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(C, 4));
+  geo.setIndex(new THREE.BufferAttribute(idx, 1));
+  const mat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.renderOrder = 2;
+  return mesh;
+}
+
+/** Hatched polygons (used for "outline only" areas such as the aquifer). */
+export function buildHatch(L, opts) {
+  const mesh = buildPolys(L, { ...opts, opacity: opts.opacity ?? 0.35 });
+  const spacing = opts.spacing ?? 2.2;
+  mesh.material.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vWxz;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWxz = (modelMatrix * vec4(position,1.0)).xz;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>\nvarying vec2 vWxz;`)
+      .replace('#include <dithering_fragment>', `#include <dithering_fragment>
+        float s = fract((vWxz.x + vWxz.y) / ${spacing.toFixed(2)});
+        gl_FragColor.a *= smoothstep(0.62, 0.7, s) * (1.0 - smoothstep(0.9, 0.98, s));`);
+  };
+  return mesh;
+}
+
+/** Ground: projected lat/lon grid textured with the baked hillshade. */
+export function buildGround(L, texture) {
+  const { w, h } = L.header.grid;
+  const pos = L.arrays.g_pos, q = L.q;
+  const P = new Float32Array(w * h * 3), UV = new Float32Array(w * h * 2);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const k = j * w + i;
+    P[3 * k] = pos[2 * k] * q; P[3 * k + 1] = 0; P[3 * k + 2] = -pos[2 * k + 1] * q;
+    UV[2 * k] = i / (w - 1); UV[2 * k + 1] = 1 - j / (h - 1);
+  }
+  const I = [];
+  for (let j = 0; j < h - 1; j++) for (let i = 0; i < w - 1; i++) {
+    const a = j * w + i; I.push(a, a + w, a + 1, a + 1, a + w, a + w + 1);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(P, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(UV, 2));
+  geo.setIndex(I);
+  texture.colorSpace = THREE.NoColorSpace;
+  texture.anisotropy = 4;
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { map: { value: texture }, dark: { value: new THREE.Color(0x070c14) }, lite: { value: new THREE.Color(0x2a3a4e) } },
+    vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);} `,
+    fragmentShader: `uniform sampler2D map; uniform vec3 dark; uniform vec3 lite; varying vec2 vUv;
+      void main(){ float s = texture2D(map, vUv).r; s = smoothstep(0.35, 1.0, s);
+        gl_FragColor = vec4(mix(dark, lite, s), 1.0); }`,
+    depthWrite: true,
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.renderOrder = 0;
+  mesh.userData.pickPlane = true;
+  return mesh;
+}
+
+/** Keep LineMaterial resolutions in sync with the drawing buffer. */
+export function syncLineResolution(root, w, h) {
+  root.traverse((o) => { if (o.userData.lineMaterial) o.userData.lineMaterial.resolution.set(w, h); });
+}

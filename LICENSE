@@ -1,0 +1,55 @@
+This repository carries two licenses, plus the licenses of the third-party files listed at the end.
+
+CODE: MIT License
+
+Applies to everything in this repository except the text and data listed below and the
+third-party files listed at the end.
+
+Copyright (c) 2026 Jake Percy
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+TEXT AND DATA: Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Applies to:
+- the page's written content and compiled facts: content/, the text in index.html and
+  tools/templates/, and the copies of them that the build writes into src/;
+- the documentation: README.md, CLAUDE.md and tools/README.md;
+- the images in src/img/.
+Where one file holds both code and text, its code is under the MIT License above and the
+text it displays is under CC BY 4.0.
+
+You may share and adapt the text and data for any purpose, including commercially,
+provided you give appropriate credit ("Percy, J. Ohio Data Center Buildout,
+https://github.com/jakeperc/ohio-datacenter"), link to the license, and indicate if changes
+were made. Full text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+The map layers in src/data/geo/ and tools/raw/ come from U.S. government sources and keep
+the terms recorded for each one in tools/sources.yaml. This license covers the author's
+selection, arrangement and text. Interpretations are the author's assessment, provided
+without warranty of any kind. Nothing here is investment, legal or tax advice.
+
+THIRD-PARTY FILES (not covered by the licenses above)
+
+- src/fonts/: Barlow and Barlow Condensed (The Barlow Project Authors) and IBM Plex Mono
+  (IBM Corp.), under the SIL Open Font License 1.1. Full text: src/fonts/OFL.txt.
+- src/vendor/three/: three.js, under the MIT License. Full text: src/vendor/three/LICENSE.
+- src/vendor/camera-controls/: camera-controls, under the MIT License. Full text:
+  src/vendor/camera-controls/LICENSE.
+- tools/vendor/axe.min.js: axe-core (Deque Systems), under the Mozilla Public License 2.0.

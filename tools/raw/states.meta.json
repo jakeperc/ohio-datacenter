@@ -1,0 +1,9 @@
+{
+  "id": "states",
+  "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/0/query?inSR=4326&outSR=4326&spatialRel=esriSpatialRelIntersects&geometryType=esriGeometryEnvelope&f=geojson&where=STATE+IN+%28%2739%27%2C%2721%27%2C%2718%27%2C%2754%27%2C%2742%27%2C%2726%27%29&outFields=STATE%2CNAME%2CSTUSAB&returnGeometry=true&geometry=-85.2%2C38.3%2C-80.4%2C42.1&maxAllowableOffset=0.002&geometryPrecision=4",
+  "retrieved": "2026-09-28",
+  "bytes": 64751,
+  "sha256": "5927a9b1badbffb68430d7961a9eb28a10148a3dcad208baee3f2079841ca0b7",
+  "file": "states.geojson",
+  "features": 6
+}

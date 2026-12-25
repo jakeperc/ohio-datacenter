@@ -1,0 +1,25 @@
+# Key-judgment variants driven by the watchlist.
+judgment:
+  base:
+    cls: base
+    label: 'Assessment stance: BASE — capture likely, roughly 5–15%'
+    body: 'The AI buildout <b>very likely remains concentrated in central Ohio</b>, but southwest Ohio is <b>likely
+      to capture a meaningful secondary share — roughly 5–15% of state data center load by the early 2030s</b> —
+      driven by the one thing Columbus is running out of: deliverable power headroom and political permission. The
+      binding constraints here are Duke Energy Ohio transmission timing and local opposition, <em>not</em> gas,
+      water, or land, where the region is genuinely advantaged. Roughly even odds the region stalls at "a few campuses,
+      no cluster" if interconnection can’t match hyperscaler timelines.'
+  up:
+    cls: up
+    label: 'Assessment stance: UPGRADED — 2+ bull triggers confirmed'
+    body: 'With multiple confirming signals now on the board, the capture case strengthens: southwest Ohio is <b>very
+      likely to capture the upper end of the 5–15% range, and plausibly beyond</b>, as the deliverability and permission
+      constraints that gate the base case begin to clear. Central Ohio still leads, but a genuine secondary cluster
+      is materializing rather than merely possible. Reassess the Capture scenario as the operative planning case.'
+  dn:
+    cls: dn
+    label: 'Assessment stance: DOWNGRADED — 2+ bear triggers confirmed'
+    body: 'With multiple adverse signals confirmed, the bypass case is now live: <b>roughly even odds southwest
+      Ohio stalls at a few campuses and no cluster</b>, capturing only low-single-digit percentages of state load.
+      Policy reversal and opposition — not fundamentals — become the binding constraint. Treat the Bypass scenario
+      as the operative planning case until a bull trigger offsets.'

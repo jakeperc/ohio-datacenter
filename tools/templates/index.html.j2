@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+{% if not prod %}<meta name="robots" content="noindex">{% endif %}
+<title>Ohio Data Center Buildout — Power, the Grid and Southwest Ohio</title>
+<meta name="description" content="{{ desc }}">
+{% if site_url %}<link rel="canonical" href="{{ site_url }}">
+<meta property="og:url" content="{{ site_url }}">{% endif %}
+<meta property="og:type" content="article">
+<meta property="og:title" content="Ohio Data Center Buildout — where Ohio's data centers are going, and what it means for southwest Ohio">
+<meta property="og:description" content="{{ desc }}">
+<meta property="og:image" content="{{ site_url or '' }}img/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#04070C">
+{% if llms %}
+<link rel="alternate" type="text/markdown" href="llms.txt" title="llms.txt">
+{% endif %}
+<script type="application/ld+json">{{ ld_json|safe }}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2304070C'/%3E%3Crect x='7' y='14' width='5' height='12' fill='%233CE8D0'/%3E%3Crect x='14' y='7' width='5' height='19' fill='%23FFB640'/%3E%3Crect x='21' y='18' width='5' height='8' fill='%238AA6D6'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/Barlow-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/BarlowCondensed-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/evidence.css">
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/three.module.min.js",
+  "three/addons/": "./vendor/three/addons/"
+} }
+</script>
+{% for m in preloads %}
+<link rel="modulepreload" href="{{ m }}">
+{% endfor %}
+</head>
+<body>
+<script>(function(){var v='plain',q=null;try{v=localStorage.getItem('opa-level')||'plain';}catch(e){}try{q=new URLSearchParams(location.search).get('view');if(q==='plain'||q==='analyst')v=q;}catch(e){}
+/* links to the old single-page version: analyst anchors open the Analyst view; old plain anchors go to the Q&A */
+var h=location.hash;if(!q&&/^#(map-sec|scenario|layers|projects|zones|institutions|rate|mining|angles|signals|verify|footer-gaps)$/.test(h))v='analyst';
+if(/^#(basics|questions)$/.test(h)){v='plain';try{history.replaceState(null,'','#appendix');}catch(e){}}
+document.body.classList.add(v==='analyst'?'analyst':'plain');})();</script>
+<a class="skip" href="#appendix">Skip to the questions and answers</a>
+<header class="topbar">
+  <div class="brand"><b>Ohio Data Center Buildout</b><span>Power, the grid and southwest Ohio</span></div>
+  <div class="tb-actions">
+    <div class="seg a-only" role="group" aria-label="Arrangement">
+      <button type="button" data-arr="map" class="on" aria-pressed="true">Map</button>
+      <button type="button" data-arr="lineup" aria-pressed="false" title="Line up every data center by size (L)">Line up by size</button>
+    </div>
+    <div class="seg a-only" role="group" aria-label="Camera presets">
+      <button type="button" data-view="state">Statewide</button>
+      <button type="button" data-view="sw">Southwest Ohio</button>
+    </div>
+    <div class="seg lvl" role="group" aria-label="Reading level">
+      <button type="button" data-level="plain" aria-pressed="false" title="Short, plain-language story">Plain</button>
+      <button type="button" data-level="analyst" aria-pressed="false" title="Full map explorer and analysis">Analyst</button>
+    </div>
+  </div>
+</header>
+
+<main id="app">
+  <section id="stage" class="stage" aria-label="3D map">
+    <div class="stage-msg" id="stage-msg">
+      <picture class="boot-poster"><source media="(max-width: 899px)" srcset="img/posters/opening-m.webp"><img src="img/posters/opening-d.webp" alt="" fetchpriority="high"></picture>
+      <span>Loading the 3D map…</span>
+    </div>
+    <div id="tooltip" class="tip" role="presentation"></div>
+    <div class="scale-badge" id="scale-badge" hidden></div>
+    <div class="hint a-only"><span class="h-desk">Drag to move · right-drag to turn · scroll to zoom · W A S D or arrow keys to move · Q / E to turn · click anything to inspect</span><span class="h-touch">Drag to move · pinch to zoom · tap anything to inspect</span></div>
+    <button type="button" class="pbtn free-fab x-only" id="free-fab" data-free-go>Explore the map yourself</button>
+    <div class="navpad" id="navpad" role="group" aria-label="Map navigation">
+      <button type="button" data-nav="in" aria-label="Zoom in" title="Zoom in ( + )">+</button>
+      <button type="button" data-nav="out" aria-label="Zoom out" title="Zoom out ( − )">−</button>
+      <button type="button" class="txt" data-view="state" aria-label="Show all of Ohio" title="Show all of Ohio ( 0 )">Ohio</button>
+      <button type="button" class="txt" data-view="sw" aria-label="Show southwest Ohio" title="Show southwest Ohio">SW</button>
+      <div class="dragmode" role="group" aria-label="What dragging the map does">
+        <button type="button" data-drag="move" class="on" aria-pressed="true" title="Dragging slides the map (right-drag turns it)">Move</button>
+        <button type="button" data-drag="turn" aria-pressed="false" title="Dragging turns the map (right-drag slides it)">Turn</button>
+      </div>
+    </div>
+    <button type="button" class="ev-pill a-only" id="ev-pill">Evidence library ↓</button>
+    <div class="free-bar x-only">
+      <button type="button" class="pbtn" id="free-back">← Back to the story</button>
+      <span class="free-hint"><span class="h-desk">Drag to move · right-drag to turn · scroll to zoom · W A S D to move · tap a tower or line</span><span class="h-touch">Drag to move · pinch to zoom · tap a tower or line</span></span>
+    </div>
+    <div class="free-card x-only" id="free-card" aria-live="polite"></div>
+  </section>
+
+  <div class="story x-only" id="story">
+    <div class="story-intro">
+      <h1>{{ meta.title }}</h1>
+      <p class="psub">{{ meta.sub }}</p>
+      <p class="pwho top">{{ meta.who|safe }}</p>
+{% if llms %}
+      <noscript><p class="pwho top">A plain-text description of this page, with how to read its map and estimates and where its data files are: <a href="llms.txt">llms.txt</a>.</p></noscript>
+{% endif %}
+      <nav class="chap-dots" aria-label="Chapters">
+        {% for ch in chapters %}<button type="button" data-goto="{{ ch.id }}" aria-label="Chapter {{ loop.index }}: {{ ch.title }}"><span></span></button>{% endfor %}
+      </nav>
+      <a class="skip-tour" href="#appendix">Skip the tour</a>
+    </div>
+    {% for ch in chapters %}
+    <section class="step" id="chapter-{{ ch.id }}" data-ch="{{ ch.id }}" aria-labelledby="h-{{ ch.id }}" data-alt="{{ ch.alt }}">
+      <div class="card">
+        <span class="num">{{ loop.index }} / {{ chapters|length }}</span>
+        <h2 id="h-{{ ch.id }}" tabindex="-1">{{ ch.title }}</h2>
+        <div class="cap" data-src="{{ ch.src }}"{% if ch.derived %} data-derived="{{ ch.derived|join(',') }}"{% endif %}>{{ ch.caption|terms|safe }}</div>
+        {% if ch.controls == 'scenario' %}
+        <div class="scen" role="group" aria-label="Pick a case">
+          <button type="button" data-scen="bypass">Lower share</button><button type="button" data-scen="base" class="on">Middle (our estimate)</button><button type="button" data-scen="capture">Higher share</button>
+        </div>
+        <div class="gauge" aria-hidden="true"><div class="gbar"><span id="gauge-fill"></span></div><div class="gl"><span>0%</span><span id="gauge-label">5–15%</span><span>25%</span></div></div>
+        <ul class="zone-key" id="zone-key"></ul>
+        {% endif %}
+        {% if ch.dates %}
+        <ul class="dates" id="story-dates">
+          {% for d in dates %}<li data-d="{{ d.d }}"><b>{{ d.show }}</b> {{ d.what|terms|safe }}</li>{% endfor %}
+        </ul>
+        <h3 class="mini">How to follow along or weigh in</h3>
+        <ul class="follow">
+          {% for f in follow['items'] %}<li><b>{{ f[0] }}:</b> {{ f[1]|terms|safe }}{% if f[2] %} <a href="{{ f[2] }}" target="_blank" rel="noopener">Open ↗</a>{% endif %}</li>{% endfor %}
+        </ul>
+        <p class="note">{{ follow.neutral }}</p>
+        <div class="btns">
+          <button type="button" class="pbtn" id="free-go" data-free-go>Explore the map yourself</button>
+          <button type="button" class="pbtn ghost" data-print="1">Print a one-page summary</button>
+          <button type="button" class="pbtn ghost" data-level-switch="analyst">Open the Analyst version</button>
+        </div>
+        {% endif %}
+      </div>
+    </section>
+    {% endfor %}
+  </div>
+
+  <aside class="panel layers a-only" id="layers-panel" aria-label="Search, layers and filters" tabindex="-1">
+    <div class="search">
+      <label class="sr" for="search">Search the map</label>
+      <input id="search" type="search" placeholder="Search projects, plants, places  ( / )" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results">
+      <ul id="search-results" role="listbox" hidden></ul>
+    </div>
+    <div class="sheet-only">
+      <h2>View</h2>
+      <div class="seg" role="group" aria-label="Arrangement">
+        <button type="button" data-arr="map" class="on" aria-pressed="true">Map</button>
+        <button type="button" data-arr="lineup" aria-pressed="false">Line up by size</button>
+      </div>
+    </div>
+    <h2>Layers</h2><div id="layer-list"></div>
+    <h2>Filters</h2>
+    <div id="filters">
+      <div class="gh">Region</div>
+      <div class="chips" role="group" aria-label="Region filter">
+        <button type="button" data-region="all" class="on" aria-pressed="true">All</button><button type="button" data-region="sw" aria-pressed="false">SW Ohio</button><button type="button" data-region="central" aria-pressed="false">Central</button><button type="button" data-region="other" aria-pressed="false">Other</button>
+      </div>
+      <div class="gh">How sure is the MW figure?</div>
+      <div class="chips" role="group" aria-label="MW basis filter">
+        <button type="button" data-basis="solid" class="on" aria-pressed="true">Disclosed</button><button type="button" data-basis="striped" class="on" aria-pressed="true">Reported</button><button type="button" data-basis="outline" class="on" aria-pressed="true">Requested</button><button type="button" data-basis="floor" class="on" aria-pressed="true">At least</button><button type="button" data-basis="none" class="on" aria-pressed="true">Not disclosed</button>
+      </div>
+    </div>
+    <h2>Scenario odds</h2>
+    <div class="lrow"><input type="checkbox" id="zones-on"><label for="zones-on">Shade sub-areas by our odds</label></div>
+    <div class="seg scen-a" role="group" aria-label="Scenario">
+      <button type="button" data-scen-a="bypass" aria-pressed="false">Lower</button><button type="button" data-scen-a="base" class="on" aria-pressed="true">Middle</button><button type="button" data-scen-a="capture" aria-pressed="false">Higher</button>
+    </div>
+    <div class="sheet-only"><h2>Legend</h2><div id="legend-sheet"></div></div>
+  </aside>
+  <button type="button" class="sheet-btn a-only" id="sheet-btn" aria-controls="layers-panel" aria-expanded="false">Search &amp; layers</button>
+  <aside class="panel inspector a-only" aria-label="Inspector" tabindex="0"><div class="insp-head"><h2>Inspector</h2><span class="insp-btns"><button type="button" class="linkbtn" id="copy-link" title="Copy a link that reopens this exact view">Copy link</button><button type="button" class="xclose" id="insp-close" aria-label="Close details and go back" title="Close ( Esc )" hidden>×</button></span></div>
+    <div id="inspector" aria-live="polite"><p class="muted">Click a tower, power plant, power line, pipeline or utility territory to see what it is and where the data comes from.</p></div></aside>
+  <aside class="panel legend a-only" aria-label="Legend" tabindex="0"><div id="legend"></div></aside>
+</main>
+
+<section id="appendix" class="appendix x-only" aria-label="Questions and answers">
+  <div class="wrap">
+    <h2>Your questions, answered</h2>
+    <div class="pqa">
+      {% for q in qa %}
+      <details data-src="{{ q.src }}"{% if q.derived %} data-derived="{{ q.derived|join(',') }}"{% endif %}><summary><span class="qt">{{ q.q }}</span><span class="aud {{ q.aud[0] }}">{{ q.aud[1] }}</span></summary><div class="ans">{{ q.html|terms|safe }}</div></details>
+      {% endfor %}
+    </div>
+
+    <h2>What do you pay for electricity today?</h2>
+    <div class="bill" data-src="{{ rate.src }}">
+      <div class="intro">{{ rate.html|terms|safe }}</div>
+      <div class="calc">
+        <label for="kwh">Your monthly use <span class="muted">(kWh, on your bill)</span></label>
+        <div class="kwh-row"><input type="range" id="kwh-range" min="200" max="3000" step="50" value="1000" aria-label="Monthly kilowatt-hours slider"><input type="number" id="kwh" min="200" max="3000" step="50" value="1000" aria-label="Monthly kilowatt-hours"></div>
+        <div class="rows">
+          <div class="row"><span>{{ rate.labels.std|terms|safe }}</span><b data-rate="std"></b></div>
+          <div class="row"><span>{{ rate.labels.avg|terms|safe }}</span><b data-rate="avg"></b></div>
+          <div class="row"><span>{{ rate.labels.low|terms|safe }}</span><b data-rate="low"></b></div>
+        </div>
+        <p class="note">{{ rate.disc }}</p>
+      </div>
+    </div>
+
+    <p class="pwho">{{ meta.who|safe }} Data as of <b>{{ c.meta.data_as_of }}</b>.</p>
+  </div>
+</section>
+
+<div class="evidence a-only" id="evidence" aria-label="Evidence library">
+  <nav class="ev-toc" aria-label="Evidence sections"><div class="wrap">
+    <button type="button" class="ev-up" id="ev-up">↑ Map</button><b>Evidence library</b>
+    <a href="#ev-judgment">Key judgment</a><a href="#scenario">Scenarios</a><a href="#layers">Five layers</a><a href="#projects">Ledger</a><a href="#zones">Sub-areas</a><a href="#institutions">Who decides</a><a href="#rate">Local bill</a><a href="#mining">Mining</a><a href="#signals">Watchlist</a><a href="#verify">Verify</a><a href="#ev-notes">Method &amp; changelog</a>
+  </div></nav>
+  <section id="ev-judgment"><div class="wrap">{{ evidence('judgment')|safe }}</div></section>
+  {% for sid in ['scenario','layers','projects','zones','institutions','rate','mining','signals','verify'] %}
+  <section id="{{ sid }}"><div class="wrap">{{ evidence(sid)|safe }}</div></section>
+  {% endfor %}
+  <section id="ev-notes"><div class="wrap ev-foot">{{ evidence('footer')|safe }}</div></section>
+</div>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <details class="drawer" id="glossary"><summary>Glossary — plain definitions of the terms on this page</summary>
+      <div class="dbody"><input type="search" class="gsearch" placeholder="Search terms…" aria-label="Search the glossary">
+        <dl class="gl-list">
+          {% for k, t in terms.items() %}<div class="gl-item" data-k="{{ k }}"><dt>{{ t.t }}</dt><dd>{{ t.d }}{% if t.w %}<span class="why">{{ t.w }}</span>{% endif %}</dd></div>{% endfor %}
+        </dl></div></details>
+    <details class="drawer" id="map-data"><summary>Map data sources</summary>
+      <div class="dbody"><ul class="srcs">
+        {% for lid, m in manifest.layers.items() %}{% set s = m.sources[0] %}<li><b>{{ s.title }}</b> — {{ s.publisher }}; {{ s.data_period }}; retrieved {{ s.retrieved }}; {{ s.license }}.{% for cv in m.caveats %} <i>{{ cv }}</i>{% endfor %}</li>{% endfor %}
+      </ul></div></details>
+    <p class="data-line">Geodata built {{ manifest.built }} · Content as of {{ c.meta.data_as_of }} · Jake Percy · takes no position on any local vote.</p>
+  </div>
+</footer>
+
+<div id="term-pop" role="tooltip" hidden></div>
+<div id="handout" aria-hidden="true"></div>
+<noscript><p class="nojs">The 3D map needs JavaScript; the story text above works without it.</p></noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

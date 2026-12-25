@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /legacy/
+Sitemap: https://ohio-datacenter.jakepercy.com/sitemap.xml

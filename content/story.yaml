@@ -1,0 +1,186 @@
+# Plain-language story (the default view). Edit words here; the build checks them.
+#
+# Every caption carries `src`: where its facts come from. Keys:
+#   project:<id>      a record in projects.yaml          cited:<key>   cited.yaml
+#   legacy:#<id>      an element in the v6 page (index.html)
+#   content:<file>    a content YAML file (e.g. content:scenarios)   geo:<file>  src/data/geo/<file>.json
+# `derived` lists numbers that are computed from the sources (so the checker accepts them).
+# [[term]] / [[term|shown words]] link to the glossary (terms.yaml).
+#
+# scene: camera (preset or focus+dist/az/pol), layers shown, projects highlighted,
+#        labels, extras (special scene pieces), ruler ('mw' | 'gw' | none).
+
+meta:
+  title: "Ohio's data-center boom, and where southwest Ohio stands"
+  sub: A plain-language guide with a 3D map built from public data. Scroll to walk through it.
+  who: "<b>Who made this and why:</b> Jake Percy, whose research focuses on Bitcoin. This page tracks data centers because they compete for the same electricity Bitcoin miners need. It takes no position on any local vote."
+
+chapters:
+  - id: opening
+    title: Ohio is building for AI
+    alt: 3D map of Ohio at night. Glowing towers mark data centers; their height shows how much electricity each will use.
+    src: legacy:#judg-body legacy:#scenario project:mila project:aws_wilmington project:klondike
+    derived: ['20', '7']
+    caption: |
+      <p>Big tech companies are building huge [[datacenter|data centers]] to run AI and online services, and Ohio is one of their favorite places.</p>
+      <p>Each glowing tower on this map is a data center. <b>Its height is how much electricity it will use</b> — the taller, the hungrier.</p>
+      <p>Our best estimate: by the early 2030s, southwest Ohio ends up with between about 1 in 20 and 1 in 7 of Ohio's data-center electricity use. Scroll to see why.</p>
+    scene:
+      camera: {preset: state}
+      layers: [ground, states, rivers, demand]
+      labels: [city:Columbus, city:Cincinnati, city:Dayton, city:Cleveland]
+      ruler: none
+
+  - id: one
+    title: What does one look like?
+    alt: Close-up of the Trenton data-center site with a tower 250 megawatts tall and its 141-acre footprint drawn to scale.
+    src: project:mila cited:eia_home
+    derived: ['215000', '730']
+    caption: |
+      <p>This is Trenton's “Project Mila,” in Butler County. Its tower stands for 250 [[mw|megawatts]] — running all month, about as much electricity as 215,000 average Ohio homes use.</p>
+      <p>The footprint is drawn to scale: 141 acres. News reports say it is being built for [[aws|Amazon Web Services]]; neither company has formally announced it.</p>
+    scene:
+      camera: {focus: mila, dist: 42, az: 0.55, pol: 1.02}
+      layers: [ground, states, counties, rivers, roads, demand]
+      highlight: [mila]
+      labels: [mila]
+      extras: [to-scale]
+      ruler: mw
+
+  - id: columbus
+    title: Most of the boom is around Columbus
+    alt: The New Albany cluster near Columbus, shown as one stacked column of data centers, with rings where power use is not public.
+    src: project:meta_prometheus project:google_newalbany project:vantage_newalbany project:edgeconnex_newalbany project:edged_columbus
+    derived: ['1000']
+    caption: |
+      <p>Near New Albany, east of Columbus, about 40 data centers already run and 28 more are planned or being built.</p>
+      <p>This column stacks the ones with published power figures: Meta's “Prometheus” (at least 1,000 megawatts), Google and Vantage. The rings are projects whose power use isn't public.</p>
+    scene:
+      camera: {focus: meta_prometheus, dist: 250, az: 0.35, pol: 1.02, ty: 28}
+      layers: [ground, states, counties, rivers, roads, demand]
+      highlight: [meta_prometheus, google_newalbany, vantage_newalbany, edgeconnex_newalbany, edged_columbus]
+      labels: [meta_prometheus, cologix, edgeconnex_ashville, city:Columbus]
+      ruler: mw
+
+  - id: ceiling
+    title: Columbus hit a ceiling
+    alt: The AEP Ohio service area with a see-through band at its peak demand of 8 to 10.5 gigawatts, and a tower of 30 gigawatts of data-center requests rising far above it, then stepping down to 13 and 5.6 gigawatts.
+    src: legacy:#p-power
+    derived: ['10.5']
+    caption: |
+      <p>In 2023 the Columbus-area power company, [[aep]], had requests for about 30 [[gw|gigawatts]] of data-center power. That is roughly three times its own busiest-hour demand of 8 to 10.5 gigawatts (the see-through band). It paused new requests.</p>
+      <p>Then state regulators made large data centers pay for at least 85% of the power they reserve. The requests shrank to about 13 gigawatts. In March 2026, 5.6 gigawatts were still pending.</p>
+    scene:
+      camera: {preset: ceiling}
+      layers: [ground, states, rivers, territories]
+      territories: [aep_ohio]
+      extras: [ceiling]
+      figures: {requests: 30, afterTariff: 13, pending: 5.6, peakLo: 8, peakHi: 10.5}   # GW; must match the caption
+      ruler: gw
+
+  - id: southwest
+    title: So builders are looking southwest
+    alt: Southwest Ohio's 14 counties shaded, with Duke Energy and AES Ohio service areas and the region's data-center projects.
+    src: content:regions project:aws_wilmington project:mila project:klondike project:logistix_hamilton
+    derived: ['14']
+    caption: |
+      <p>Southwest Ohio — the 14 shaded counties — gets most of its power from [[duke]] and [[aes]].</p>
+      <p>Projects are arriving: Amazon in Wilmington and, news reports say, Trenton; Meta in Piqua. A Hamilton project is paused because the city's own utility couldn't deliver the power in time. Rings mark sites whose power use isn't public — most of them.</p>
+    scene:
+      camera: {preset: sw}
+      layers: [ground, states, counties, rivers, territories, demand]
+      territories: [duke, aes_ohio]
+      highlight: [mila, aws_wilmington, klondike, logistix_hamilton]
+      labels: [mila, aws_wilmington, klondike, logistix_hamilton, springfield, sidney]
+      ruler: none
+
+  - id: wires
+    title: Old power plants, existing wires
+    alt: High-voltage power lines across southwest Ohio, and two retired coal plants on the Ohio River drawn as ghost towers.
+    src: project:beckjord project:zimmer manifest:transmission
+    derived: ['345000', '1400']
+    caption: |
+      <p>The glowing lines are high-voltage power lines; the brightest carry 345,000 volts or more. Two retired coal plants on the Ohio River in Clermont County — Beckjord and Zimmer, about 1,400 megawatts each — still sit beside big grid connections (the ghost towers).</p>
+      <p>Whether [[duke]] can deliver large amounts of new power on time is the biggest open question here.</p>
+    scene:
+      camera: {preset: clermont}
+      layers: [ground, states, counties, rivers, transmission, supply, demand]
+      supply: [retired]
+      labels: [plant:beckjord, plant:zimmer, city:Cincinnati]
+      ruler: none
+
+  - id: gas
+    title: Gas pipelines make on-site power possible
+    alt: Interstate natural-gas pipelines crossing Butler and Warren counties and meeting near Lebanon.
+    src: project:lebanon project:socrates_south geo:points
+    caption: |
+      <p>Big gas pipelines that run between states cross Butler and Warren counties. Seven of them link up near Lebanon.</p>
+      <p>That makes it possible to build a [[onsite|power plant right next to a data center]] instead of waiting for the grid — the approach Meta is using near Columbus.</p>
+    scene:
+      camera: {preset: lebanon}
+      layers: [ground, states, counties, rivers, gas, demand]
+      labels: [node:lebanon, city:Dayton, city:Cincinnati]
+      extras: [lebanon]
+      ruler: none
+
+  - id: water
+    title: Water
+    alt: The Ohio River, the Great Miami River and the outline of the Great Miami Buried Valley Aquifer under southwest Ohio.
+    src: project:mila cited:epa_water legacy:#p-water
+    derived: ['140', '100']
+    caption: |
+      <p>Data centers use water for cooling. The Trenton project has disclosed about 15.8 million gallons a year — roughly what 140 average American families use at home.</p>
+      <p>The region draws on the Ohio River and the Great Miami [[aquifer]] (hatched; outline only). A state business group's study estimates data centers will use about 1 in 100 gallons of the water people use here by 2030, versus 8 in 100 around Columbus.</p>
+    scene:
+      camera: {preset: sw}
+      layers: [ground, states, rivers, aquifer, demand]
+      labels: [mila, city:Dayton, city:Hamilton]
+      ruler: none
+
+  - id: votes
+    title: Voters weighed in on Nov 3
+    alt: City limits of Trenton, Piqua, Wilmington and Urbana outlined, where data-center measures were on the Nov 3 ballot, and Cincinnati hatched for its temporary freeze.
+    src: legacy:#signals project:mila project:klondike project:aws_wilmington
+    caption: |
+      <p>Outlined are cities that voted on data-center measures on Nov 3. Trenton and Piqua voted on banning data centers over 25 megawatts; Wilmington voted on four referendums about rezoning land for a second data-center project, next to Amazon's; Urbana voted on a ban over 7.5 megawatts.</p>
+      <p>Certified results: Trenton and Piqua voters approved the 25-megawatt limits, and Urbana approved its 7.5-megawatt limit. Wilmington voters overturned all four rezonings. Piqua and Urbana voters also [[recall|recalled]] city officials.</p>
+      <p>Cincinnati (hatched) has a [[freeze|temporary freeze]] on new data centers until Feb 11, 2027. This page takes no side on any vote.</p>
+    scene:
+      camera: {preset: sw}
+      layers: [ground, states, counties, rivers, demand]
+      extras: [votes, freeze]
+      labels: [city:Trenton, city:Piqua, city:Wilmington, city:Urbana, city:Cincinnati]
+      ruler: none
+
+  - id: cases
+    title: How much of the boom could land here?
+    alt: Parts of southwest Ohio and Northern Kentucky shaded by our odds of new data-center investment in the chosen case.
+    src: content:scenarios legacy:#scenario
+    derived: ['20', '7', '50', '25', '4']
+    caption: |
+      <p>Our middle case: by the early 2030s, southwest Ohio ends up with between about 1 in 20 and 1 in 7 of Ohio's data-center electricity use. A lower case is 1 in 50 to 1 in 25; a higher case, 1 in 7 to 1 in 4.</p>
+      <p>Shading shows our [[odds|odds]] for each part of the region in the case you pick. These are estimates, not official forecasts.</p>
+    controls: scenario
+    scene:
+      camera: {preset: sw}
+      layers: [ground, states, rivers, demand]
+      extras: [zones]
+      ruler: none
+
+  - id: next
+    title: What happens next
+    alt: The whole state again, with every tracked data center.
+    src: content:dates
+    caption: |
+      <p>Here's what to watch — and where to follow along. You can also explore the map yourself: tap any tower, power plant or power line to see what it is and where the data comes from.</p>
+    dates: true
+    scene:
+      camera: {preset: state}
+      layers: [ground, states, counties, rivers, transmission, demand]
+      ruler: none
+
+# Plain appendix below the story (same words as the v6.1 plain version, trimmed).
+appendix:
+  qa: legacy_qa        # use plain_legacy.yaml explain.qa
+  rate: legacy_rate    # use plain_legacy.yaml explain.rate
+  follow: legacy_follow

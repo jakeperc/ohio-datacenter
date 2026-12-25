@@ -1,0 +1,141 @@
+# Glossary. [[key]] or [[key|shown text]] in any copy links to these.
+terms:
+  hyperscale:
+    t: Hyperscale data center
+    d: A very large data center run by a big tech company such as Amazon, Google, Meta or Microsoft.
+    w: These are the projects that use the most power and raise the biggest tax and grid questions.
+  datacenter:
+    t: Data center
+    d: A building full of computer servers that store and process data for websites, apps and AI.
+  mw:
+    t: Megawatt
+    d: A measure of how much electricity something uses at one moment. One megawatt is 1,000 kilowatts.
+    w: Data centers are sized in megawatts. A big campus can be hundreds of megawatts.
+  kwh:
+    t: Kilowatt-hour (kWh)
+    d: 'The unit on your electric bill: using 1,000 watts for one hour.'
+    w: Electricity prices are quoted in cents per kilowatt-hour.
+  pjm:
+    t: PJM
+    d: The organization that runs the power grid and wholesale electricity market for Ohio, 12 other states and
+      Washington, D.C.
+    w: It decides how big new users connect, and it runs the auctions that affect everyone’s bill.
+  capacity:
+    t: Capacity auction
+    d: PJM’s auction that pays power plants, years in advance, to be ready on the hottest and coldest days.
+    w: When data-center demand rises, these prices rise, and the cost is spread across customers’ bills.
+  ferc:
+    t: FERC
+    d: The Federal Energy Regulatory Commission, the national agency that oversees PJM and interstate power markets.
+  puco:
+    t: PUCO
+    d: The Public Utilities Commission of Ohio, the state agency that approves electric rates and rules for utilities.
+    w: It decides what large data centers must pay and what protection other customers get.
+  opsb:
+    t: Ohio Power Siting Board
+    d: The state board that approves new power plants and large power lines.
+    w: Data centers that build their own gas power plants need its approval.
+  duke:
+    t: Duke Energy Ohio
+    d: The utility that delivers electricity across much of the Cincinnati area.
+    w: Whether it can deliver large amounts of power on time is the biggest open question for our region.
+  aep:
+    t: AEP Ohio
+    d: The utility serving the Columbus area and much of central and southern Ohio.
+    w: It was flooded with data-center requests and paused new ones in 2023.
+  aes:
+    t: AES Ohio
+    d: The utility serving the Dayton area and much of the Miami Valley, including the Piqua, Sidney and Springfield
+      proposals.
+  interconnection:
+    t: Grid connection
+    d: The process, and the wires, needed to hook a big new user or power plant into the grid. It can take years.
+    w: Delays here are a main reason projects stall.
+  onsite:
+    t: On-site power plant
+    d: A power plant built right next to a data center so it does not have to wait for the grid (analysts call this
+      “behind the meter”).
+    w: Southwest Ohio’s big gas pipelines make this possible here.
+  exemption:
+    t: Sales-tax break
+    d: A state tax break that lets data centers skip sales tax on their computer equipment.
+    w: It cost Ohio far more than expected. New breaks are paused, and a bill passed in December 2026 would halve them.
+  abatement:
+    t: Property-tax break (abatement)
+    d: A local deal that cuts a company’s property taxes for a set number of years.
+    w: It can reduce what schools and local governments collect.
+  hb176:
+    t: HB 176
+    d: An Ohio bill that would halve the state tax break for new data centers, cap local tax breaks and require special
+      electric rates for data centers. It took over the text of an earlier bill, HB 646.
+    w: Lawmakers passed it on December 17, 2026. As of December 24, the governor had not signed or vetoed it.
+  referendum:
+    t: Referendum
+    s: referendum
+    d: A public vote that can overturn an ordinance a city council passed.
+  recall:
+    t: Recall petition
+    s: recall
+    d: A petition to force a vote on removing an elected official before the end of their term.
+  charter:
+    t: Charter amendment
+    d: A change to a city’s own constitution, voted on by residents.
+  moratorium:
+    t: Moratorium
+    s: moratorium
+    d: A temporary pause — here, on approving or building new data centers.
+  annex:
+    t: Annexation
+    s: annexation
+    d: When a city takes in land from a neighboring township, usually so it can provide water, sewer and zoning.
+  zoning:
+    t: Zoning
+    s: zoning
+    d: Local rules on what can be built where.
+  freeze:
+    t: Cincinnati’s temporary freeze
+    d: A temporary zoning rule that has paused new data centers in most of Cincinnati’s business and industrial
+      areas since February 2026 while the city writes permanent rules.
+    w: It runs until February 11, 2027.
+  aquifer:
+    t: Aquifer
+    s: aquifer
+    d: Water stored underground in sand and gravel. The Great Miami Buried Valley Aquifer supplies much of the Dayton–Hamilton
+      area.
+  fiber:
+    t: Fiber
+    s: fiber
+    d: Cables that carry internet data as light.
+    w: Columbus has more of it; for data centers that train AI, it matters less.
+  standard:
+    t: Standard offer
+    d: Duke Energy’s default electricity price if you haven’t picked another supplier.
+  shop:
+    t: Choosing a supplier
+    d: In Ohio you can buy the supply part of your electricity from a competing company; your utility still delivers
+      it.
+  mining:
+    t: Bitcoin mining
+    d: Running special computers that secure the Bitcoin network in return for new bitcoin. It uses a lot of electricity
+      and can switch off quickly.
+  hashprice:
+    t: Hashprice
+    d: What a Bitcoin miner earns per unit of computing power per day.
+    w: Compared with the price of power, it shows whether mining makes money at a site.
+  curtail:
+    t: Switching off (curtailment)
+    d: Turning off on purpose when power is scarce or expensive.
+    w: Miners can do this in minutes, which is why grid operators sometimes welcome them.
+  brownfield:
+    t: Brownfield
+    d: A former industrial site that may need environmental cleanup, like the old Beckjord and Zimmer power plants.
+  aws:
+    t: Amazon Web Services (AWS)
+    d: Amazon’s cloud-computing business, which builds and runs data centers.
+  odds:
+    t: How we state odds
+    d: 'We use the standard words U.S. intelligence analysts use: unlikely ≈ 20–45%, even odds ≈ 45–55%, likely
+      ≈ 55–80%, very likely ≈ 80–95%.'
+  gw:
+    t: Gigawatt
+    d: 1,000 megawatts — enough to describe a whole utility's peak demand or the very largest data-center campuses.

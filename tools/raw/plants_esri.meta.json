@@ -1,0 +1,9 @@
+{
+  "id": "plants_esri",
+  "url": "https://services2.arcgis.com/FiaPA4ga0iQKduv3/arcgis/rest/services/Power_Plants_in_the_US/FeatureServer/0/query?inSR=4326&outSR=4326&spatialRel=esriSpatialRelIntersects&geometryType=esriGeometryEnvelope&f=geojson&where=1%3D1&outFields=Plant_Code%2CPlant_Name%2CUtility_Na%2CPrimSource%2CInstall_MW%2CTotal_MW%2CCounty%2CState&returnGeometry=true&geometry=-85.2%2C38.3%2C-80.4%2C42.1",
+  "retrieved": "2026-09-28",
+  "bytes": 80315,
+  "sha256": "9985717988a4a352e248089193e0adfad1b2f998ba3d9adbf03b83a019031b16",
+  "file": "plants_esri.geojson",
+  "features": 270
+}

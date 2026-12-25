@@ -1,0 +1,201 @@
+# Geodata sources for the Ohio Data Center Buildout.
+# Each entry is fetched by tools/fetch.py into tools/raw/<id>.* with a sidecar
+# <id>.meta.json (url, retrieved date, sha256, feature count).
+# Re-fetch with:  python tools/build.py --fetch            (all)
+#                 python tools/build.py --fetch transmission_hv   (one)
+#
+# bbox = [lon_min, lat_min, lon_max, lat_max]  (Ohio + N. Kentucky + SE Indiana edge)
+bbox: [-85.2, 38.3, -80.4, 42.1]
+# Smaller box used for the 100-161 kV layer (southwest Ohio + N. Kentucky only)
+bbox_sw: [-85.1, 38.75, -83.3, 40.45]
+
+arcgis_defaults:
+  inSR: 4326
+  outSR: 4326
+  spatialRel: esriSpatialRelIntersects
+  geometryType: esriGeometryEnvelope
+  f: geojson
+
+sources:
+  - id: transmission_hv
+    title: Electric power transmission lines, 345 kV and above
+    publisher: U.S. DHS HIFLD (archived copy hosted by Esri Federal User Community)
+    kind: arcgis
+    url: https://services2.arcgis.com/FiaPA4ga0iQKduv3/arcgis/rest/services/US_Electric_Power_Transmission_Lines/FeatureServer/0/query
+    where: VOLTAGE >= 345
+    outFields: VOLTAGE,VOLT_CLASS,OWNER,SUB_1,SUB_2,TYPE
+    maxAllowableOffset: 0.002
+    geometryPrecision: 5
+    license: Public domain (U.S. Government work)
+    data_period: HIFLD release of 2024-09-26 (archived; no longer updated)
+    caveats:
+      - HIFLD Open was shut down on 2025-08-26; this archived copy omits lines built after 2024-09.
+      - Lines show where wires are, not how much power flows or in which direction.
+
+  - id: transmission_mv
+    title: Electric power transmission lines, 100-161 kV (southwest Ohio only)
+    publisher: U.S. DHS HIFLD (archived copy hosted by Esri Federal User Community)
+    kind: arcgis
+    url: https://services2.arcgis.com/FiaPA4ga0iQKduv3/arcgis/rest/services/US_Electric_Power_Transmission_Lines/FeatureServer/0/query
+    where: VOLTAGE >= 100 AND VOLTAGE < 200
+    bbox_key: bbox_sw
+    outFields: VOLTAGE,VOLT_CLASS,OWNER,SUB_1,SUB_2
+    maxAllowableOffset: 0.002
+    geometryPrecision: 5
+    license: Public domain (U.S. Government work)
+    data_period: HIFLD release of 2024-09-26 (archived; no longer updated)
+    caveats:
+      - Shown only for southwest Ohio and Northern Kentucky to keep the map readable.
+
+  - id: plants_esri
+    title: Power plants (cross-check layer)
+    publisher: U.S. EIA (via Esri Federal User Community mirror)
+    kind: arcgis
+    url: https://services2.arcgis.com/FiaPA4ga0iQKduv3/arcgis/rest/services/Power_Plants_in_the_US/FeatureServer/0/query
+    where: 1=1
+    outFields: Plant_Code,Plant_Name,Utility_Na,PrimSource,Install_MW,Total_MW,County,State
+    license: Public domain (U.S. Government work); Esri service terms apply to the hosting
+    data_period: EIA data period 2025-02
+    caveats:
+      - Used only to cross-check the EIA-860M plant list.
+
+  - id: plants_860m
+    title: Generators — operating, retired and planned (EIA-860M)
+    publisher: U.S. Energy Information Administration
+    kind: file
+    url: https://www.eia.gov/electricity/data/eia860m/xls/august_generator2026.xlsx
+    ext: xlsx
+    license: Public domain (U.S. Government work)
+    data_period: EIA-860M, August 2026
+    caveats:
+      - Capacity is nameplate generation; plants feed the whole grid, not a nearby building.
+
+  - id: gas_pipelines
+    title: Natural gas interstate and intrastate pipelines
+    publisher: U.S. EIA (via Esri Federal User Community mirror)
+    kind: arcgis
+    url: https://services2.arcgis.com/FiaPA4ga0iQKduv3/arcgis/rest/services/Natural_Gas_Interstate_and_Intrastate_Pipelines_1/FeatureServer/0/query
+    where: 1=1
+    outFields: Operator,TYPEPIPE,Status
+    maxAllowableOffset: 0.003
+    geometryPrecision: 4
+    license: Public domain (U.S. Government work)
+    data_period: Layer last edited 2025-12-04
+    caveats:
+      - Pipeline routes are approximate at map scale; lines do not show flow direction or volume.
+
+  - id: gas_hubs
+    title: Natural gas market hubs
+    publisher: U.S. DHS HIFLD (copy hosted on ArcGIS Online)
+    kind: arcgis
+    url: https://services2.arcgis.com/LYMgRMwHfrWWEg3s/arcgis/rest/services/HIFLD_US_Natural_Gas_Market_Hubs/FeatureServer/0/query
+    where: 1=1
+    outFields: "*"
+    license: Public domain (U.S. Government work)
+    data_period: HIFLD (undated copy)
+    caveats:
+      - HIFLD notes the Lebanon market-hub service closed in 1998; Lebanon remains a published NGI price point with seven interconnecting interstate pipelines (ANR, Columbia Gas Transmission, Eastern Gas Transmission, Panhandle Eastern, Rockies Express, Texas Eastern, Texas Gas).
+
+  - id: territories
+    title: Electric retail service territories
+    publisher: U.S. DHS HIFLD (copy hosted by the National Broadband Availability Map)
+    kind: arcgis
+    url: https://services3.arcgis.com/OYP7N6mAJJCyH6hd/arcgis/rest/services/Electric_Retail_Service_Territories_HIFLD/FeatureServer/0/query
+    where: 1=1
+    outFields: ID,NAME,TYPE,HOLDING_CO,CNTRL_AREA,CUSTOMERS,STATE
+    maxAllowableOffset: 0.004
+    geometryPrecision: 4
+    license: Public domain (U.S. Government work)
+    data_period: Source 2023-08, data year 2022
+    caveats:
+      - AES Ohio appears under its former name, Dayton Power & Light.
+      - PJM transmission zones are not published as GIS; zone outlines here are derived by merging retail territories by holding company.
+
+  - id: states
+    title: State boundaries
+    publisher: U.S. Census Bureau TIGERweb
+    kind: arcgis
+    url: https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/0/query
+    where: STATE IN ('39','21','18','54','42','26')
+    outFields: STATE,NAME,STUSAB
+    maxAllowableOffset: 0.002
+    geometryPrecision: 4
+    license: Public domain (U.S. Government work)
+    data_period: TIGERweb current
+
+  - id: counties
+    title: County boundaries
+    publisher: U.S. Census Bureau TIGERweb
+    kind: arcgis
+    url: https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/1/query
+    where: STATE IN ('39','21','18','54','42','26')
+    outFields: GEOID,STATE,COUNTY,NAME,BASENAME
+    maxAllowableOffset: 0.002
+    geometryPrecision: 4
+    license: Public domain (U.S. Government work)
+    data_period: TIGERweb current
+
+  - id: rivers
+    title: Major rivers (Ohio, Great Miami, Little Miami, Scioto)
+    publisher: U.S. Geological Survey, National Hydrography Dataset (small scale)
+    kind: arcgis
+    url: https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/4/query
+    where: GNIS_NAME IN ('Ohio River','Great Miami River','Little Miami River','Scioto River','Mad River','Stillwater River')
+    outFields: GNIS_NAME
+    page: 400
+    maxAllowableOffset: 0.003
+    geometryPrecision: 4
+    license: Public domain (U.S. Government work)
+    data_period: NHD current
+
+  - id: interstates
+    title: Interstate highways
+    publisher: U.S. Census Bureau TIGERweb
+    kind: arcgis
+    url: https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer/0/query
+    where: BASENAME IN ('70','71','74','75','275','270','675','77','76','80','90')
+    outFields: NAME,BASENAME
+    maxAllowableOffset: 0.003
+    geometryPrecision: 4
+    license: Public domain (U.S. Government work)
+    data_period: TIGERweb current
+
+  - id: aquifer
+    title: Great Miami Buried Valley Aquifer (sole-source aquifer outline)
+    publisher: U.S. EPA Sole Source Aquifers (NEPAssist)
+    kind: arcgis
+    url: https://geopub.epa.gov/arcgis/rest/services/NEPAssist/Water/MapServer/6/query
+    where: SSA_ID='SSA39_SSA41'
+    outFields: SSA_NAME
+    maxAllowableOffset: 0.003
+    geometryPrecision: 4
+    nobbox: true
+    license: Public domain (U.S. Government work)
+    data_period: EPA current
+    caveats:
+      - Outline only. The layer has no depth or volume information.
+
+  - id: terrain
+    title: Elevation (for shaded relief)
+    publisher: U.S. Geological Survey 3D Elevation Program
+    kind: exportimage
+    url: https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage
+    size: [512, 405]
+    license: Public domain (U.S. Government work)
+    data_period: 3DEP current
+    caveats:
+      - Used only as a shaded-relief texture; vertical relief is not to scale.
+
+  - id: places
+    title: City and village boundaries (incorporated places)
+    publisher: U.S. Census Bureau TIGERweb
+    kind: arcgis
+    url: https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Places_CouSub_ConCity_SubMCD/MapServer/4/query
+    where: (STATE='39' AND BASENAME IN ('Cincinnati','Columbus','Dayton','Toledo','Cleveland','Akron','Hamilton','Middletown','Trenton','Piqua','Sidney','Springfield','Wilmington','Urbana','Lebanon','Mason','New Albany','Portsmouth','Piketon','Lordstown','Ashville','Youngstown','Chillicothe')) OR (STATE='21' AND BASENAME IN ('Covington','Maysville','Florence','Newport'))
+    outFields: GEOID,STATE,NAME,BASENAME,INTPTLAT,INTPTLON,LSADC
+    maxAllowableOffset: 0.0008
+    geometryPrecision: 5
+    license: Public domain (U.S. Government work)
+    data_period: TIGERweb current
+    caveats:
+      - Ballot measures apply within these city limits; project sites may lie outside them.

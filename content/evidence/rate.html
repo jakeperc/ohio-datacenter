@@ -1,0 +1,47 @@
+<div class="sec-head"><span class="no">SEC 07</span><h2>What It Means for a Local Bill</h2><span class="tag">For trustees &amp; school boards</span></div>
+    <p class="lede">The question every township trustee and school board actually asks: <b>what does this do to my bill and my district?</b> This uses only verified rate inputs (sourced below). Every projected figure is <b>illustrative arithmetic, not a forecast.</b></p>
+    <div class="rate-wrap brief-hide">
+      <div class="calc">
+        <h3>Supply-Cost Illustrator</h3>
+        <div class="sub">Duke Energy Ohio territory · monthly household use</div>
+        <div class="calc-input">
+          <label for="ev-kwh">Monthly usage</label>
+          <input type="number" id="ev-kwh" min="200" max="3000" step="50" value="1000" aria-label="Monthly kWh usage">
+          <span style="font-family:var(--mono);font-size:12px;color:var(--ink-faint)">kWh</span>
+        </div>
+        <div class="calc-input"><input type="range" id="ev-kwh-range" min="200" max="3000" step="50" value="1000" aria-label="Monthly kWh slider"></div>
+        <div class="calc-out">
+          <div class="calc-row hi"><span class="cl"><b>Standard offer</b> · 10.445 ¢/kWh (Duke, since 6/1/25 — a &gt;25% jump)</span><span class="cv" id="ev-cv-std"></span></div>
+          <div class="calc-row"><span class="cl"><b>Territory average</b> · 10.5 ¢/kWh (126-plan avg, 6/2026)</span><span class="cv" id="ev-cv-avg"></span></div>
+          <div class="calc-row lo"><span class="cl"><b>Cheapest competitive</b> · 6.19 ¢/kWh (lowest plan, 6/2026)</span><span class="cv" id="ev-cv-low"></span></div>
+        </div>
+        <div class="calc-disc">Supply portion only — excludes delivery/rider charges. Rates: Ohio Consumers' Counsel via WCPO (standard offer); electricchoice.com June 2026 snapshot (avg/low). This is arithmetic on published rates, <b>not a bill projection or forecast</b>. Rates change; verify current "Apples to Apples" figures before advising anyone.</div>
+      </div>
+      <div class="rate-cards">
+        <div class="rcard">
+          <div class="n">Mechanism 01</div>
+          <h4>Why auction pressure reaches your bill</h4>
+          <p>Monitoring Analytics attributes roughly <b>63% of the PJM 2025/26 capacity-auction price increase</b> to data centers. Capacity costs flow through the regional market to all load-serving entities — which is how a data center 40 miles away can nudge a residential supply rate even with no direct connection. It is not one-for-one, and it is not instantaneous.</p>
+        </div>
+        <div class="rcard">
+          <div class="n">Mechanism 02</div>
+          <h4>What the 85% tariff does &amp; doesn't do</h4>
+          <p>The PUCO-approved AEP tariff (7/9/25, Case 24-508-EL-ATA) makes covered data centers pay <b>≥85% of contracted capacity regardless of usage</b>, on 12-year terms with exit fees. Design intent: shield other customer classes from stranded infrastructure cost.</p>
+          <ul>
+            <li><b>Protects against:</b> ratepayers funding grid upgrades for projects that never materialize.</li>
+            <li><b>Does not address:</b> broad PJM capacity-price pressure, which reaches everyone regardless of the tariff.</li>
+            <li><b>Open question in SW Ohio:</b> whether Duke territory gets equivalent protection — unverified as of this build.</li>
+          </ul>
+        </div>
+        <div class="rcard">
+          <div class="n">Mechanism 03</div>
+          <h4>The school-district abatement questions</h4>
+          <p>A district facing a data-center abatement should ask these before taking a position — the answers, not assumed dollar figures, are what matter:</p>
+          <ul>
+            <li>Revenue <b>foregone vs PILOT</b> — what payment-in-lieu-of-taxes replaces the abated levy, and for how long?</li>
+            <li><b>Enrollment impact</b> — data centers add ~1 permanent job per Walmart-sized floor; construction jobs are temporary. Does the deal assume residential growth that won't come?</li>
+            <li><b>Reference point:</b> Ohio's statewide exemption cost <b>$1.568B in 2025</b> vs a ~$133M/yr estimate — an 11× miss. Local estimates deserve the same skepticism.</li>
+          </ul>
+        </div>
+      </div>
+    </div>

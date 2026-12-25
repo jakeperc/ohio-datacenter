@@ -1,0 +1,123 @@
+"""One-time port of the v6 analyst sections into content/evidence/*.html (+ css/evidence.css).
+
+The long-form analysis is kept as HTML fragments (edited by hand from now on) and
+included into the new page's evidence library by tools/build_site.py.
+Refuses to overwrite existing fragments unless --force.
+"""
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SRC = (ROOT / "index.html").read_text(encoding="utf-8")
+OUT = ROOT / "content" / "evidence"
+SECTIONS = ["scenario", "layers", "projects", "zones", "institutions", "rate", "mining", "signals", "verify"]
+RENAME_IDS = {"kwh": "ev-kwh", "kwh-range": "ev-kwh-range", "cv-std": "ev-cv-std", "cv-avg": "ev-cv-avg", "cv-low": "ev-cv-low"}
+
+
+def balanced(s, start, tag):
+    """Return the end index of the element whose opening tag starts at `start`."""
+    pat = re.compile(rf"<{tag}\b|</{tag}>", re.I)
+    depth = 0
+    for m in pat.finditer(s, start):
+        depth += 1 if not m.group(0).startswith("</") else -1
+        if depth == 0:
+            return m.end()
+    raise ValueError(tag)
+
+
+def clean(html):
+    html = re.sub(r'\s*<button class="sec-expand"[^>]*>.*?</button>', "", html, flags=re.S)
+    for a, b in RENAME_IDS.items():
+        html = html.replace(f'id="{a}"', f'id="{b}"').replace(f'for="{a}"', f'for="{b}"')
+    return html.strip() + "\n"
+
+
+def main(force=False):
+    OUT.mkdir(parents=True, exist_ok=True)
+    if any(OUT.glob("*.html")) and not force:
+        raise SystemExit("content/evidence/ already has fragments; refusing to overwrite (use --force).")
+    for sid in SECTIONS:
+        i = SRC.index(f'<section id="{sid}"')
+        j = balanced(SRC, i, "section")
+        sec = SRC[i:j]
+        k = sec.index('<div class="wrap">')
+        inner = sec[k + len('<div class="wrap">'): sec.rindex("</div>")]
+        (OUT / f"{sid}.html").write_text(clean(inner), encoding="utf-8")
+        print("  wrote evidence/%s.html" % sid)
+    # key judgment + update banner + KPIs from the hero
+    h0 = SRC.index('<div class="judgment">')
+    h1 = balanced(SRC, h0, "div")
+    t0 = SRC.index('<div class="tv" style="border-color:var(--teal)', h1)
+    t1 = balanced(SRC, t0, "div")
+    k0 = SRC.index('<div class="kpis">', t1)
+    k1 = balanced(SRC, k0, "div")
+    (OUT / "judgment.html").write_text(clean(SRC[h0:h1] + "\n" + SRC[t0:t1] + "\n" + SRC[k0:k1]), encoding="utf-8")
+    print("  wrote evidence/judgment.html")
+    # footer columns (estimative language, method, changelog, known gaps)
+    f0 = SRC.index('<div class="cols">', SRC.index("<footer>"))
+    f1 = balanced(SRC, f0, "div")
+    (OUT / "footer.html").write_text(clean(SRC[f0:f1]), encoding="utf-8")
+    print("  wrote evidence/footer.html")
+    # legacy CSS, scoped under .evidence
+    css = SRC[SRC.index("<style>") + 7: SRC.index("</style>")]
+    (ROOT / "src" / "css" / "evidence.css").write_text(scope_css(css), encoding="utf-8")
+    print("  wrote src/css/evidence.css")
+
+
+SKIP_SEL = re.compile(r"^(:root|\*|html|body)(\b|$)|body\.(brief|plain)|body:not\(\.plain\)|\.x-only|\.a-only|\.x-keep|#hero|nav\.toc|\.hero|\.classbar|\.asof|#stance|#briefbtn|\.navgrp|\.map-|#map3d|\.lg\b|\.dot\b|#tooltip|\.map-labels|\.plain-hero|\.term|#term-pop|#glossary|#handout")
+
+
+def scope_css(css):
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    out, i, n = [], 0, len(css)
+
+    def block_end(pos):
+        depth = 0
+        for k in range(pos, n):
+            if css[k] == "{":
+                depth += 1
+            elif css[k] == "}":
+                depth -= 1
+                if depth == 0:
+                    return k
+        return n - 1
+
+    def rules(text):
+        res, pos = [], 0
+        while True:
+            b = text.find("{", pos)
+            if b < 0:
+                break
+            sel = text[pos:b].strip()
+            depth, e = 0, b
+            for e in range(b, len(text)):
+                if text[e] == "{":
+                    depth += 1
+                elif text[e] == "}":
+                    depth -= 1
+                    if depth == 0:
+                        break
+            body = text[b + 1:e]
+            if sel.startswith("@keyframes"):
+                res.append(f"{sel}{{{body}}}")
+            elif sel.startswith("@media"):
+                if "print" in sel:
+                    pass
+                else:
+                    inner = rules(body)
+                    if inner:
+                        res.append(f"{sel}{{\n" + "\n".join(inner) + "\n}")
+            else:
+                sels = [x.strip() for x in sel.split(",") if x.strip()]
+                keep = [".evidence " + x for x in sels if not SKIP_SEL.search(x)]
+                if keep:
+                    res.append(",".join(keep) + "{" + body.strip() + "}")
+            pos = e + 1
+        return res
+
+    return "/* Legacy v6 analyst styles, scoped to the evidence library (generated by tools/extract_evidence.py). */\n" + "\n".join(rules(css)) + "\n"
+
+
+if __name__ == "__main__":
+    main(force="--force" in sys.argv)

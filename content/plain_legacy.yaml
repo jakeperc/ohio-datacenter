@@ -1,0 +1,344 @@
+# v6.1 plain-mode copy (EXPLAIN). Source material for story.yaml; kept for parity checks.
+explain:
+  hero:
+    sub: 'A plain-language guide to the data centers planned for southwest Ohio: what they are, where they’re going,
+      what they could mean for you, and what happens next.'
+    sixty:
+      src: '#judg-body #scenario site:trenton site:wilmington site:piqua site:newalbany'
+      derived:
+      - '20'
+      - '7'
+      html:
+      - Big tech companies are building huge [[datacenter|data centers]] to run AI and online services, and Ohio
+        is one of their favorite places.
+      - Most are going up around Columbus. The power company there got requests for far more electricity than it
+        can supply, so builders are starting to look at southwest Ohio.
+      - '[[aws|Amazon]] is planning a campus in Wilmington (and, news reports say, is behind one being built in
+        Trenton), and Meta is planning one in Piqua. Local votes, lawsuits and a state tax debate will help decide
+        which of them go ahead.'
+      - 'Our best estimate: by the early 2030s, southwest Ohio ends up with somewhere between about 1 in 20 and
+        1 in 7 of Ohio’s data-center electricity use. That’s a real share, but far behind Columbus.'
+    whatsNew:
+    - src: site:piqua
+      html: <b>Piqua:</b> the city named Meta as the company behind its big project, and Meta pledged $8 million
+        for local emergency services (Aug 18).
+    - src: site:trenton
+      html: <b>Trenton:</b> news reports say the 250-[[mw|megawatt]] project is being built for Amazon Web Services.
+        Neither company has formally announced it.
+    who: <b>Who made this and why:</b> Jake Percy, whose research focuses on Bitcoin. This page tracks data centers
+      because they compete for the same electricity Bitcoin miners need. It takes no position on any local vote.
+  swList:
+  - trenton
+  - _trentonaws
+  - wilmington
+  - piqua
+  - hamilton
+  - sidney
+  - springfield
+  sections:
+    basics:
+      q: Data centers in 60 seconds
+      aud:
+      - all
+      - For everyone
+    map-sec:
+      q: Where are they building?
+      aud:
+      - res
+      - For residents
+      lede:
+        src: '#map-sec'
+        html: Each pillar is a project; its color shows how far along it is. Tap one to read about it (on a phone,
+          tap the map first). The list below covers our region.
+    questions:
+      q: Your questions, answered
+      aud:
+      - all
+      - For residents and local officials
+    scenario:
+      q: How much of Ohio’s boom could land here?
+      aud:
+      - all
+      - For everyone
+    layers:
+      q: Why here? The five things that decide where data centers go
+      aud:
+      - 'off'
+      - For local officials
+    zones:
+      q: Which places are best placed?
+      aud:
+      - 'off'
+      - For local officials
+    institutions:
+      q: Who’s in charge?
+      aud:
+      - 'off'
+      - For local officials
+    rate:
+      q: What do you pay for electricity today?
+      aud:
+      - res
+      - For residents
+    mining:
+      q: 'For investors: the Bitcoin mining angle'
+      aud:
+      - inv
+      - For investors
+    signals:
+      q: What happens next — and how to follow along
+      aud:
+      - all
+      - For everyone
+    verify:
+      q: Where does this come from?
+      aud:
+      - all
+      - For everyone
+  basics:
+  - src: '#layers'
+    h: What is a data center?
+    html: A building full of computers that store and process data for apps, websites and AI. The biggest ones,
+      built by companies like Amazon, Google and Meta, are called [[hyperscale|hyperscale data centers]].
+  - src: '#hero3d-holder'
+    h: Why do they need so much power?
+    html: Thousands of computer chips run day and night and must be kept cool. That’s why electricity, more than
+      land, usually decides where they go.
+  - src: '#layers'
+    h: Why Ohio?
+    html: Ohio has natural gas for power plants, plenty of water, large industrial sites and [[fiber|fiber-optic]]
+      lines. It also offered a generous state tax break, which is now paused.
+  scale:
+    src: site:trenton cited:eia_home
+    derived:
+    - '215000'
+    - '730'
+    html: <b>For scale:</b> the Trenton project is planned at 250 [[mw|megawatts]]. Running all month, that’s about
+      as much electricity as 215,000 average Ohio homes use.
+  qa:
+  - aud:
+    - res
+    - Residents
+    q: Will a data center raise my electric bill?
+    src: '#rate #p-power'
+    html: <p>It can, indirectly. Here’s how:</p><ol><li>Data centers add a lot of demand to the regional grid run
+      by [[pjm]].</li><li>When demand outruns supply, prices in the grid’s [[capacity|capacity auction]] go up.
+      The grid’s independent market monitor found data centers drove about 63% of the price increase in the 2025/26
+      auction.</li><li>Utilities pass those costs on to every customer’s bill.</li></ol><p>Around Columbus, state
+      regulators made large new data centers pay for at least 85% of the power they reserve, even if they use less,
+      to protect other customers. Whether the same protection will apply in [[duke]] territory is still unknown.</p><p>We
+      have not found a reliable estimate of the dollar effect for Duke customers yet.</p>
+  - aud:
+    - res
+    - Residents
+    q: How much water do they use?
+    src: 'site:trenton #p-water cited:epa_water'
+    derived:
+    - '140'
+    - '100'
+    html: <p>The Trenton project has disclosed about 15.8 million gallons a year. That is roughly what 140 average
+      American families use at home in a year.</p><p>A state business group’s study looks ahead to 2030. It estimates
+      data centers will then use about 1 in 100 gallons of the water people use in the Cincinnati–Dayton area. Around
+      Columbus, it is 8 in 100. Our region draws on the Ohio River and a large underground [[aquifer]].</p>
+  - aud:
+    - 'off'
+    - Officials
+    q: Do they pay taxes?
+    src: '#p-policy site:piqua'
+    derived:
+    - '11'
+    html: '<p>Partly. Ohio gave data centers a [[exemption|break on sales tax]] for their equipment. It cost the
+      state $1.57 billion in 2025, about 11 times what was expected, so Gov. DeWine paused new breaks in May 2026.</p><p>Towns
+      can also offer [[abatement|property-tax breaks]]: Piqua approved a 15-year and a 30-year break for Meta’s
+      project. Lawmakers passed [[hb176]] on Dec 17. It would halve the state break for new data centers and
+      cap local breaks at 50%. Deals already signed would not change. The governor had not acted as of Dec 24.</p>'
+  - aud:
+    - all
+    - Residents and officials
+    q: How many jobs do they bring?
+    src: 'site:trenton site:wilmington #institutions'
+    html: <p>Fewer permanent jobs than many people expect, and a lot of construction work for a few years. The Trenton
+      and Wilmington projects are each expected to bring 100+ jobs. Building a large campus can take well over a
+      thousand construction workers at its peak.</p>
+  - aud:
+    - all
+    - Residents and officials
+    q: What do communities get from them?
+    src: project:mila project:klondike legacy:#p-policy
+    html: '<p>Construction work for a few years and some permanent jobs — the Trenton project is expected to bring
+      100+ jobs. Towns can also negotiate payments: Meta pledged $8 million for Piqua’s emergency services.</p><p>How
+      much tax a town collects depends on the tax breaks it grants. Piqua gave long property-tax breaks, and the state’s
+      sales-tax break on equipment is paused.</p>'
+  - aud:
+    - res
+    - Residents
+    q: What about noise?
+    src: site:wilmington
+    html: <p>Cooling equipment and backup generators are loud. Noise has become a local issue. A federal judge
+      ordered Wilmington to redo its rules on generator noise for the Amazon campus.</p>
+  - aud:
+    - res
+    - Residents
+    q: How do residents get a say?
+    src: '#signals site:wilmington site:trenton'
+    html: <p>There are three main ways. Residents can speak for or against a project at public [[zoning]] hearings.
+      Voters can keep or overturn a council’s decision in a [[referendum]]. And residents can write a
+      [[charter|charter amendment]].</p><p>All three are in use this year. In September the Ohio Supreme Court
+      ordered Trenton to put a ban on data centers over 25 megawatts on the Nov 3 ballot. Voters approved it, and
+      the developer of Project Mila has sued to stop it applying there. The court kept a separate ordinance written
+      by citizens off Wilmington’s ballot. This page does not take sides on any vote.</p>
+  - aud:
+    - all
+    - Everyone
+    q: What don’t we know yet?
+    src: '#footer-gaps'
+    html: <ul><li>Whether Amazon formally confirms it is the company behind the Trenton project.</li><li>How much
+      electricity most proposed sites would use.</li><li>What rules [[duke]] will set for large data centers.</li><li>Whether
+      the governor signs [[hb176]].</li></ul>
+  scen:
+    src: '#scenario scen #judg-body'
+    derived:
+    - '50'
+    - '25'
+    - '20'
+    - '7'
+    - '4'
+    intro: Nobody can know for sure, so we lay out three cases. The numbers are our own estimates, not official
+      forecasts.
+    rows:
+    - - Lower share
+      - About 2–4% (1 in 50 to 1 in 25)
+      - A few campuses, no real cluster. Projects stall on power delays, local votes or state rules.
+    - - Middle share <span class="aud">Our main estimate</span>
+      - About 5–15% (1 in 20 to 1 in 7)
+      - Trenton finishes in 2028–29, and one or two more campuses land in Butler or Warren County.
+    - - Higher share
+      - About 15–25% (1 in 7 to 1 in 4)
+      - Several named tech companies, power plants built right next to sites, and friendlier state rules.
+    after: 'Why the middle case: southwest Ohio may have what Columbus is running short of, which is power that
+      can still be delivered and room to build. What could move it up or down: how fast [[duke]] can deliver power,
+      and how local votes and debates turn out.'
+  score:
+    src: '#layers #judg-body'
+    intro: Five things decide where data centers go. Here’s how southwest Ohio compares with the Columbus area.
+    rows:
+    - - Power
+      - dn
+      - Biggest question
+      - Columbus’s utility is swamped, which helps us, but whether [[duke]] can deliver large amounts of power on
+        time is still unknown.
+      - p-power
+    - - Gas
+      - up
+      - Advantage
+      - Big gas pipelines and a major hub near Lebanon make it possible to build [[onsite|power plants right next
+        to data centers]].
+      - p-gas
+    - - Internet lines
+      - dn
+      - Columbus ahead
+      - Columbus has more [[fiber]]. For data centers that train AI, that matters less.
+      - p-fiber
+    - - Land & water
+      - up
+      - Advantage
+      - Large industrial sites, the Ohio River and a big underground [[aquifer]]. Water is under far less strain
+        than around Columbus.
+      - p-water
+    - - Rules & politics
+      - mid
+      - Mixed
+      - The state tax break is paused, a bill passed in December would halve it, several towns voted for limits, and Cincinnati has a [[freeze|temporary
+        freeze]] on new data centers.
+      - p-policy
+  zones:
+    src: 'scen #zones'
+    intro: Our odds for five parts of the region, in the middle case. Words like “likely” follow the [[odds|standard
+      ranges]] used by U.S. intelligence analysts.
+    rows:
+    - - Trenton–Middletown (Butler County)
+      - Likely (about 55–80%)
+      - to become the first big data-center campus in Greater Cincinnati.
+    - - Hamilton
+      - Even odds (about 45–55%)
+      - that its paused project comes back in some form within 2 years.
+    - - Clermont County riverfront (old power plants)
+      - Unlikely (about 20–45%)
+      - to land a major tech company before cleanup questions are settled, around 2029 or later.
+    - - I-75 north of Dayton, plus Wilmington
+      - Very likely (about 80–95%)
+      - to keep growing, with Meta’s Piqua project approved and Amazon planning in Wilmington.
+    - - Northern Kentucky (Boone and Kenton counties)
+      - Likely (about 55–80%)
+      - to see a large announcement within 3 years.
+  flow:
+    src: '#institutions #p-power'
+    nodes:
+    - - Power plants & gas pipelines
+      - Make the electricity.
+      - ''
+    - - The regional grid ([[pjm]])
+      - Moves power across 13 states and runs the auctions.
+      - Overseen by federal regulators ([[ferc]])
+    - - Your utility’s wires
+      - '[[duke]], [[aes]] or [[aep]] deliver power locally.'
+      - Rates set by state regulators ([[puco]])
+    - - The data center — and your home
+      - Both draw from the same system.
+      - ''
+    rail:
+    - - City or township
+      - Decides [[zoning]], annexation and local tax breaks.
+    - - The statehouse
+      - Sets state tax breaks and data-center rules (for example, [[hb176]]).
+    - - '[[opsb]]'
+      - Approves on-site power plants.
+    - - Voters
+      - Can use a [[referendum]] or [[charter|charter amendment]], as in Trenton, Piqua and Wilmington this fall.
+  rate:
+    src: '#rate cited:eia_home'
+    html: <p>If [[duke]] delivers your power, this shows what the <b>supply</b> part of your monthly bill costs
+      at three different prices. It shows today’s prices, not a forecast. An average Ohio home uses about 846 [[kwh|kilowatt-hours]]
+      a month.</p>
+    labels:
+      std: <b>Duke’s default price</b> ([[standard|standard offer]]) · 10.445¢ per kWh since June 1, 2025, after
+        a jump of more than 25%
+      avg: <b>Average price if you shop</b> ([[shop|choosing a supplier]]) · 10.5¢ (average of 126 plans, June 2026)
+      low: <b>Cheapest plan you can switch to</b> · 6.19¢ (June 2026)
+    title: Your monthly supply cost
+    sub: Move the slider to your monthly use. It’s on your bill, in kWh.
+    disc: 'Supply part of your bill only, not delivery. Simple math on published prices, not a forecast. The average
+      is higher than Duke’s default because it includes every plan on the market, and many cost more. Prices: Ohio
+      Consumers’ Counsel (via WCPO-TV) and electricchoice.com, June 2026.'
+  mining:
+    src: '#mining'
+    html: <p>[[mining|Bitcoin miners]] live or die on the price of electricity, so the same power questions that
+      decide where data centers go decide where mining makes money.</p><p>At late-September 2026 prices, a modern
+      mining machine breaks even when power costs about 9.3¢ per kWh or less. Duke’s default price is about 10.4¢,
+      so mining on regular grid power here loses money. It only works with cheaper on-site gas power, old power-plant
+      grid connections, or deals to [[curtail|switch off]] when the grid is stressed.</p>
+  follow:
+    src: '#signals'
+    items:
+    - - Cincinnati’s data-center rules
+      - The city held two public meetings, on Oct 1 (online) and Oct 19 (Walnut Hills library). Its page has the next steps.
+      - https://www.cincinnati-oh.gov/planning/projects/active/interim-development-control-overlay-89-data-centers-and-zoning-study/
+    - - Nov 3 results
+      - 'Each county’s elections board posts the certified results and the exact ballot wording: <a href="https://elections.bcohio.gov/"
+        target="_blank" rel="noopener">Butler</a> (Trenton), <a href="https://www.boe.ohio.gov/miami/" target="_blank"
+        rel="noopener">Miami</a> (Piqua), <a href="https://www.boe.ohio.gov/clinton/" target="_blank" rel="noopener">Clinton</a>
+        (Wilmington), <a href="https://www.boe.ohio.gov/champaign/" target="_blank" rel="noopener">Champaign</a>
+        (Urbana).'
+      - ''
+    - - State utility cases
+      - Search the state regulator’s ([[puco]]) case files for Duke Energy Ohio.
+      - https://dis.puc.state.oh.us/
+    - - The statehouse bill
+      - Follow [[hb176]] on the Ohio Legislature site.
+      - https://www.legislature.ohio.gov/legislation/136/hb176
+    neutral: This page tracks only some of Ohio’s roughly 20 local data-center ballot measures and takes no position
+      on any of them. Results shown here are the certified counts from each county’s elections board.
+  verify:
+    src: '#verify'
+    html: <p>Everything here comes from public records, news reports and official filings. The Analyst version lists
+      the sources and how to check them yourself. Where something isn’t confirmed, we say so.</p>

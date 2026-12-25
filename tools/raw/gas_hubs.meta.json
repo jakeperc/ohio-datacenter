@@ -1,0 +1,9 @@
+{
+  "id": "gas_hubs",
+  "url": "https://services2.arcgis.com/LYMgRMwHfrWWEg3s/arcgis/rest/services/HIFLD_US_Natural_Gas_Market_Hubs/FeatureServer/0/query?inSR=4326&outSR=4326&spatialRel=esriSpatialRelIntersects&geometryType=esriGeometryEnvelope&f=geojson&where=1%3D1&outFields=%2A&returnGeometry=true&geometry=-85.2%2C38.3%2C-80.4%2C42.1",
+  "retrieved": "2026-09-28",
+  "bytes": 666,
+  "sha256": "2c5fd3a7206e6470aaa111c7f66f84e5a5c86379e5a9cad71c2cf9775739f299",
+  "file": "gas_hubs.geojson",
+  "features": 1
+}

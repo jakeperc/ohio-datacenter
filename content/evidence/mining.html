@@ -1,0 +1,113 @@
+<div class="sec-head"><span class="no">SEC 08</span><h2>The Bitcoin Mining Link</h2><span class="tag">Hashprice · Power-cost curve · Local economy</span></div>
+    <p class="lede">This assessment is not a detour from Bitcoin research — it is the Bitcoin thesis expressed in megawatts. A Bitcoin miner's entire P&amp;L is <b>hashprice minus power cost</b>. Every layer above (Duke's untested interconnection, the Texas Eastern gas basis, PJM capacity clearing at the cap, the 85% minimum-demand tariff) moves one of those two numbers. The calculator below turns a hashprice into a <b>breakeven power price</b> and reads it against the exact Duke Energy Ohio rates used in the local-bill section. Every figure is <b>illustrative arithmetic on published inputs, not a forecast.</b></p>
+    <div class="mine-wrap brief-hide">
+      <div class="calc">
+        <h3>Hashprice → Power-Cost Breakeven</h3>
+        <div class="sub">Default ≈ $40 · computed 2026-09-28 from mempool.space (BTC $83.3k · 950 EH/s · 3.149 BTC/block) · $/PH/day</div>
+        <div class="calc-input">
+          <label for="hp">Hashprice</label>
+          <input type="number" id="hp" min="10" max="150" step="1" value="40" aria-label="Hashprice in dollars per petahash per day">
+          <span class="unit">$/PH/day</span>
+        </div>
+        <div class="calc-input"><input type="range" id="hp-range" min="10" max="150" step="1" value="40" aria-label="Hashprice slider"></div>
+        <div class="calc-input">
+          <label for="eff">Fleet efficiency</label>
+          <input type="number" id="eff" min="8" max="40" step="0.5" value="18" aria-label="Fleet efficiency in joules per terahash">
+          <span class="unit">J/TH</span>
+        </div>
+        <div class="calc-input"><input type="range" id="eff-range" min="8" max="40" step="0.5" value="18" aria-label="Fleet efficiency slider"></div>
+        <div class="calc-input">
+          <label for="pwr">All-in power cost</label>
+          <input type="number" id="pwr" min="1" max="15" step="0.1" value="4.5" aria-label="All-in power cost in cents per kilowatt-hour">
+          <span class="unit">¢/kWh</span>
+        </div>
+        <div class="calc-input"><input type="range" id="pwr-range" min="1" max="15" step="0.1" value="4.5" aria-label="Power cost slider"></div>
+        <label class="calc-toggle"><input type="checkbox" id="halving"> Apply the&nbsp;<b>2028 halving</b>&nbsp;(block subsidy 3.125 → 1.5625 BTC; hashprice −50% at constant price, fees &amp; difficulty)</label>
+        <div class="calc-out">
+          <div class="calc-row"><span class="cl"><b>Gross revenue</b> per MWh consumed</span><span class="cv" id="mv-rev"></span></div>
+          <div class="calc-row"><span class="cl"><b>Power cost</b> per MWh at your input</span><span class="cv" id="mv-pwr"></span></div>
+          <div class="calc-row mid" id="mv-margin-row"><span class="cl"><b>Gross margin</b> per MWh (power only)</span><span class="cv" id="mv-margin"></span></div>
+          <div class="calc-row hi"><span class="cl"><b>Breakeven power price</b> — the number this whole site is about</span><span class="cv" id="mv-be"></span></div>
+        </div>
+        <div class="verdict" id="mv-verdict"></div>
+        <div class="calc-disc">Power-only breakeven: <b>excludes</b> machine capex, hosting/opex, pool fees and curtailment revenue. Revenue per MWh = hashprice ÷ (efficiency × 24 kWh). Rule of thumb: <b>every 1 ¢/kWh is $10/MWh</b>. Efficiency reference points: S19-class ≈ 30 J/TH · S19 XP ≈ 21.5 · S21-class ≈ 17.5 · S21 XP / hydro ≈ 12–13.5 (manufacturer spec sheets — verify). Duke rates reused from the local-bill section. Hashprice default (<b>$40</b>) was computed 2026-09-28 from mempool.space difficulty, 1-week block rewards and spot BTC — a snapshot, not a live feed; re-check Hashrate Index before advising anyone.</div>
+      </div>
+      <div>
+        <div class="chartbox">
+          <div class="chart-title">Breakeven power price vs hashprice — three fleet generations, read against SW Ohio rates</div>
+          <svg id="hp-svg" viewBox="0 0 640 380" role="img" aria-label="Chart of breakeven power price in cents per kilowatt-hour versus hashprice for three miner efficiency classes, with Duke Energy Ohio rate reference lines"></svg>
+          <div class="chartnote">A site is only viable where its power price sits <b style="color:#fff">below</b> its fleet's curve. Duke's 10.445 ¢ standard offer sits above the current-generation curve at most plausible hashprices — which is why grid-supplied mining in Duke territory does not pencil, and why the sites that matter here are the <b style="color:#fff">behind-the-meter, stranded-interconnection and curtailable</b> ones catalogued above. The 2028 halving (toggle) slides every curve down by half unless efficiency doubles first.</div>
+        </div>
+        <div class="callout" style="margin-top:14px"><span class="k">Why the halving date matters to this assessment</span>The next halving lands around <b>April 2028</b> — the same window as Project Mila's completion, the PJM 2028/29 delivery year cleared at the cap, and whatever Duke large-load tariff emerges from PUCO or HB 176. A mining tenant signed on 2026 economics must survive 2028 economics; only sub-5 ¢ power or a planned hand-off to a hyperscale tenant does. That hand-off is exactly the "bridge tenant" angle in the positioning section.</div>
+      </div>
+    </div>
+
+    <div class="mine-cards brief-hide">
+      <div class="mcard">
+        <div class="n">Link 01</div>
+        <h4>Hashprice is a power-cost curve in disguise</h4>
+        <p>Hashprice bundles BTC price, network difficulty, transaction fees and the block subsidy into one number: <b>dollars earned per petahash per day</b>. Divide by the energy that petahash burns and you get revenue per MWh — a price a utility, a gas developer or a township trustee can compare directly to a tariff.</p>
+        <div class="math">1 PH/s @ <i>18 J/TH</i> = 18 kW → <i>0.432 MWh/day</i><br>$40/PH/day ÷ 0.432 = <i>$93/MWh</i> gross<br>Duke standard offer 10.445 ¢ = <i>$104/MWh</i> → margin ≈ <i>−$12/MWh</i><br>BTM gas @ ~4.5 ¢ = $45/MWh → margin ≈ <i>$48/MWh</i></div>
+        <p>That is the whole story: at late-September 2026 hashprice (~$40), <b>a current-generation fleet on Duke's standard offer loses about $12 on every MWh it burns</b> — breakeven is ~9.3 ¢. The site list in this assessment is the list of places that can beat that number.</p>
+      </div>
+      <div class="mcard">
+        <div class="n">Link 02</div>
+        <h4>The five layers, re-read as a mining thesis</h4>
+        <div class="layer-map">
+          <div class="lr"><span class="ln">Power</span><span><b>DEOK constrained, capacity at the cap ($325/MW-day for 2028/29, $337.83 for 2029/30).</b> Firm load pays that; curtailable load can be paid to avoid it. Scarcity raises the value of the one large load that can switch off in seconds.</span></div>
+          <div class="lr"><span class="ln">Gas</span><span><b>Texas Eastern + Lebanon Hub = the only path below the curve.</b> BTM gas at roughly 3.5–5 ¢ is where every public miner's all-in cost lives (verify against 10-Qs). The gas layer is the mining layer.</span></div>
+          <div class="lr"><span class="ln">Fiber</span><span><b>Irrelevant — and that is an advantage.</b> Mining needs kilobits, not Columbus's fiber rings. The one layer where Columbus wins outright does not apply to this tenant class.</span></div>
+          <div class="lr"><span class="ln">Land &amp; water</span><span><b>Zimmer &amp; Beckjord are stranded interconnection with river water.</b> Miners are the textbook monetizer of stranded interconnection; hydro and immersion cooling use a fraction of hyperscale water draw.</span></div>
+          <div class="lr"><span class="ln">Policy</span><span><b>The 85% minimum-demand design is hostile to interruptible load</b> unless a Duke tariff carves out a curtailable class. OCC already lumps mining with data centers as a rate driver — the framing fight is the policy risk.</span></div>
+        </div>
+      </div>
+      <div class="mcard">
+        <div class="n">Link 03</div>
+        <h4>The peak-shaving arithmetic trustees should hear</h4>
+        <p>PJM capacity obligations are set by load at the system's peak hours. A hyperscale campus runs flat through those hours; a miner that curtails through them contributes ~nothing to the peak that produced the <b>6,831 MW shortfall</b> behind the September 2026 emergency auction.</p>
+        <div class="math">100 MW firm load × $325/MW-day × 365<br>= <i>≈ $11.9M/yr</i> capacity cost carried into the zone<br>100 MW curtailable through peak hours → obligation <i>→ ~0</i><br>Same megawatts, different ratepayer bill.</div>
+        <p>This is the strongest pro-mining argument available in a hostile room, and it is a <b>ratepayer-protection</b> argument, not a crypto argument. It only holds if the load actually curtails — which is why tariff design (interruptible class, telemetry, penalties) is the thing to watch.</p>
+      </div>
+    </div>
+
+    <h3 class="mine-sub brief-hide">What it means for Ohio and the local economy</h3>
+    <p class="lede brief-hide" style="margin-bottom:6px">Graded with the same ICD-203 language as the rest of the assessment. The benefits are real but narrow; the caveats card is part of the case, not a disclaimer.</p>
+    <div class="benefits brief-hide">
+      <div class="bcard">
+        <div class="n">Benefit 01 <span class="chip likely" style="margin-left:6px">Likely</span></div>
+        <h4>A large-load taxpayer back on the coal-plant parcels</h4>
+        <p>Beckjord (2014) and Zimmer (2022) retired early and took a major share of Clermont County's and New Richmond's school tax base with them. The fastest path to a paying large load on those parcels is not a hyperscaler on a 2029+ timeline — it is a flexible tenant that can use the existing switchyard now, structured through a port-authority PILOT so the district sees revenue in year one.</p>
+        <div class="who"><b>Who benefits:</b> New Richmond EVSD · Clermont County · Vistra (Zimmer) · CLP (Beckjord, post-RCRA) · <b>Verify:</b> county auditor for the plants' historic tax contribution</div>
+      </div>
+      <div class="bcard">
+        <div class="n">Benefit 02 <span class="chip likely" style="margin-left:6px">Likely</span></div>
+        <h4>Bridge revenue keeps interconnection alive until the hyperscaler arrives</h4>
+        <p>Hamilton's 240 MW gap and every BTM commissioning ramp share a problem: capacity arrives in tranches, and hyperscalers won't sign for tranches. A miner takes partial capacity as it becomes deliverable, funds the substation, and steps aside. Mining-to-AI site conversion is now the dominant U.S. pattern — Core Scientific→CoreWeave, TeraWulf→Fluidstack, IREN→Microsoft (as reported; verify current status).</p>
+        <div class="who"><b>Who benefits:</b> City of Hamilton · Prologis (Mila) · gas developers with commissioning ramps · building trades (earlier construction start)</div>
+      </div>
+      <div class="bcard">
+        <div class="n">Benefit 03 <span class="chip likely" style="margin-left:6px">Likely</span></div>
+        <h4>Gas demand pull for one of the top gas-producing states</h4>
+        <p>Every BTM mining megawatt is firm Utica/Marcellus gas demand routed through the Lebanon Hub — the same demand pull the Borealis Project is built for. Local generation assets are taxable real property; firm-transport contracts are the tell that the region's gas card is finally being played, and mining is the tenant class that can sign them soonest.</p>
+        <div class="who"><b>Who benefits:</b> Ohio producers &amp; midstream · Warren/Butler tax rolls · pipefitters &amp; building trades · <b>Framing:</b> "Ohio gas, Ohio power, Ohio load"</div>
+      </div>
+      <div class="bcard">
+        <div class="n">Benefit 04 <span class="chip even" style="margin-left:6px">Roughly even odds</span></div>
+        <h4>Grid flexibility as a paid service for a stressed zone</h4>
+        <p>PJM is in an emergency-auction era. A 100 MW load that drops to zero on a dispatch signal is a grid resource, not just a grid burden — demand-response and curtailment revenue offset power cost and shave the zone's peak. Whether Duke territory ever gets a tariff that recognizes interruptible load is <b>the open question</b>; HB 176's tariff mandate, if the bill becomes law, could resolve it either way.</p>
+        <div class="who"><b>Who benefits:</b> every DEOK ratepayer (peak shaving) · Duke (deferred upgrades) · <b>Depends on:</b> Duke / PUCO tariff design</div>
+      </div>
+      <div class="bcard">
+        <div class="n">Benefit 05 <span class="chip likely" style="margin-left:6px">Likely</span></div>
+        <h4>Doesn't need the $1.57B exemption to pencil</h4>
+        <p>Mining economics are set by hashprice and power, not by a sales-tax break on capex. That makes a mining tenant the one large-load deal a county can negotiate <b>without adding to the exemption hole</b> that grew 11× past estimates — and a deal small enough that a school-district treasurer can actually model it.</p>
+        <div class="who"><b>Who benefits:</b> county EDOs needing a wins column that survives HB 176 · school boards</div>
+      </div>
+      <div class="bcard caveat">
+        <div class="n">Caveats <span class="chip lowconf" style="margin-left:6px">Part of the case</span></div>
+        <h4>What mining does not deliver</h4>
+        <p><b>Jobs are thin:</b> dozens of permanent roles per 100 MW, not hundreds — construction trades are the real payroll. <b>Noise</b> is the community fight (air-cooled fans; hydro/immersion mitigates). <b>Hashprice volatility</b> means a mining tenant can leave fast — surety-bond and exit-fee terms of the HB 646 kind apply here first. And a miner is <b>only a grid asset if it actually curtails</b>; firm-running mining is just a small, noisy data center.</p>
+        <div class="who"><b>Rule:</b> never pitch mining as a jobs program. Pitch it as tax base, grid flexibility, and a bridge — then let the numbers hold.</div>
+      </div>
+    </div>
+    <div class="tv brief-hide"><span class="tvtag">TO VERIFY</span>Current hashprice (default is a 9/28/26 snapshot, ~$40); current-generation miner efficiencies and public-miner all-in power costs; the historic property-tax contribution of Zimmer and Beckjord to New Richmond EVSD and Clermont County; the present status of Ohio HB 116 (the 2025 "Blockchain Basics" bill that passed the House with industrial-zone mining protections); PJM demand-response eligibility for large curtailable load in DEOK; and whether any Duke Energy Ohio tariff proposal contemplates an interruptible large-load class. <span class="src">VERIFY AT: Hashrate Index (Luxor) → hashprice · Bitmain / MicroBT spec sheets · public-miner 10-Q "cost of power" lines · Clermont County Auditor · legislature.ohio.gov → HB 116 · PJM Manual 18 / Load Management · PUCO DIS → Duke Energy Ohio</span></div>

@@ -1,0 +1,9 @@
+{
+  "id": "interstates",
+  "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer/0/query?inSR=4326&outSR=4326&spatialRel=esriSpatialRelIntersects&geometryType=esriGeometryEnvelope&f=geojson&where=BASENAME+IN+%28%2770%27%2C%2771%27%2C%2774%27%2C%2775%27%2C%27275%27%2C%27270%27%2C%27675%27%2C%2777%27%2C%2776%27%2C%2780%27%2C%2790%27%29&outFields=NAME%2CBASENAME&returnGeometry=true&geometry=-85.2%2C38.3%2C-80.4%2C42.1&maxAllowableOffset=0.003&geometryPrecision=4",
+  "retrieved": "2026-09-28",
+  "bytes": 65762,
+  "sha256": "7ab50fc4ca698868c862eec0cca1b893ca17f6ea913765ee729a60895075782f",
+  "file": "interstates.geojson",
+  "features": 255
+}

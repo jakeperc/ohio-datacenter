@@ -1,0 +1,30 @@
+<div class="sec-head"><span class="no">SEC 04</span><h2>Verified Project Ledger</h2><span class="tag" id="tblcount"></span></div>
+    <p class="lede">Only projects verifiable in the research base. Load figures shown only where sourced — note the asymmetry: <b>only one SW Ohio project (Trenton's Mila, 250 MW) has a disclosed load;</b> Hamilton's 240 MW is a request and Piqua's ~180 MW is press-reported. The rest of the region's pipeline is measured in acres, not megawatts.</p>
+    <div class="asym brief-keep">
+      <div class="asym-head"><h3>Megawatts vs Acres</h3><span class="chip verylikely">The asymmetry IS the finding</span></div>
+      <p class="asym-note">Central Ohio's pipeline is disclosed in <b>megawatts</b>. Southwest Ohio's is mostly disclosed in <b>acres</b> — or not at all. Only Mila (250 MW, disclosed Mar 2026) has a disclosed load; Hamilton's 240 MW is a request and Piqua's ~180 MW is press-reported and unconfirmed. Until the other developers or tenants file with OPSB or PJM, most of the region's pipeline cannot be measured in the unit that actually determines grid impact, tax value, or job counts. <b>No MW figures are estimated for undisclosed projects below.</b></p>
+      <svg id="asym-svg" viewBox="0 0 900 340" role="img" aria-label="Comparison of disclosed megawatts in central Ohio versus undisclosed acreage in southwest Ohio"></svg>
+      <div class="asym-legend">
+        <span>◼ Disclosed MW (sourced)</span>
+        <span>▨ Undisclosed load — acreage only</span>
+        <span>▨ Undisclosed load — no acreage disclosed</span>
+        <span style="color:var(--amber-deep)">Bars are not comparable across panels — different units by necessity</span>
+      </div>
+    </div>
+    <div class="filters brief-hide" id="tfilters">
+      <button class="btn on" data-f="all">All Regions</button>
+      <button class="btn" data-f="sw">Southwest OH</button>
+      <button class="btn" data-f="central">Central OH</button>
+      <button class="btn" data-f="other">Other OH / Regional KY</button>
+      <span style="flex:1"></span>
+      <button class="btn on" data-s="all">All Statuses</button>
+      <button class="btn" data-s="Proposed">Proposed</button>
+      <button class="btn" data-s="Paused">Paused</button>
+    </div>
+    <div class="tbl-shell brief-hide">
+      <table>
+        <thead><tr><th>Project / Operator</th><th>Location</th><th>Status</th><th>Est. Load</th><th>Notes</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="tbl-foot">Context excluded from ledger: Meta's 20-year PPA for 2.1+ GW of Vistra nuclear output (Davis-Besse / Perry fleet) — supply agreement, not a facility.</div>
+    </div>

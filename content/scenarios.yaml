@@ -1,0 +1,105 @@
+# Scenario model (analytic estimates, not sourced figures).
+scenarios:
+  bypass:
+    band: 2–4%
+    sub: Bypass — SW Ohio capture of state DC load, early 2030s
+    believe: That Duke never gets an AEP-style tariff framework, the Mila tenant is never named or the project stalls,
+      Butler enacts a county-wide moratorium, the opposition wave sustains through the 2027 ballot, and local behind-the-meter
+      gas never materializes. Central Ohio keeps essentially all of it.
+    assume:
+    - No Duke Ohio large-load tariff framework
+    - Project Mila stalls or tenant never announced
+    - Butler County-wide moratorium enacted
+    - Opposition wave sustains → 2027 ballot qualifies
+    - Local BTM gas projects don’t materialize
+    zone:
+      Z1:
+      - unlikely
+      - Unlikely — Mila stalls without a named tenant
+      Z2:
+      - unlikely
+      - Unlikely to revive under a moratorium
+      Z3:
+      - unlikely
+      - Remote — litigation + no demand pull
+      Z4:
+      - even
+      - Klondike/Meta already confirmed regardless of scenario; rest of corridor stalls
+      Z5:
+      - even
+      - Roughly even — KY arbitrage the lone bright spot
+    wedge:
+      fill: var(--slate)
+      op: 0.05
+      stroke: var(--slate)
+  base:
+    band: 5–15%
+    sub: Base case — SW Ohio capture of state DC load, early 2030s
+    believe: That Mila delivers 2028–29 with a tenant, Hamilton revives in modified form, statewide tariff legislation
+      passes and gives Duke territory AEP-style rules, one or two more Butler/Warren campuses land, and the Miami
+      Valley proposals partially convert. A real secondary cluster, not a rival to Columbus.
+    assume:
+    - Mila delivers 2028–29 with a tenant
+    - Hamilton revives in modified form
+    - Statewide tariff legislation extends AEP-style rules to Duke
+    - 1–2 additional Butler/Warren campuses
+    - Miami Valley proposals partially convert
+    zone:
+      Z1:
+      - likely
+      - Likely — first true hyperscale campus in Greater Cincinnati
+      Z2:
+      - even
+      - Roughly even odds project revives in modified form within 24 mo
+      Z3:
+      - unlikely
+      - Unlikely to host a top-tier tenant before remediation clarity (2029+)
+      Z4:
+      - verylikely
+      - Confirmed — Klondike/Meta live; Sidney/Springfield the open question
+      Z5:
+      - likely
+      - 'More likely than not: a 100 MW+ announcement within 3 years'
+    wedge:
+      fill: var(--amber)
+      op: 0.07
+      stroke: var(--amber-deep)
+  capture:
+    band: 15–25%
+    sub: Capture — SW Ohio capture of state DC load, early 2030s
+    believe: That Mila’s tenant is a named hyperscaler, Zimmer is announced for repowering-plus-compute, a Boone
+      County KY project confirms (counted regionally), behind-the-meter gas lands at 2+ SW sites via Texas Eastern
+      / the Lebanon Hub, and Ohio’s exemption pause resolves favorably or the KY arbitrage fully activates. A genuine
+      second Ohio hub.
+    assume:
+    - Mila tenant is a named hyperscaler
+    - Zimmer repowering + compute announced
+    - Boone County KY project confirmed (regional count)
+    - BTM gas at 2+ SW sites via Texas Eastern / Lebanon Hub
+    - Ohio exemption pause resolves favorably OR KY arbitrage activates
+    zone:
+      Z1:
+      - verylikely
+      - Very likely — anchor hyperscale campus confirmed
+      Z2:
+      - likely
+      - Likely — municipal utility + BTM partner solve the gap
+      Z3:
+      - even
+      - Roughly even — Zimmer repowering in play
+      Z4:
+      - verylikely
+      - Very likely — Klondike proves the model; corridor fills in
+      Z5:
+      - likely
+      - Likely — KY arbitrage fully activates 100 MW+
+    wedge:
+      fill: var(--amber)
+      op: 0.14
+      stroke: var(--amber-deep)
+chip_labels:
+  verylikely: Very likely
+  likely: Likely
+  even: Even odds
+  unlikely: Unlikely
+  lowconf: Low conf.

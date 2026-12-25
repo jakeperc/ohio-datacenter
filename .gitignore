@@ -1,0 +1,15 @@
+.venv/
+# Built by tools/dist.py; the deploy workflow rebuilds it from src/.
+dist/
+# Scratch output from the checks and the geodata build, except the county outlines build_content.py reads
+tools/out/*
+!tools/out/counties.km.geojson
+# 13 MB source workbook. tools/fetch.py plants_860m downloads it; its hash is in plants_860m.meta.json.
+tools/raw/plants_860m.xlsx
+__pycache__/
+*.pyc
+.env*
+*.log
+.claude/launch.json
+.DS_Store
+Thumbs.db
