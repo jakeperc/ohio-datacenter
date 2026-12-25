@@ -278,14 +278,16 @@ projects:
     loc: Piketon (Pike Co.)
     status_label: Announced 3/2026
     load_label: 10 GW compute / 9.2 GW gas
-    notes: $4.2B AEP transmission paid by project; dedicated rate
+    notes: $4.2B AEP transmission paid by project; dedicated rate; first gas plant (up to 1.77 GW) before
+      the state siting board, hearing held 12/10/26
   map:
     legacy_site: piketon
     label: SB Energy / DOE Portsmouth Site
     load_label: 10 GW compute / 9.2 GW gas
     blurb: Announced March 2026 on federal land at the former Portsmouth Gaseous Diffusion Plant. $4.2B in AEP transmission
       paid by the project; dedicated rate structure. Proof that gas-anchored campuses in SOUTHERN Ohio, not just
-      Columbus, are now the flagship model.
+      Columbus, are now the flagship model. The first gas plant, up to 1.77 GW, is before the Ohio Power Siting Board
+      (case 26-0746-EL-BGN). A public hearing was held Dec 10, 2026, and an evidentiary hearing is set for Jan 6, 2027; no decision yet.
     rows:
     - - Operator
       - SB Energy / SoftBank
@@ -298,9 +300,11 @@ projects:
   plain:
     src: site:piketon
     plain: A very large proposal on federal land in southern Ohio, announced in March 2026, that would build its
-      own gas power plants.
+      own gas power plants. The state held a public hearing on the first plant on Dec 10 and has not decided.
   legacy: true
-  sources: []
+  sources:
+  - 'Ohio Power Siting Board notice, case 26-0746-EL-BGN: Dec 10, 2026 and Jan 6, 2027 hearings'
+  - 'Other details: carried over from the v6 research base'
 - id: mila
   name: Prologis "Project Mila"
   kind: data_center
@@ -349,7 +353,7 @@ projects:
     - - Tenant
       - AWS (press-reported 8/2026, not company-confirmed)
     - - Friction
-      - 25 MW ban approved 11/3/26; Prologis federal suit; AWS 600-ac annexation withdrawn 9/2026
+      - 25 MW ban approved 11/3/26; Prologis federal suit; Amazon dropped its separate 600-ac project 12/2026
   plain:
     src: site:trenton
     name: Trenton — “Project Mila”
@@ -378,22 +382,24 @@ projects:
   ledger:
     sub: ~$5B · 18 buildings
     loc: Madison & St. Clair Twps. (Butler Co.)
-    status_label: Annexation withdrawn 9/2026
+    status_label: Dropped by Amazon 12/2026
     load_label: n.d. · ~600 acres
-    notes: Both townships objected; petitioners may refile; St. Clair Twp. banned data centers 12/7/26; Trenton
-      25 MW ban approved 11/3/26
+    notes: Annexation withdrawn 9/2026 after both townships objected; St. Clair Twp. banned data centers 12/7/26; Amazon
+      said the project is not the right fit (WCPO, Local 12)
   plain:
     src: '#projects'
     name: Amazon campus next to Trenton
     where: Madison and St. Clair townships, Butler County
     who: Amazon Web Services
-    plain: Amazon also wants an 18-building, roughly $5 billion campus on about 600 acres next to Trenton.
-    flag: On hold
+    plain: Amazon planned an 18-building, roughly $5 billion campus on about 600 acres next to Trenton. In December
+      it said the project is not the right fit.
+    flag: Dropped
     contested: Trenton withdrew its request to [[annex|annex]] the land in September after both townships objected.
-      On Dec 7, St. Clair Township banned data centers. On Nov 3, Trenton voters approved a ban
-      on new data centers over 25 megawatts inside the city.
+      On Dec 7, St. Clair Township banned data centers, and Amazon ended the project.
   legacy: true
-  sources: []
+  sources:
+  - 'WCPO and Local 12, Dec 2026: St. Clair Township ban and Amazon statement'
+  - 'Other details: carried over from the v6 research base'
 - id: aws_wilmington
   name: AWS Wilmington campus
   kind: data_center
@@ -891,7 +897,7 @@ projects:
 - id: lordstown
   name: Lordstown project
   kind: data_center
-  status: pr
+  status: pa
   region: other
   county_fips: '39155'
   location:
@@ -902,11 +908,15 @@ projects:
   ledger:
     sub: $3.6B
     loc: Trumbull Co.
-    status_label: Proposed
+    status_label: Blocked by village moratorium
     load_label: n.d.
-    notes: Village initially banned data centers
+    notes: Ohio Supreme Court ruled 10/20/26 that the village need not review the site plan; hearing on another
+      extension of the moratorium set for 1/19/27
   legacy: true
-  sources: []
+  sources:
+  - 'Court News Ohio, Oct 20, 2026 (case 2025-1497): Ohio Supreme Court ruling'
+  - 'Village public notice: Jan 19, 2027 hearing on extending the moratorium'
+  - 'Other details: carried over from the v6 research base'
 - id: boone_nky
   name: Boone/Kenton NKY (no project yet)
   kind: zone
@@ -949,33 +959,40 @@ projects:
     lat: 38.641
     lon: -83.769
   mw:
-    value: null
-    basis: none
+    value: 2200
+    basis: reported
   acres:
-    value: 2000
+    value: 2900
   ledger:
-    sub: Regional KY
+    sub: Meta (named by county 10/13/26)
     loc: Mason Co., KY
-    status_label: Proposed · zoning pending
-    load_label: n.d. · 2,000+ acres
-    notes: Six buildings; undisclosed Fortune-tier backer
+    status_label: County approved 10/2026
+    load_label: 2.2 GW (reported) · ~2,900 acres
+    notes: First phase 396 MW (county agreement summary); needed state incentives; zoning lawsuits filed
   map:
     legacy_site: maysville
     label: Maysville Complex (Mason Co, KY)
-    load_label: Undisclosed · 2,000+ acres
-    blurb: Six-building hyperscale complex spanning 2,000+ acres, backed by an undisclosed Fortune-tier company.
-      NDAs, land assembly at up to 10× market value, active lawsuit, zoning pending. The southern outlier of the
-      regional wave, ~60 mi SE of Cincinnati.
+    load_label: 2.2 GW reported · ~2,900 acres
+    blurb: Hyperscale campus on roughly 2,900 acres, reported at 2.2 GW; the county agreement summary puts the first
+      phase at 396 MW. Mason County rezoned the land in May 2026. On Oct 13 it named Meta as the company, after more
+      than a year of NDAs, and approved a development agreement. The county said the deal still needed state
+      incentives. Residents have sued over the zoning. The southern outlier of the regional wave, ~60 mi SE of
+      Cincinnati.
     rows:
     - - Operator
-      - Undisclosed (Fortune 100-tier)
+      - Meta (named by the county 10/13/26)
     - - Status
-      - Proposed · zoning pending
+      - County approved 10/2026 · state incentives needed
     - - Friction
-      - Lawsuit filed; mobile-home park displacement
+      - Zoning lawsuits; mobile-home park displacement
   plain:
     src: site:maysville
-    plain: A proposed six-building complex on 2,000+ acres near Maysville, Kentucky, backed by an unnamed large
-      company. Zoning is pending and there is a lawsuit.
+    plain: Meta plans a very large campus on about 2,900 acres near Maysville, Kentucky. The county approved the deal in
+      October. It still needed state incentives, and residents have sued over the zoning.
   legacy: true
-  sources: []
+  sources:
+  - 'Kentucky Lantern, Oct 14, 2026: Meta named, county agreement approved'
+  - 'WVXU, Oct 15, 2026: 2.2 GW and about 2,900 acres (reported)'
+  - 'Maysville Online: 396 MW first phase; second complaint'
+  - 'WEKU, May 26, 2026: rezoning approved'
+  - 'Other details: carried over from the v6 research base'

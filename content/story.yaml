@@ -144,7 +144,7 @@ chapters:
     caption: |
       <p>Outlined are cities that voted on data-center measures on Nov 3. Trenton and Piqua voted on banning data centers over 25 megawatts; Wilmington voted on four referendums about rezoning land for a second data-center project, next to Amazon's; Urbana voted on a ban over 7.5 megawatts.</p>
       <p>Certified results: Trenton and Piqua voters approved the 25-megawatt limits, and Urbana approved its 7.5-megawatt limit. Wilmington voters overturned all four rezonings. Piqua and Urbana voters also [[recall|recalled]] city officials.</p>
-      <p>Cincinnati (hatched) has a [[freeze|temporary freeze]] on new data centers until Feb 11, 2027. This page takes no side on any vote.</p>
+      <p>Cincinnati (hatched) has a [[freeze|temporary freeze]] on new data centers until Feb 11, 2027, and may extend it. This page takes no side on any vote.</p>
     scene:
       camera: {preset: sw}
       layers: [ground, states, counties, rivers, demand]
