@@ -38,3 +38,10 @@ A merge to `main` deploys to GitHub Pages through `.github/workflows/pages.yml`.
 ## License
 
 Code is MIT. Text and compiled data are CC BY 4.0. Fonts, three.js and camera-controls keep their own licenses. See `LICENSE`.
+
+## How it stays current
+
+- Once a week a scheduled routine looks for changes: state law, utility and grid filings, auction results, votes, and project status. If something changed it drafts an update on a `refresh/<date>` branch; if nothing did, it pushes nothing.
+- At least every three weeks it re-checks the facts in full, and only then moves the as-of date.
+- A draft goes live only when the owner merges it. The routine may not change the scenario odds or the stance.
+- `.github/workflows/freshness.yml` checks the live site every day and fails when its data is more than 30 days old.

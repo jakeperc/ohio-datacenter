@@ -1,0 +1,22 @@
+# Once a day: reads the as-of date the live site is serving and fails if it is more than 30 days old.
+# Refreshes are drafted weekly when something changed and at least every three weeks, so a failure means
+# runs were missed or a drafted refresh is waiting to be merged.
+name: freshness
+
+on:
+  schedule:
+    - cron: "41 13 * * *" # 13:41 UTC daily
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live-data-age:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 tools/checks/live_age.py --max-days 30
