@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grid & capacity: PJM peak hours and demand response in Ohio</title>
+<meta name="description" content="A tested way to see PJM's five peak hours coming, demand response by Ohio utility zone, and what cutting load is worth. Built from public EIA and PJM data.">
+<link rel="canonical" href="https://ohio-datacenter.jakepercy.com/grid/">
+<meta property="og:url" content="https://ohio-datacenter.jakepercy.com/grid/"><meta property="og:type" content="article">
+<meta property="og:title" content="Grid & capacity: PJM peak hours and demand response in Ohio">
+<meta property="og:description" content="A tested way to see PJM's five peak hours coming, demand response by Ohio utility zone, and what cutting load is worth. Built from public EIA and PJM data.">
+<meta property="og:image" content="https://ohio-datacenter.jakepercy.com/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#04070C">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2304070C'/%3E%3Crect x='7' y='14' width='5' height='12' fill='%233CE8D0'/%3E%3Crect x='14' y='7' width='5' height='19' fill='%23FFB640'/%3E%3Crect x='21' y='18' width='5' height='8' fill='%238AA6D6'/%3E%3C/svg%3E">
+<link rel="preload" href="../fonts/Barlow-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/BarlowCondensed-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="../css/app.css">
+<link rel="stylesheet" href="../css/evidence.css">
+<link rel="stylesheet" href="../css/market.css"></head>
+<body class="page">
+<a class="skip" href="#peaks">Skip to the analysis</a>
+<header class="topbar">
+  <a class="brand" href="../"><b>Ohio Data Center<span class="b-long"> Buildout</span></b><span>Power, the grid and southwest Ohio</span></a>
+  <nav class="tb-actions" aria-label="Views">
+    <div class="seg views">
+      <a href="../?view=plain">Plain</a><a href="../?view=analyst">Analyst</a><a href="../grid/" class="on" aria-current="page">Grid<span class="l-long">&nbsp;&amp; capacity</span></a><a href="../mining/"><span class="l-long">Bitcoin mining</span><span class="l-short">Mining</span></a>
+    </div>
+  </nav>
+</header><main class="mk">
+  <div class="wrap">
+    <header class="mk-hero">
+      <h1>When the grid peaks, and what it pays to use less</h1>
+      <p class="psub">PJM runs the power grid for Ohio and all or part of 12 other states. A large customer's use in five hours each summer sets what it pays for capacity. This page tests a way to see those hours coming, then shows what cutting load is worth in Ohio's four big utility zones.</p>
+      <p class="mk-by">By Jake Percy. Data as of Dec 27, 2026. Every figure comes from public files, linked below.</p>
+      <ul class="mk-kpis">
+        <li><b>35 of 35</b><span>peak days caught across 7 summers, with 95 alerts. A simple rule needed 169 and caught 34. I designed the rule after seeing these summers.</span></li>
+        <li><b>$22,540</b><span>gross value of cutting 1 MW in just one of the five hours, at the 2027/28 price</span></li>
+        <li><b>−15%</b><span>change in the megawatts of demand response offered to PJM's yearly auction, 2026/27 to 2029/30</span></li>
+        <li><b>16,313 MW</b><span>PJM's shortfall against its own target in the December 2026 auction, 2.4 times the last one</span></li>
+      </ul>
+      <nav class="mk-toc" aria-label="On this page"><a href="#peaks">Peak hours</a><a href="#local">Local peaks</a><a href="#dr">Demand response</a><a href="#customer">Worked customer</a><a href="#ways">Ways to get paid</a><a href="#data">Data and checks</a></nav>
+    </header>
+
+    <section id="peaks" aria-labelledby="h-peaks">
+      <h2 id="h-peaks">Seeing the five peak hours coming</h2>
+      <p>After each summer PJM lists the five non-holiday weekdays with the highest demand. A customer's use in those five hours sets its <b>Peak Load Contribution</b>, or tag, and the tag sets its capacity charge for the delivery year that starts the next June. Nobody knows which days they are until the summer ends, so someone has to make the call the evening before.</p>
+      <p><b>The rule.</b> Each evening, send an alert when tomorrow's forecast peak reaches the higher of two lines: 99% of the fifth-highest day so far this summer, or 92% of last summer's fifth-highest day. The second line stops false alarms in early June, before the summer has set a mark.</p>
+      <div class="mk-card">
+        <div class="mk-row"><h3 id="ch-title">Summer 2026</h3>
+          <div class="seg" role="group" aria-label="Pick a summer"><button type="button" data-summer="2020" aria-pressed="false">2020</button><button type="button" data-summer="2021" aria-pressed="false">2021</button><button type="button" data-summer="2022" aria-pressed="false">2022</button><button type="button" data-summer="2023" aria-pressed="false">2023</button><button type="button" data-summer="2024" aria-pressed="false">2024</button><button type="button" data-summer="2025" aria-pressed="false">2025</button><button type="button" data-summer="2026" aria-pressed="true" class="on">2026</button></div></div>
+        <ul class="mk-key" aria-hidden="true"><li><i class="k-day"></i>Day-ahead forecast peak</li><li><i class="k-alert"></i>Alert sent</li><li><i class="k-cp"></i>One of the five peaks</li><li><i class="k-line"></i>Alert line</li></ul>
+        <div id="peak-chart" class="mk-chart" role="img" aria-label="Forecast daily peak for each non-holiday weekday of the chosen summer, with alert days and the five actual peak days marked. The table below lists every alert day."></div>
+        <p class="mk-note" id="peak-note">The vertical axis starts at 80 GW, not zero. Non-holiday weekdays, June to September.</p>
+        <details><summary>Alert days as a table</summary><div class="mk-scroll" tabindex="0" role="region" aria-label="Alert days"><table><thead><tr><th>Day</th><th>Forecast peak</th><th>Actual peak</th><th>Alert line</th><th>Among the five?</th></tr></thead><tbody id="peak-rows">
+        </tbody></table></div></details>
+      </div>
+      <p class="mk-cap">Each summer was scored with settings picked from earlier summers only.</p>
+      <div class="mk-scroll" tabindex="0" role="region" aria-label="Results by summer"><table>
+        
+        <thead><tr><th>Summer</th><th>Alerts</th><th>Peaks caught</th><th>Simple rule: alerts</th><th>Simple rule: caught</th><th>Checked against</th></tr></thead>
+        <tbody><tr><td>2020</td><td>18</td><td>5 of 5</td><td>29</td><td>5 of 5</td><td>EIA only</td></tr><tr><td>2021</td><td>16</td><td>5 of 5</td><td>25</td><td>5 of 5</td><td>EIA only</td></tr><tr><td>2022</td><td>14</td><td>5 of 5</td><td>23</td><td>4 of 5</td><td>PJM's list</td></tr><tr><td>2023</td><td>13</td><td>5 of 5</td><td>29</td><td>5 of 5</td><td>PJM's list</td></tr><tr><td>2024</td><td>15</td><td>5 of 5</td><td>22</td><td>5 of 5</td><td>PJM's list</td></tr><tr><td>2025</td><td>10</td><td>5 of 5</td><td>22</td><td>5 of 5</td><td>PJM's list</td></tr><tr><td>2026</td><td>9</td><td>5 of 5</td><td>19</td><td>5 of 5</td><td>PJM's list</td></tr>        <tr class="tot"><td>Total</td><td>95</td><td>35 of 35</td><td>169</td><td>34 of 35</td><td></td></tr></tbody></table></div>
+      <p class="mk-note">Simple rule: alert whenever the forecast reaches the fifth-highest day so far.</p>
+      <h3>How far to trust it</h3>
+      <ul class="mk-list">
+        <li><b>It came close to missing.</b> On Aug 8, 2022 the forecast cleared the line by 0.8%. The forecasts themselves are off by 2.1% on an average day, so a perfect record includes some luck.</li>
+        <li><b>I chose the shape of the rule after looking at these summers.</b> Only its two settings were picked blind. The fair test is next summer.</li>
+        <li><b>It needs an evening decision.</b> The rule uses the current day's peak. Decided earlier, without it, the same test catches 34 of 35 with 94 alerts. EIA publishes PJM's forecast late, so live use would need PJM's own feed. The archived data may also have been revised since.</li>
+        <li><b>There is room to improve.</b> With full hindsight, the same forecasts could catch every peak with 52 alerts, 6 to 12 a summer. The rule sent 95.</li>
+        <li><b>It names the day, not the hour.</b> In PJM's lists since 2022, 20 of 25 peaks were in the hour ending 6 pm, and all 25 fell between 2 pm and 6 pm.</li>
+      </ul>
+      <p class="mk-lock"><b>Locked for summer 2027.</b> The settings above are fixed as of Dec 27, 2026. The season starts with a line of 140,343 MW. If the rule misses more than one of the five, or sends more than 18 alerts (the most in this test), it has failed.</p>
+    </section>
+
+    <section id="local" aria-labelledby="h-local">
+      <h2 id="h-local">Your own zone's peak won't lower your capacity tag</h2>
+      <p>PJM's peaks are set by the whole region, from Chicago to New Jersey. The Duke zone's own busiest day was on PJM's list in 1 of the last 5 summers. Dayton's was on it in none. A Cincinnati plant that cut back only on its own zone's busiest day would have missed all five of PJM's peaks in 4 of those summers.</p>
+      <p>The zone's own peak can still matter for a different bill. PJM bases transmission charges on load at that hour, so a good plan may need to cover both.</p>
+      <p class="mk-cap">Each zone's own highest-demand day, and whether it was one of PJM's five.</p>
+      <div class="mk-scroll" tabindex="0" role="region" aria-label="Each zone's own peak day"><table>
+        
+        <thead><tr><th>Zone</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th><th>2026</th><th>On the list</th></tr></thead>
+        <tbody><tr><td>DEOK · Duke</td><td class="no">Jun 16 <span>no</span></td><td class="no">Aug 25 <span>no</span></td><td class="yes">Aug 28 <span>yes</span></td><td class="no">Jul 24 <span>no</span></td><td class="no">Sep 3 <span>no</span></td><td>1 of 5</td></tr><tr><td>Dayton · AES</td><td class="no">Jun 15 <span>no</span></td><td class="no">Aug 23 <span>no</span></td><td class="no">Aug 6 <span>no</span></td><td class="no">Jul 24 <span>no</span></td><td class="no">Sep 2 <span>no</span></td><td>0 of 5</td></tr><tr><td>AEP</td><td class="no">Jun 22 <span>no</span></td><td class="yes">Sep 5 <span>yes</span></td><td class="no">Aug 27 <span>no</span></td><td class="yes">Jun 24 <span>yes</span></td><td class="no">Sep 2 <span>no</span></td><td>2 of 5</td></tr><tr><td>ATSI · FirstEnergy</td><td class="no">Jun 15 <span>no</span></td><td class="yes">Sep 5 <span>yes</span></td><td class="no">Jun 20 <span>no</span></td><td class="yes">Jun 24 <span>yes</span></td><td class="yes">Jul 1 <span>yes</span></td><td>3 of 5</td></tr></tbody></table></div>
+      <p class="mk-note">Metered zone load from EIA, June to September, weekends included. PJM's transmission year runs November to October, so its peak can fall in winter. <a href="https://www.pjm.com/-/media/DotCom/markets-ops/settlements/network-service-peak-loads-2027.pdf" target="_blank" rel="noopener">PJM, Network Service Peak Loads for 2027 (metered zone peaks, Nov 2025 to Oct 2026)</a> gives the same 2026 dates except AEP, one day later. Zones are PJM's, and AEP and DEOK reach beyond Ohio.</p>
+    </section>
+
+    <section id="dr" aria-labelledby="h-dr">
+      <h2 id="h-dr">Demand response in Ohio's zones</h2>
+      <p>In a demand response program, a customer is paid to cut its use when PJM asks. PJM's yearly auction buys it alongside power plants. In the last four auctions, all of it that was offered in these zones cleared.</p>
+      <p><b>The growth in 2027/28 came from a rule change, not more megawatts.</b> PJM began requiring demand response to be available in every hour of the year and changed how winter load is measured. That was a major reason its rating rose from 69% to 92%, and accredited megawatts rose 32%. The megawatts underneath fell slightly. They have fallen in every auction since, from 8,020 to 6,850, while PJM's shortfall grew.</p>
+      <div class="mk-card">
+        <div class="mk-row"><h3>Cleared demand response by delivery year</h3>
+          <div class="seg" role="group" aria-label="Measure"><button type="button" data-measure="raw" class="on" aria-pressed="true">Underlying MW</button><button type="button" data-measure="ucap" aria-pressed="false">Accredited MW</button></div></div>
+        <div class="mk-bars" id="dr-bars">          <div class="bz"><h4>DEOK · Duke</h4><div class="br" title="2026/27: 166 MW underlying, 114.9 MW accredited"><span>2026/27</span><i><u style="width:76.4%"></u></i><b>166</b></div><div class="br" title="2027/28: 218 MW underlying, 200.6 MW accredited"><span>2027/28</span><i><u style="width:100.0%"></u></i><b>218</b></div><div class="br" title="2028/29: 172 MW underlying, 156.8 MW accredited"><span>2028/29</span><i><u style="width:79.0%"></u></i><b>172</b></div><div class="br" title="2029/30: 185 MW underlying, 166.2 MW accredited"><span>2029/30</span><i><u style="width:84.7%"></u></i><b>185</b></div></div>          <div class="bz"><h4>Dayton · AES</h4><div class="br" title="2026/27: 217 MW underlying, 149.8 MW accredited"><span>2026/27</span><i><u style="width:100.0%"></u></i><b>217</b></div><div class="br" title="2027/28: 187 MW underlying, 172.1 MW accredited"><span>2027/28</span><i><u style="width:86.2%"></u></i><b>187</b></div><div class="br" title="2028/29: 177 MW underlying, 161.3 MW accredited"><span>2028/29</span><i><u style="width:81.7%"></u></i><b>177</b></div><div class="br" title="2029/30: 164 MW underlying, 147.5 MW accredited"><span>2029/30</span><i><u style="width:75.5%"></u></i><b>164</b></div></div>          <div class="bz"><h4>AEP</h4><div class="br" title="2026/27: 1,364 MW underlying, 941.1 MW accredited"><span>2026/27</span><i><u style="width:100.0%"></u></i><b>1,364</b></div><div class="br" title="2027/28: 1,202 MW underlying, 1,105.6 MW accredited"><span>2027/28</span><i><u style="width:88.1%"></u></i><b>1,202</b></div><div class="br" title="2028/29: 1,341 MW underlying, 1,220.1 MW accredited"><span>2028/29</span><i><u style="width:98.3%"></u></i><b>1,341</b></div><div class="br" title="2029/30: 948 MW underlying, 853 MW accredited"><span>2029/30</span><i><u style="width:69.5%"></u></i><b>948</b></div></div>          <div class="bz"><h4>ATSI · FirstEnergy</h4><div class="br" title="2026/27: 739 MW underlying, 510 MW accredited"><span>2026/27</span><i><u style="width:100.0%"></u></i><b>739</b></div><div class="br" title="2027/28: 731 MW underlying, 672.3 MW accredited"><span>2027/28</span><i><u style="width:98.9%"></u></i><b>731</b></div><div class="br" title="2028/29: 729 MW underlying, 663.4 MW accredited"><span>2028/29</span><i><u style="width:98.6%"></u></i><b>729</b></div><div class="br" title="2029/30: 621 MW underlying, 559.1 MW accredited"><span>2029/30</span><i><u style="width:84.0%"></u></i><b>621</b></div></div>          <div class="bz"><h4>All of PJM</h4><div class="br" title="2026/27: 8,015 MW underlying, 5,530.6 MW accredited"><span>2026/27</span><i><u style="width:100.0%"></u></i><b>8,015</b></div><div class="br" title="2027/28: 7,933 MW underlying, 7,298.6 MW accredited"><span>2027/28</span><i><u style="width:99.0%"></u></i><b>7,933</b></div><div class="br" title="2028/29: 7,711 MW underlying, 7,017.4 MW accredited"><span>2028/29</span><i><u style="width:96.2%"></u></i><b>7,711</b></div><div class="br" title="2029/30: 6,849 MW underlying, 6,164.1 MW accredited"><span>2029/30</span><i><u style="width:85.4%"></u></i><b>6,849</b></div></div>        </div>
+        <p class="mk-note">Each block has its own scale, starting at zero. Underlying MW is accredited MW divided by that year's rating, my calculation; PJM publishes the regional total offered, and it agrees to within half a percent. Auction only: utilities that supply their own capacity hold a little more.</p>
+        <details><summary>All figures as a table</summary><div class="mk-scroll" tabindex="0" role="region" aria-label="Demand response figures"><table><thead><tr><th>Delivery year</th><th>Price, $/MW-day</th><th>Rating</th><th>DEOK, accredited</th><th>DAY, accredited</th><th>AEP, accredited</th><th>ATSI, accredited</th><th>PJM, accredited</th><th>PJM shortfall, MW</th></tr></thead><tbody><tr><td>2026/27</td><td>$329.17</td><td>69%</td><td>114.9</td><td>149.8</td><td>941.1</td><td>510</td><td>5,530.6</td><td>none (139 over)</td></tr><tr><td>2027/28</td><td>$333.44</td><td>92%</td><td>200.6</td><td>172.1</td><td>1,105.6</td><td>672.3</td><td>7,298.6</td><td>6,517</td></tr><tr><td>2028/29</td><td>$325.00</td><td>91%</td><td>156.8</td><td>161.3</td><td>1,220.1</td><td>663.4</td><td>7,017.4</td><td>6,831</td></tr><tr><td>2029/30</td><td>$337.83</td><td>90%</td><td>166.2</td><td>147.5</td><td>853</td><td>559.1</td><td>6,164.1</td><td>16,313</td></tr></tbody></table></div></details>
+      </div>
+      <ul class="mk-list">
+        <li><b>AEP's zone lost the most.</b> Its accredited demand response fell 30% in the December 2026 auction, against 12% across PJM. PJM's report gives no reason for the zone. It says much of the overall drop in supply came from resources committed outside the auction.</li>
+        <li><b>Duke's zone is small but moved the other way,</b> up 6% to 166.2 MW. No Duke tariff is needed to take part: customers join through a company registered with PJM as a curtailment service provider.</li>
+        <li><b>Registered today.</b> For 2026/27, PJM lists 179.3 MW in DEOK, 165.7 in Dayton, 1,485 in AEP and 1,016.7 in ATSI, before the rating is applied.</li>
+        <li><b>Whether it delivers is disputed.</b> For the July 2, 2026 event, PJM measured 77.6% of the expected cut and its market monitor 57%.</li>
+      </ul>
+    </section>
+
+    <section id="customer" aria-labelledby="h-cust">
+      <h2 id="h-cust">One customer, two ways to use the same megawatts</h2>
+      <p>A large site can cut at the peak hours to shrink its tag, or sell its ability to cut as demand response. The two pull against each other. PJM sets the summer amount a site can sell as its tag minus the level it promises to drop to, so a smaller tag leaves less to sell.</p>
+      <div class="mk-card mk-calc" id="calc">
+        <div class="in">
+          <label for="c-dy">Delivery year</label><select id="c-dy"><option value="2029/30" selected>2029/30 at $337.83/MW-day</option><option value="2028/29">2028/29 at $325.00/MW-day</option><option value="2027/28">2027/28 at $333.44/MW-day</option><option value="2026/27">2026/27 at $329.17/MW-day</option></select>
+          <label for="c-plc">Tag today (MW)</label><input id="c-plc" type="number" min="1" max="2000" step="1" value="100">
+          <label for="c-fsl">Level it can drop to (MW)</label><input id="c-fsl" type="number" min="0" max="2000" step="1" value="0">
+          <label for="c-shave">Average cut at the five peaks (MW)</label><input id="c-shave" type="number" min="0" max="2000" step="1" value="25">
+          <label for="c-share">Customer's share of demand response revenue (%)</label><input id="c-share" type="number" min="0" max="100" step="5" value="100">
+        </div>
+        <div class="mk-scroll" tabindex="0" role="region" aria-label="Result"><table><thead><tr><th></th><th>No peak cuts</th><th>With peak cuts</th><th>Change</th></tr></thead>
+          <tbody id="calc-out">
+            <tr><td>Tag</td><td>100 MW</td><td>75 MW</td><td>−25 MW</td></tr>
+            <tr><td>MW it can sell</td><td>100 MW</td><td>75 MW</td><td>−25 MW</td></tr>
+            <tr><td>Capacity charge</td><td>$11.38M</td><td>$8.54M</td><td>−$2.85M</td></tr>
+            <tr><td>Demand response revenue</td><td>$11.10M</td><td>$8.32M</td><td>−$2.77M</td></tr>
+            <tr class="tot"><td>Net cost</td><td>$286,074</td><td>$214,556</td><td>−$71,518</td></tr>
+          </tbody></table></div>
+        <p id="calc-say" class="mk-say" aria-live="polite">At full value the two almost cancel. The choice turns on how the revenue is split and how the supply contract charges for capacity.</p>
+      </div>
+      <p class="mk-note">A made-up customer. Capacity charge = tag × forecast pool requirement × price × 365. Revenue = MW sold × rating × price × 365. Both use the auction price; final zonal prices and scaling factors differ. Losses, test and event penalties, energy payments and transmission charges are left out. The MW it can sell is the summer value; a year-round sale is also limited by winter load. A supplier with a fixed-price contract may not pass the capacity saving on.</p>
+      <h3>What it means for sizing a nomination</h3>
+      <ul class="mk-list">
+        <li><b>Size it from the tag, not from last year's MW.</b> A site that got better at peak days has a smaller tag and must sell less.</li>
+        <li><b>Mind the lag.</b> Cuts made at the 2026 peaks set the tag for 2027/28. One megawatt cut in all five hours is worth $112,699 there, so each missed hour costs about $22,540. This assumes the tag is a simple average of the five hours; utilities use their own formulas.</li>
+        <li><b>Event cuts don't lower the tag.</b> For a registered site, PJM adds load dropped in its own events back in. A cut the customer makes by itself is not added back. This matters: PJM called demand response in some area on all five of the 2025 peak days. A registered site dispatched in those hours gets no smaller tag for it.</li>
+      </ul>
+    </section>
+
+    <section id="ways" aria-labelledby="h-ways">
+      <h2 id="h-ways">Four ways to earn from using less</h2>
+      <div class="mk-scroll" tabindex="0" role="region" aria-label="Four products compared"><table class="ways">
+        <thead><tr><th>What</th><th>Who decides when</th><th>How it pays</th><th>What can go wrong</th></tr></thead>
+        <tbody>
+          <tr><td><b>Peak shaving</b><br>smaller tag</td><td>The customer, guessing the five hours</td><td>Lower capacity charge the next delivery year</td><td>Missing a peak; a contract that keeps the saving</td></tr>
+          <tr><td><b>Capacity demand response</b></td><td>PJM, in an emergency or before one</td><td>Auction price × accredited MW</td><td>Penalties for failing a test or a declared performance interval, and from 2028/29 for falling short in other events</td></tr>
+          <tr><td><b>Economic load response</b></td><td>The customer's offer, when energy prices are high</td><td>The energy price for each MWh cut below a baseline, if the price passes a monthly test</td><td>A baseline that does not fit the site</td></tr>
+          <tr><td><b>Synchronized reserve</b></td><td>PJM, after a sudden loss of supply</td><td>A clearing price for standing by</td><td>Must respond within 10 minutes with minute-level metering</td></tr>
+        </tbody></table></div>
+      <p class="mk-note">From <a href="https://www.pjm.com/-/media/DotCom/documents/manuals/m11.pdf" target="_blank" rel="noopener">PJM Manual 11, Energy and Ancillary Services Market Operations</a>; <a href="https://www.pjm.com/-/media/DotCom/documents/manuals/m18.pdf" target="_blank" rel="noopener">PJM Manual 18, Capacity Market (sections 4.3.7, 4.3.8, 7.4, 7.5)</a>; and <a href="https://www.pjm.com/-/media/DotCom/documents/manuals/m19.pdf" target="_blank" rel="noopener">PJM Manual 19, Load Forecasting and Analysis (section 4.3, Attachment A)</a>. A summary, not the rules themselves.</p>
+    </section>
+
+    <section id="data" aria-labelledby="h-data">
+      <h2 id="h-data">Data and checks</h2>
+      <h3>Does the free data agree with PJM?</h3>
+      <p>Yes, closely. I rebuilt PJM's peak days from EIA's hourly file and compared them with PJM's official lists for 2022 to 2026. All 25 days matched, and 24 matched to the hour. The megawatts differ by 0.7% on average and 2.0% at most. That largest gap is on July 2, 2026, a day PJM called on demand response. PJM's figure adds that cut back and EIA's does not, which would explain it.</p>
+      <h3>What was thrown out</h3>
+      <p>EIA's file reports 262,651 MW for one hour of July 24, 2020, while PJM's highest official peak since 2022 is 165,910 MW. Four of the bad hours survive even in EIA's own adjusted column. I drop any hour that differs from its two neighbors' average by more than 15%, in every year. It removes 7 hours, all in 2020.</p>
+      <div class="mk-scroll" tabindex="0" role="region" aria-label="Rejected hours"><table><thead><tr><th>Date</th><th>Hour ending</th><th>Reported</th><th>Average of the hours beside it</th></tr></thead><tbody><tr><td>Jul 13, 2020</td><td>19:00</td><td>224,345 MW</td><td>125,420 MW</td></tr><tr><td>Jul 24, 2020</td><td>12:00</td><td>262,651 MW</td><td>113,693 MW</td></tr><tr><td>Jul 27, 2020</td><td>18:00</td><td>245,799 MW</td><td>143,504 MW</td></tr><tr><td>Jul 28, 2020</td><td>13:00</td><td>192,229 MW</td><td>132,060 MW</td></tr><tr><td>Jul 29, 2020</td><td>17:00</td><td>176,085 MW</td><td>140,690 MW</td></tr><tr><td>Aug 13, 2020</td><td>9:00</td><td>138,575 MW</td><td>99,324 MW</td></tr><tr><td>Sep 3, 2020</td><td>17:00</td><td>250,825 MW</td><td>126,386 MW</td></tr></tbody></table></div>
+      <p class="mk-note">2 days in August 2020 have no usable forecast or load and are skipped. PJM's official lists before 2022 were not found, so 2020 and 2021 rest on EIA data alone.</p>
+      <h3>Download</h3>
+      <ul class="mk-dl">
+        <li><a href="../data/market/peak_alerts.csv" download>Every alert decision, 2020 to 2026</a></li>
+        <li><a href="../data/market/pjm_daily_peaks.csv" download>PJM daily forecast and actual peaks since 2016</a></li>
+        <li><a href="../data/market/ohio_zone_peaks.csv" download>Ohio zones' ten highest days per summer</a></li>
+        <li><a href="../data/market/capacity_by_year.csv" download>Capacity prices, ratings and demand response by zone</a></li>
+        <li><a href="https://github.com/jakeperc/ohio-datacenter/blob/main/tools/market_build.py" target="_blank" rel="noopener">The code that computes this page (Python)</a></li>
+      </ul>
+      <details><summary>Sources</summary><ul class="srcs"><li><a href="https://www.eia.gov/electricity/gridmonitor/about" target="_blank" rel="noopener">U.S. EIA, Hourly Electric Grid Monitor (Form EIA-930), six-month files</a></li><li><a href="https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/summer-2026-peaks-and-5cps.pdf" target="_blank" rel="noopener">PJM, Summer 2026 peaks and 5CPs (revised Nov 16, 2026)</a></li><li><a href="https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/summer-2025-peaks-and-5cps.pdf" target="_blank" rel="noopener">PJM, Summer 2025 peaks and 5CPs</a></li><li><a href="https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/summer-2024-peaks-and-5cps.pdf" target="_blank" rel="noopener">PJM, Summer 2024 peaks and 5CPs</a></li><li><a href="https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/summer-2023-peaks-and-5cps.pdf" target="_blank" rel="noopener">PJM, Summer 2023 peaks and 5CPs</a></li><li><a href="https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/summer-2022-peaks-and-5cps.pdf" target="_blank" rel="noopener">PJM, Summer 2022 peaks and 5CPs</a></li><li><a href="https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2026-2027/2026-2027-bra-report.pdf" target="_blank" rel="noopener">PJM, 2026/2027 Base Residual Auction report</a></li><li><a href="https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2027-2028/2027-2028-bra-report.pdf" target="_blank" rel="noopener">PJM, 2027/2028 Base Residual Auction report</a></li><li><a href="https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2028-2029/2028-2029-bra-results-report.pdf" target="_blank" rel="noopener">PJM, 2028/2029 Base Residual Auction report</a></li><li><a href="https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2029-2030/2029-2030-bra-results-report.pdf" target="_blank" rel="noopener">PJM, 2029/2030 Base Residual Auction report</a></li><li><a href="https://www.pjm.com/-/media/DotCom/committees-groups/committees/mc/2025/20250319/20250319-item-03---irm-fpr-and-elcc-for-26-27-bra---presentation.pdf" target="_blank" rel="noopener">PJM, 2026/27 auction reserve margin, FPR and ratings (Mar 19, 2025)</a></li><li><a href="https://www.pjm.com/-/media/DotCom/committees-groups/committees/mc/2025/20250723/20250723-item-02---2027-2028-bra-fpr-and-irm---presentation.pdf" target="_blank" rel="noopener">PJM, 2027/28 auction reserve margin, FPR and ratings (Jul 23, 2025)</a></li><li><a href="https://www.pjm.com/-/media/DotCom/planning/res-adeq/elcc/28-29-bra-elcc-class-ratings.pdf" target="_blank" rel="noopener">PJM, class ratings for the 2028/2029 auction</a></li><li><a href="https://www.pjm.com/-/media/DotCom/planning/res-adeq/elcc/29-30-bra-elcc-class-ratings.pdf" target="_blank" rel="noopener">PJM, class ratings for the 2029/2030 auction</a></li><li><a href="https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2029-2030/2029-2030-planning-period-parameters-for-base-residual-auction-report.pdf" target="_blank" rel="noopener">PJM, 2029/2030 auction planning parameters</a></li><li><a href="https://www.pjm.com/-/media/DotCom/markets-ops/dsr/2026-demand-response-activity-report.pdf" target="_blank" rel="noopener">PJM, Demand Response Operations Markets Activity Report (Dec 4, 2026)</a></li><li><a href="https://www.pjm.com/-/media/DotCom/markets-ops/settlements/network-service-peak-loads-2027.pdf" target="_blank" rel="noopener">PJM, Network Service Peak Loads for 2027 (metered zone peaks, Nov 2025 to Oct 2026)</a></li><li><a href="https://www.pjm.com/-/media/DotCom/committees-groups/committees/mmuac/2026/20261204/20261204-item-03---mmuac_dr.pdf" target="_blank" rel="noopener">Monitoring Analytics, Demand response performance (Dec 4, 2026)</a></li><li><a href="https://www.pjm.com/-/media/DotCom/documents/manuals/m18.pdf" target="_blank" rel="noopener">PJM Manual 18, Capacity Market (sections 4.3.7, 4.3.8, 7.4, 7.5)</a></li><li><a href="https://www.pjm.com/-/media/DotCom/documents/manuals/m19.pdf" target="_blank" rel="noopener">PJM Manual 19, Load Forecasting and Analysis (section 4.3, Attachment A)</a></li><li><a href="https://www.pjm.com/-/media/DotCom/documents/manuals/m11.pdf" target="_blank" rel="noopener">PJM Manual 11, Energy and Ancillary Services Market Operations</a></li></ul></details>
+    </section>
+  </div>
+</main>
+<footer class="site-foot"><div class="wrap"><p class="data-line">Data as of Dec 27, 2026 · Jake Percy · Independent work from public data; not affiliated with PJM or any utility. Arithmetic on published figures, not a forecast of prices or advice.</p></div></footer>
+<script type="module" src="../js/grid.js"></script>
+</body>
+</html>

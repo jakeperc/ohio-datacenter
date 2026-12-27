@@ -1,0 +1,157 @@
+{% set pk = m.peak %}{% set ex = m.example %}{% set drf = m.dr_facts %}{% set A = m.auctions %}
+{% macro src(k) %}<a href="{{ m.sources[k].url }}" target="_blank" rel="noopener">{{ m.sources[k].label }}</a>{% endmacro %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{% include '_head.html.j2' %}
+</head>
+<body class="page">
+<a class="skip" href="#peaks">Skip to the analysis</a>
+{% include '_top.html.j2' %}
+<main class="mk">
+  <div class="wrap">
+    <header class="mk-hero">
+      <h1>When the grid peaks, and what it pays to use less</h1>
+      <p class="psub">PJM runs the power grid for Ohio and all or part of 12 other states. A large customer's use in five hours each summer sets what it pays for capacity. This page tests a way to see those hours coming, then shows what cutting load is worth in Ohio's four big utility zones.</p>
+      <p class="mk-by">By Jake Percy. Data as of {{ m.as_of|longdate }}. Every figure comes from public files, linked below.</p>
+      <ul class="mk-kpis">
+        <li><b>{{ pk.hits }} of {{ pk.possible }}</b><span>peak days caught across {{ pk.tests|length }} summers, with {{ pk.alerts }} alerts. A simple rule needed {{ pk.simple_alerts }} and caught {{ pk.simple_hits }}. I designed the rule after seeing these summers.</span></li>
+        <li><b>{{ m.hour_value.per_hour|usd }}</b><span>gross value of cutting 1 MW in just one of the five hours, at the {{ m.hour_value.dy }} price</span></li>
+        <li><b>{{ drf.raw_all|signed }}%</b><span>change in the megawatts of demand response offered to PJM's yearly auction, {{ A[0].dy }} to {{ A[-1].dy }}</span></li>
+        <li><b>{{ A[-1].short_mw|round|int|commas }} MW</b><span>PJM's shortfall against its own target in the December 2026 auction, {{ drf.short_ratio }} times the last one</span></li>
+      </ul>
+      <nav class="mk-toc" aria-label="On this page"><a href="#peaks">Peak hours</a><a href="#local">Local peaks</a><a href="#dr">Demand response</a><a href="#customer">Worked customer</a><a href="#ways">Ways to get paid</a><a href="#data">Data and checks</a></nav>
+    </header>
+
+    <section id="peaks" aria-labelledby="h-peaks">
+      <h2 id="h-peaks">Seeing the five peak hours coming</h2>
+      <p>After each summer PJM lists the five non-holiday weekdays with the highest demand. A customer's use in those five hours sets its <b>Peak Load Contribution</b>, or tag, and the tag sets its capacity charge for the delivery year that starts the next June. Nobody knows which days they are until the summer ends, so someone has to make the call the evening before.</p>
+      <p><b>The rule.</b> Each evening, send an alert when tomorrow's forecast peak reaches the higher of two lines: {{ (pk.next.factor*100)|round|int }}% of the fifth-highest day so far this summer, or {{ (pk.next.floor*100)|round|int }}% of last summer's fifth-highest day. The second line stops false alarms in early June, before the summer has set a mark.</p>
+      <div class="mk-card">
+        <div class="mk-row"><h3 id="ch-title">Summer {{ pk.tests[-1].summer }}</h3>
+          <div class="seg" role="group" aria-label="Pick a summer">{% for t in pk.tests %}<button type="button" data-summer="{{ t.summer }}" aria-pressed="{{ 'true' if loop.last else 'false' }}"{% if loop.last %} class="on"{% endif %}>{{ t.summer }}</button>{% endfor %}</div></div>
+        <ul class="mk-key" aria-hidden="true"><li><i class="k-day"></i>Day-ahead forecast peak</li><li><i class="k-alert"></i>Alert sent</li><li><i class="k-cp"></i>One of the five peaks</li><li><i class="k-line"></i>Alert line</li></ul>
+        <div id="peak-chart" class="mk-chart" role="img" aria-label="Forecast daily peak for each non-holiday weekday of the chosen summer, with alert days and the five actual peak days marked. The table below lists every alert day."></div>
+        <p class="mk-note" id="peak-note">The vertical axis starts at 80 GW, not zero. Non-holiday weekdays, June to September.</p>
+        <details><summary>Alert days as a table</summary><div class="mk-scroll" tabindex="0" role="region" aria-label="Alert days"><table><thead><tr><th>Day</th><th>Forecast peak</th><th>Actual peak</th><th>Alert line</th><th>Among the five?</th></tr></thead><tbody id="peak-rows">
+          {% for r in pk.series[pk.tests[-1].summer] if r[4] %}<tr><td>{{ r[0]|md }}</td><td>{{ r[1]|commas }} MW</td><td>{{ r[2]|commas }} MW</td><td>{{ r[3]|commas }} MW</td><td>{{ 'Yes' if r[5] else 'No' }}</td></tr>{% endfor %}
+        </tbody></table></div></details>
+      </div>
+      <p class="mk-cap">Each summer was scored with settings picked from earlier summers only.</p>
+      <div class="mk-scroll" tabindex="0" role="region" aria-label="Results by summer"><table>
+        
+        <thead><tr><th>Summer</th><th>Alerts</th><th>Peaks caught</th><th>Simple rule: alerts</th><th>Simple rule: caught</th><th>Checked against</th></tr></thead>
+        <tbody>{% for t in pk.tests %}<tr><td>{{ t.summer }}</td><td>{{ t.alerts }}</td><td>{{ t.hits }} of 5</td><td>{{ t.simple_alerts }}</td><td>{{ t.simple_hits }} of 5</td><td>{{ "PJM's list" if t.official else 'EIA only' }}</td></tr>{% endfor %}
+        <tr class="tot"><td>Total</td><td>{{ pk.alerts }}</td><td>{{ pk.hits }} of {{ pk.possible }}</td><td>{{ pk.simple_alerts }}</td><td>{{ pk.simple_hits }} of {{ pk.possible }}</td><td></td></tr></tbody></table></div>
+      <p class="mk-note">Simple rule: alert whenever the forecast reaches the fifth-highest day so far.</p>
+      <h3>How far to trust it</h3>
+      <ul class="mk-list">
+        <li><b>It came close to missing.</b> On {{ pk.closest_date|longdate }} the forecast cleared the line by {{ pk.closest_pct }}%. The forecasts themselves are off by {{ pk.forecast_error_pct }}% on an average day, so a perfect record includes some luck.</li>
+        <li><b>I chose the shape of the rule after looking at these summers.</b> Only its two settings were picked blind. The fair test is next summer.</li>
+        <li><b>It needs an evening decision.</b> The rule uses the current day's peak. Decided earlier, without it, the same test catches {{ pk.early.hits }} of {{ pk.possible }} with {{ pk.early.alerts }} alerts. EIA publishes PJM's forecast late, so live use would need PJM's own feed. The archived data may also have been revised since.</li>
+        <li><b>There is room to improve.</b> With full hindsight, the same forecasts could catch every peak with {{ pk.hindsight.total }} alerts, {{ pk.hindsight.low }} to {{ pk.hindsight.high }} a summer. The rule sent {{ pk.alerts }}.</li>
+        <li><b>It names the day, not the hour.</b> In PJM's lists since 2022, {{ pk.hours['18'] }} of 25 peaks were in the hour ending 6 pm, and all 25 fell between 2 pm and 6 pm.</li>
+      </ul>
+      <p class="mk-lock"><b>Locked for summer {{ pk.next.summer }}.</b> The settings above are fixed as of {{ m.as_of|longdate }}. The season starts with a line of {{ pk.next.floor_mw|commas }} MW. If the rule misses more than one of the five, or sends more than {{ pk.next.high }} alerts (the most in this test), it has failed.</p>
+    </section>
+
+    <section id="local" aria-labelledby="h-local">
+      <h2 id="h-local">Your own zone's peak won't lower your capacity tag</h2>
+      <p>PJM's peaks are set by the whole region, from Chicago to New Jersey. The Duke zone's own busiest day was on PJM's list in {{ m.zone_hits.DEOK }} of the last 5 summers. Dayton's was on it in {% if m.zone_hits.DAY == 0 %}none{% else %}{{ m.zone_hits.DAY }}{% endif %}. A Cincinnati plant that cut back only on its own zone's busiest day would have missed all five of PJM's peaks in {{ 5 - m.zone_hits.DEOK }} of those summers.</p>
+      <p>The zone's own peak can still matter for a different bill. PJM bases transmission charges on load at that hour, so a good plan may need to cover both.</p>
+      <p class="mk-cap">Each zone's own highest-demand day, and whether it was one of PJM's five.</p>
+      <div class="mk-scroll" tabindex="0" role="region" aria-label="Each zone's own peak day"><table>
+        
+        <thead><tr><th>Zone</th>{% for t in m.zones.DEOK %}<th>{{ t.summer }}</th>{% endfor %}<th>On the list</th></tr></thead>
+        <tbody>{% for z in ['DEOK','DAY','AEP','ATSI'] %}<tr><td>{{ m.zone_short[z] }}</td>{% for t in m.zones[z] %}<td class="{{ 'yes' if t.on_list else 'no' }}">{{ t.date[5:]|md }} <span>{{ 'yes' if t.on_list else 'no' }}</span></td>{% endfor %}<td>{{ m.zone_hits[z] }} of 5</td></tr>{% endfor %}</tbody></table></div>
+      <p class="mk-note">Metered zone load from EIA, June to September, weekends included. PJM's transmission year runs November to October, so its peak can fall in winter. {{ src('nspl2027') }} gives the same 2026 dates except AEP, one day later. Zones are PJM's, and AEP and DEOK reach beyond Ohio.</p>
+    </section>
+
+    <section id="dr" aria-labelledby="h-dr">
+      <h2 id="h-dr">Demand response in Ohio's zones</h2>
+      <p>In a demand response program, a customer is paid to cut its use when PJM asks. PJM's yearly auction buys it alongside power plants. In the last four auctions, all of it that was offered in these zones cleared.</p>
+      <p><b>The growth in {{ A[1].dy }} came from a rule change, not more megawatts.</b> PJM began requiring demand response to be available in every hour of the year and changed how winter load is measured. That was a major reason its rating rose from {{ (A[0].rating*100)|round|int }}% to {{ (A[1].rating*100)|round|int }}%, and accredited megawatts rose {{ drf.ucap_first }}%. The megawatts underneath fell slightly. They have fallen in every auction since, from {{ A[0].icap_offered|round|int|commas }} to {{ A[-1].icap_offered|round|int|commas }}, while PJM's shortfall grew.</p>
+      <div class="mk-card">
+        <div class="mk-row"><h3>Cleared demand response by delivery year</h3>
+          <div class="seg" role="group" aria-label="Measure"><button type="button" data-measure="raw" class="on" aria-pressed="true">Underlying MW</button><button type="button" data-measure="ucap" aria-pressed="false">Accredited MW</button></div></div>
+        <div class="mk-bars" id="dr-bars">{% for z in ['DEOK','DAY','AEP','ATSI','PJM'] %}
+          <div class="bz"><h4>{{ m.zone_short.get(z, 'All of PJM') }}</h4>{% set top = m.dr[z]|map(attribute='raw')|max %}{% for r in m.dr[z] %}<div class="br" title="{{ r.dy }}: {{ r.raw|round|int|commas }} MW underlying, {{ r.ucap|commas1 }} MW accredited"><span>{{ r.dy }}</span><i><u style="width:{{ (100*r.raw/top)|round(1) }}%"></u></i><b>{{ r.raw|round|int|commas }}</b></div>{% endfor %}</div>{% endfor %}
+        </div>
+        <p class="mk-note">Each block has its own scale, starting at zero. Underlying MW is accredited MW divided by that year's rating, my calculation; PJM publishes the regional total offered, and it agrees to within half a percent. Auction only: utilities that supply their own capacity hold a little more.</p>
+        <details><summary>All figures as a table</summary><div class="mk-scroll" tabindex="0" role="region" aria-label="Demand response figures"><table><thead><tr><th>Delivery year</th><th>Price, $/MW-day</th><th>Rating</th>{% for z in ['DEOK','DAY','AEP','ATSI','PJM'] %}<th>{{ z }}, accredited</th>{% endfor %}<th>PJM shortfall, MW</th></tr></thead><tbody>{% for a in A %}<tr><td>{{ a.dy }}</td><td>${{ '%.2f'|format(a.price) }}</td><td>{{ (a.rating*100)|round|int }}%</td>{% for z in ['DEOK','DAY','AEP','ATSI','PJM'] %}<td>{{ a.dr[z]|commas1 }}</td>{% endfor %}<td>{{ a.short_mw|round|int|commas if a.short_mw > 0 else 'none (' ~ (-a.short_mw)|round|int ~ ' over)' }}</td></tr>{% endfor %}</tbody></table></div></details>
+      </div>
+      <ul class="mk-list">
+        <li><b>AEP's zone lost the most.</b> Its accredited demand response fell {{ -drf.aep_last }}% in the December 2026 auction, against {{ -drf.ucap_last }}% across PJM. PJM's report gives no reason for the zone. It says much of the overall drop in supply came from resources committed outside the auction.</li>
+        <li><b>Duke's zone is small but moved the other way,</b> up {{ drf.deok_last }}% to {{ A[-1].dr.DEOK }} MW. No Duke tariff is needed to take part: customers join through a company registered with PJM as a curtailment service provider.</li>
+        <li><b>Registered today.</b> For {{ A[0].dy }}, PJM lists {{ m.registered.DEOK }} MW in DEOK, {{ m.registered.DAY }} in Dayton, {{ m.registered.AEP|commas1 }} in AEP and {{ m.registered.ATSI|commas1 }} in ATSI, before the rating is applied.</li>
+        <li><b>Whether it delivers is disputed.</b> For the July 2, 2026 event, PJM measured {{ m.performance.pjm }}% of the expected cut and its market monitor {{ '%.0f'|format(m.performance.monitor) }}%.</li>
+      </ul>
+    </section>
+
+    <section id="customer" aria-labelledby="h-cust">
+      <h2 id="h-cust">One customer, two ways to use the same megawatts</h2>
+      <p>A large site can cut at the peak hours to shrink its tag, or sell its ability to cut as demand response. The two pull against each other. PJM sets the summer amount a site can sell as its tag minus the level it promises to drop to, so a smaller tag leaves less to sell.</p>
+      <div class="mk-card mk-calc" id="calc">
+        <div class="in">
+          <label for="c-dy">Delivery year</label><select id="c-dy">{% for a in A|reverse %}<option value="{{ a.dy }}"{% if a.dy == ex.dy %} selected{% endif %}>{{ a.dy }} at ${{ '%.2f'|format(a.price) }}/MW-day</option>{% endfor %}</select>
+          <label for="c-plc">Tag today (MW)</label><input id="c-plc" type="number" min="1" max="2000" step="1" value="{{ ex.plc }}">
+          <label for="c-fsl">Level it can drop to (MW)</label><input id="c-fsl" type="number" min="0" max="2000" step="1" value="{{ ex.fsl }}">
+          <label for="c-shave">Average cut at the five peaks (MW)</label><input id="c-shave" type="number" min="0" max="2000" step="1" value="{{ ex.shave }}">
+          <label for="c-share">Customer's share of demand response revenue (%)</label><input id="c-share" type="number" min="0" max="100" step="5" value="100">
+        </div>
+        <div class="mk-scroll" tabindex="0" role="region" aria-label="Result"><table><thead><tr><th></th><th>No peak cuts</th><th>With peak cuts</th><th>Change</th></tr></thead>
+          <tbody id="calc-out">
+            <tr><td>Tag</td><td>{{ ex.plc }} MW</td><td>{{ ex.plc - ex.shave }} MW</td><td>{{ (-ex.shave)|signed }} MW</td></tr>
+            <tr><td>MW it can sell</td><td>{{ ex.nomination|round|int }} MW</td><td>{{ (ex.nomination - ex.shave)|round|int }} MW</td><td>{{ (-ex.shave)|signed }} MW</td></tr>
+            <tr><td>Capacity charge</td><td>{{ ex.charge|usdm }}</td><td>{{ (ex.charge - ex.saved)|usdm }}</td><td>−{{ ex.saved|usdm }}</td></tr>
+            <tr><td>Demand response revenue</td><td>{{ ex.revenue|usdm }}</td><td>{{ (ex.revenue - ex.given_up)|usdm }}</td><td>−{{ ex.given_up|usdm }}</td></tr>
+            <tr class="tot"><td>Net cost</td><td>{{ (ex.charge - ex.revenue)|usdm }}</td><td>{{ (ex.charge - ex.saved - ex.revenue + ex.given_up)|usdm }}</td><td>−{{ (ex.saved - ex.given_up)|usdm }}</td></tr>
+          </tbody></table></div>
+        <p id="calc-say" class="mk-say" aria-live="polite">At full value the two almost cancel. The choice turns on how the revenue is split and how the supply contract charges for capacity.</p>
+      </div>
+      <p class="mk-note">A made-up customer. Capacity charge = tag × forecast pool requirement × price × 365. Revenue = MW sold × rating × price × 365. Both use the auction price; final zonal prices and scaling factors differ. Losses, test and event penalties, energy payments and transmission charges are left out. The MW it can sell is the summer value; a year-round sale is also limited by winter load. A supplier with a fixed-price contract may not pass the capacity saving on.</p>
+      <h3>What it means for sizing a nomination</h3>
+      <ul class="mk-list">
+        <li><b>Size it from the tag, not from last year's MW.</b> A site that got better at peak days has a smaller tag and must sell less.</li>
+        <li><b>Mind the lag.</b> Cuts made at the {{ pk.tests[-1].summer }} peaks set the tag for {{ m.hour_value.dy }}. One megawatt cut in all five hours is worth {{ m.hour_value.per_mw|usd }} there, so each missed hour costs about {{ m.hour_value.per_hour|usd }}. This assumes the tag is a simple average of the five hours; utilities use their own formulas.</li>
+        <li><b>Event cuts don't lower the tag.</b> For a registered site, PJM adds load dropped in its own events back in. A cut the customer makes by itself is not added back. This matters: PJM called demand response in some area on all five of the 2025 peak days. A registered site dispatched in those hours gets no smaller tag for it.</li>
+      </ul>
+    </section>
+
+    <section id="ways" aria-labelledby="h-ways">
+      <h2 id="h-ways">Four ways to earn from using less</h2>
+      <div class="mk-scroll" tabindex="0" role="region" aria-label="Four products compared"><table class="ways">
+        <thead><tr><th>What</th><th>Who decides when</th><th>How it pays</th><th>What can go wrong</th></tr></thead>
+        <tbody>
+          <tr><td><b>Peak shaving</b><br>smaller tag</td><td>The customer, guessing the five hours</td><td>Lower capacity charge the next delivery year</td><td>Missing a peak; a contract that keeps the saving</td></tr>
+          <tr><td><b>Capacity demand response</b></td><td>PJM, in an emergency or before one</td><td>Auction price × accredited MW</td><td>Penalties for failing a test or a declared performance interval, and from 2028/29 for falling short in other events</td></tr>
+          <tr><td><b>Economic load response</b></td><td>The customer's offer, when energy prices are high</td><td>The energy price for each MWh cut below a baseline, if the price passes a monthly test</td><td>A baseline that does not fit the site</td></tr>
+          <tr><td><b>Synchronized reserve</b></td><td>PJM, after a sudden loss of supply</td><td>A clearing price for standing by</td><td>Must respond within 10 minutes with minute-level metering</td></tr>
+        </tbody></table></div>
+      <p class="mk-note">From {{ src('m11') }}; {{ src('m18') }}; and {{ src('m19') }}. A summary, not the rules themselves.</p>
+    </section>
+
+    <section id="data" aria-labelledby="h-data">
+      <h2 id="h-data">Data and checks</h2>
+      <h3>Does the free data agree with PJM?</h3>
+      <p>Yes, closely. I rebuilt PJM's peak days from EIA's hourly file and compared them with PJM's official lists for 2022 to 2026. All {{ m.recon_summary.days }} days matched, and {{ m.recon_summary.hours_ok }} matched to the hour. The megawatts differ by {{ m.recon_summary.mean_abs_diff_pct }}% on average and {{ m.recon_summary.max_abs_diff_pct }}% at most. That largest gap is on July 2, 2026, a day PJM called on demand response. PJM's figure adds that cut back and EIA's does not, which would explain it.</p>
+      <h3>What was thrown out</h3>
+      <p>EIA's file reports {{ m.rejected|map(attribute='reported_mw')|map('int')|max|commas }} MW for one hour of July 24, 2020, while PJM's highest official peak since 2022 is {{ m.recon|map(attribute='pjm_mw')|max|commas }} MW. Four of the bad hours survive even in EIA's own adjusted column. I drop any hour that differs from its two neighbors' average by more than 15%, in every year. It removes {{ m.rejected|length }} hours, all in 2020.</p>
+      <div class="mk-scroll" tabindex="0" role="region" aria-label="Rejected hours"><table><thead><tr><th>Date</th><th>Hour ending</th><th>Reported</th><th>Average of the hours beside it</th></tr></thead><tbody>{% for r in m.rejected %}<tr><td>{{ r.date|longdate }}</td><td>{{ r.hour_ending }}:00</td><td>{{ r.reported_mw|int|commas }} MW</td><td>{{ r.neighbour_average_mw|int|commas }} MW</td></tr>{% endfor %}</tbody></table></div>
+      <p class="mk-note">{{ m.gaps|length }} days in August 2020 have no usable forecast or load and are skipped. PJM's official lists before 2022 were not found, so 2020 and 2021 rest on EIA data alone.</p>
+      <h3>Download</h3>
+      <ul class="mk-dl">
+        <li><a href="../data/market/peak_alerts.csv" download>Every alert decision, {{ pk.tests[0].summer }} to {{ pk.tests[-1].summer }}</a></li>
+        <li><a href="../data/market/pjm_daily_peaks.csv" download>PJM daily forecast and actual peaks since 2016</a></li>
+        <li><a href="../data/market/ohio_zone_peaks.csv" download>Ohio zones' ten highest days per summer</a></li>
+        <li><a href="../data/market/capacity_by_year.csv" download>Capacity prices, ratings and demand response by zone</a></li>
+        <li><a href="https://github.com/jakeperc/ohio-datacenter/blob/main/tools/market_build.py" target="_blank" rel="noopener">The code that computes this page (Python)</a></li>
+      </ul>
+      <details><summary>Sources</summary><ul class="srcs">{% for k, s in m.sources.items() %}<li><a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.label }}</a></li>{% endfor %}</ul></details>
+    </section>
+  </div>
+</main>
+<footer class="site-foot"><div class="wrap"><p class="data-line">Data as of {{ m.as_of|longdate }} · Jake Percy · Independent work from public data; not affiliated with PJM or any utility. Arithmetic on published figures, not a forecast of prices or advice.</p></div></footer>
+<script type="module" src="../js/grid.js"></script>
+</body>
+</html>

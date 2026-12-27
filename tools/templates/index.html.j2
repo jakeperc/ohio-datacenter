@@ -36,14 +36,14 @@
 {% endfor %}
 </head>
 <body>
-<script>(function(){var v='plain',q=null;try{v=localStorage.getItem('opa-level')||'plain';}catch(e){}try{q=new URLSearchParams(location.search).get('view');if(q==='plain'||q==='analyst')v=q;}catch(e){}
+<script>(function(){if(location.hash==='#mining'){location.replace('mining/');return;}var v='plain',q=null;try{v=localStorage.getItem('opa-level')||'plain';}catch(e){}try{q=new URLSearchParams(location.search).get('view');if(q==='plain'||q==='analyst')v=q;}catch(e){}
 /* links to the old single-page version: analyst anchors open the Analyst view; old plain anchors go to the Q&A */
-var h=location.hash;if(!q&&/^#(map-sec|scenario|layers|projects|zones|institutions|rate|mining|angles|signals|verify|footer-gaps)$/.test(h))v='analyst';
+var h=location.hash;if(!q&&/^#(map-sec|scenario|layers|projects|zones|institutions|rate|angles|signals|verify|footer-gaps)$/.test(h))v='analyst';
 if(/^#(basics|questions)$/.test(h)){v='plain';try{history.replaceState(null,'','#appendix');}catch(e){}}
 document.body.classList.add(v==='analyst'?'analyst':'plain');})();</script>
 <a class="skip" href="#appendix">Skip to the questions and answers</a>
 <header class="topbar">
-  <div class="brand"><b>Ohio Data Center Buildout</b><span>Power, the grid and southwest Ohio</span></div>
+  <div class="brand"><b>Ohio Data Center<span class="b-long"> Buildout</span></b><span>Power, the grid and southwest Ohio</span></div>
   <div class="tb-actions">
     <div class="seg a-only" role="group" aria-label="Arrangement">
       <button type="button" data-arr="map" class="on" aria-pressed="true">Map</button>
@@ -53,9 +53,9 @@ document.body.classList.add(v==='analyst'?'analyst':'plain');})();</script>
       <button type="button" data-view="state">Statewide</button>
       <button type="button" data-view="sw">Southwest Ohio</button>
     </div>
-    <div class="seg lvl" role="group" aria-label="Reading level">
+    <div class="seg lvl" role="group" aria-label="Views">
       <button type="button" data-level="plain" aria-pressed="false" title="Short, plain-language story">Plain</button>
-      <button type="button" data-level="analyst" aria-pressed="false" title="Full map explorer and analysis">Analyst</button>
+      <button type="button" data-level="analyst" aria-pressed="false" title="Full map explorer and analysis">Analyst</button><a href="grid/" title="PJM peak hours, capacity prices and demand response">Grid<span class="l-long">&nbsp;&amp; capacity</span></a><a href="mining/" title="Hashprice and power costs"><span class="l-long">Bitcoin mining</span><span class="l-short">Mining</span></a>
     </div>
   </div>
 </header>
@@ -203,10 +203,10 @@ document.body.classList.add(v==='analyst'?'analyst':'plain');})();</script>
 <div class="evidence a-only" id="evidence" aria-label="Evidence library">
   <nav class="ev-toc" aria-label="Evidence sections"><div class="wrap">
     <button type="button" class="ev-up" id="ev-up">↑ Map</button><b>Evidence library</b>
-    <a href="#ev-judgment">Key judgment</a><a href="#scenario">Scenarios</a><a href="#layers">Five layers</a><a href="#projects">Ledger</a><a href="#zones">Sub-areas</a><a href="#institutions">Who decides</a><a href="#rate">Local bill</a><a href="#mining">Mining</a><a href="#signals">Watchlist</a><a href="#verify">Verify</a><a href="#ev-notes">Method &amp; changelog</a>
+    <a href="#ev-judgment">Key judgment</a><a href="#scenario">Scenarios</a><a href="#layers">Five layers</a><a href="#projects">Ledger</a><a href="#zones">Sub-areas</a><a href="#institutions">Who decides</a><a href="#rate">Local bill</a><a href="#signals">Watchlist</a><a href="#verify">Verify</a><a href="grid/">Grid &amp; capacity</a><a href="mining/">Mining</a><a href="#ev-notes">Method &amp; changelog</a>
   </div></nav>
   <section id="ev-judgment"><div class="wrap">{{ evidence('judgment')|safe }}</div></section>
-  {% for sid in ['scenario','layers','projects','zones','institutions','rate','mining','signals','verify'] %}
+  {% for sid in ['scenario','layers','projects','zones','institutions','rate','signals','verify'] %}
   <section id="{{ sid }}"><div class="wrap">{{ evidence(sid)|safe }}</div></section>
   {% endfor %}
   <section id="ev-notes"><div class="wrap ev-foot">{{ evidence('footer')|safe }}</div></section>

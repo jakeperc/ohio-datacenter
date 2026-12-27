@@ -92,7 +92,7 @@ async function boot() {
     if (qs.get('arr') === 'lineup') explorer.arrange('lineup');
   }
   // an old analyst anchor (e.g. index.html#signals) scrolls to that evidence section once laid out
-  const legacyAnchor = location.hash.match(/^#(scenario|layers|projects|zones|institutions|rate|mining|angles|signals|verify)$/);
+  const legacyAnchor = location.hash.match(/^#(scenario|layers|projects|zones|institutions|rate|angles|signals|verify)$/);
   if (legacyAnchor && level() === 'analyst') document.getElementById(legacyAnchor[1])?.scrollIntoView();
   document.body.classList.add('map-ready');   // reveals the buttons that need the live map
   A.ready = true;

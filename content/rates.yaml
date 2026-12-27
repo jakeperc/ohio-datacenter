@@ -1,5 +1,7 @@
-# Duke Energy Ohio supply rates used by the bill calculator.
+# Duke Energy Ohio household supply rates used by the bill calculator.
+# PUCO Energy Choice Ohio, Apples to Apples (Duke Energy Ohio, residential), read 2026-12-27: price to compare for
+# December 2026; mean of the 134 fixed-price offers; lowest fixed-price offer without a monthly fee (3-month term).
 rates_cents_per_kwh:
-  std: 10.445
-  avg: 10.5
-  low: 6.19
+  std: 10.49
+  avg: 11.60
+  low: 8.29

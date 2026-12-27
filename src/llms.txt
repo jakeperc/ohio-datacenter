@@ -20,6 +20,11 @@
 - [Analyst view](https://ohio-datacenter.jakepercy.com/?view=analyst): the map explorer; its state is written to the URL hash (#sel=, l=, z=, sc=, arr=, f=, b=, cam=) and the Copy link button returns it
 - [One project on the map](https://ohio-datacenter.jakepercy.com/?view=analyst&sel=mila&layers=supply,transmission): "sel=" takes a project id from content.json, "layers=" takes layer ids (ground, states, counties, rivers, roads, territories, transmission, gas, aquifer, places, demand, supply), "arr=lineup" lines the towers up by size
 
+## Separate pages
+
+- [Grid & capacity](https://ohio-datacenter.jakepercy.com/grid/): a tested rule for PJM's five summer peak hours, demand response by Ohio utility zone, a worked customer; results in [market.json](https://ohio-datacenter.jakepercy.com/data/market.json)
+- [Bitcoin mining](https://ohio-datacenter.jakepercy.com/mining/): hashprice to breakeven power price
+
 ## Evidence library
 
 - [Scenario Model](https://ohio-datacenter.jakepercy.com/#scenario): three scenarios (Bypass, Base, Capture) for southwest Ohio's share of state data-center load in the early 2030s
@@ -28,7 +33,6 @@
 - [Best-Positioned Sub-Areas](https://ohio-datacenter.jakepercy.com/#zones): five sub-areas, each with a likelihood chip and a watch note
 - [Who Actually Decides](https://ohio-datacenter.jakepercy.com/#institutions): an actor map grouped by the lever each pulls
 - [What It Means for a Local Bill](https://ohio-datacenter.jakepercy.com/#rate): a supply-cost illustrator for a Duke Energy Ohio household, and how data centers can reach a bill
-- [The Bitcoin Mining Link](https://ohio-datacenter.jakepercy.com/#mining): hashprice to breakeven power price, and what a mining tenant could mean locally
 - [Watchlist & Change Signals](https://ohio-datacenter.jakepercy.com/#signals): triggers a visitor can mark Pending, Confirmed or Refuted (session-only: "no data is stored"), and a dated decision calendar
 - [Verify It Yourself](https://ohio-datacenter.jakepercy.com/#verify): the primary source and search path for each kind of claim; "TO VERIFY" marks what could not be verified
 - [Method and changelog](https://ohio-datacenter.jakepercy.com/?view=analyst#ev-notes): estimative-language legend, change log, known gaps

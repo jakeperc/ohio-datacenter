@@ -22,7 +22,7 @@ terms:
     w: It decides how big new users connect, and it runs the auctions that affect everyone’s bill.
   capacity:
     t: Capacity auction
-    d: PJM’s auction that pays power plants, years in advance, to be ready on the hottest and coldest days.
+    d: PJM’s auction that pays power plants, and customers who agree to use less, to be ready when the grid is short.
     w: When data-center demand rises, these prices rise, and the cost is spread across customers’ bills.
   ferc:
     t: FERC

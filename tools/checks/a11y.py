@@ -1,4 +1,4 @@
-"""Accessibility audit with axe-core (WCAG 2.1 A/AA rules) on the Plain story and the Analyst view.
+"""Accessibility audit with axe-core (WCAG 2.1 A/AA rules) on the Plain story, the Analyst view and the separate pages.
 Usage: python tools/checks/a11y.py [base_url]   (needs tools/serve.py running)
 """
 import pathlib
@@ -15,11 +15,12 @@ def main():
     total = 0
     with sync_playwright() as pw:
         br = pw.chromium.launch(channel="msedge", headless=True, args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
-        for view in ("plain", "analyst"):
+        for view in ("plain", "analyst", "grid/", "mining/"):
             for vw, vh in ((1440, 900), (390, 844)):
                 pg = br.new_page(viewport={"width": vw, "height": vh})
-                pg.goto(f"{BASE}?view={view}")
-                pg.wait_for_function("window.__atlas && window.__atlas.ready === true", timeout=30000)
+                pg.goto(BASE + view if view.endswith("/") else f"{BASE}?view={view}")
+                pg.wait_for_function("(window.__atlas && window.__atlas.ready === true) || document.documentElement.dataset.ready === '1'", timeout=30000)
+                pg.evaluate("document.body.classList.contains('page') && document.querySelectorAll('details').forEach(d => d.open = true)")
                 pg.wait_for_timeout(1200)
                 pg.add_script_tag(content=AXE)
                 res = pg.evaluate("""async () => { const r = await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
