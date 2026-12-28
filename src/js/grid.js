@@ -1,4 +1,4 @@
-// Grid & Capacity page: the summer chart, the demand response toggle and the customer calculator.
+// Grid & Capacity page: the summer chart, the calculator, the demand response toggle and the folds.
 // The page is complete without this file; tables and starting values are in the HTML.
 const $ = (s) => document.querySelector(s);
 const NS = 'http://www.w3.org/2000/svg';
@@ -32,8 +32,10 @@ function drawPeaks() {
   const cp = css('--cp'), al = css('--alert');
   for (const r of rows) {
     const cx = x(r[0]), cy = y(Math.max(r[1], lo * 1000));
-    svg.append(el('circle', { cx, cy, r: r[4] ? 5 : 2.5, fill: r[4] ? al : '#6E8296' }));
-    if (r[5]) svg.append(el('circle', { cx, cy, r: 9, fill: 'none', stroke: cp, 'stroke-width': 2.5 }));
+    // filled = a peak day the rule caught; hollow amber = false alarm; hollow teal = a peak day it missed
+    if (r[4] && r[5]) svg.append(el('circle', { cx, cy, r: 6.5, fill: cp }));
+    else if (r[4] || r[5]) svg.append(el('circle', { cx, cy, r: 5, fill: css('--bg') || '#0D1219', stroke: r[4] ? al : cp, 'stroke-width': 2.5 }));
+    else svg.append(el('circle', { cx, cy, r: 2.5, fill: '#6E8296' }));
   }
   // date labels on the five peaks; neighboring days share one
   const groups = [];
@@ -54,7 +56,7 @@ function drawPeaks() {
     const b = svg.getBoundingClientRect(), px = (e.clientX - b.left) * (W / b.width);
     const r = rows.reduce((p, q) => (Math.abs(x(q[0]) - px) < Math.abs(x(p[0]) - px) ? q : p));
     mark.setAttribute('x1', x(r[0])); mark.setAttribute('x2', x(r[0])); mark.setAttribute('visibility', 'visible');
-    tip.innerHTML = `<b>${md(r[0])}, ${summer}</b>Forecast ${n0(r[1])} MW<br>Actual ${n0(r[2])} MW<br>Alert line ${n0(r[3])} MW<br>${r[4] ? 'Alert sent' : 'No alert'}${r[5] ? ', one of the five peaks' : ''}`;
+    tip.innerHTML = `<b>${md(r[0])}, ${summer}</b>Forecast ${n0(r[1])} MW<br>Actual ${n0(r[2])} MW<br>Alert line ${n0(r[3])} MW<br>${r[4] ? (r[5] ? 'Peak day, caught' : 'False alarm') : r[5] ? 'Peak day, missed' : 'No alert'}`;
     tip.hidden = false;
     const left = (x(r[0]) / W) * b.width; tip.style.transform = `translate(${left > b.width / 2 ? left - tip.offsetWidth - 14 : left + 14}px, ${b.height - tip.offsetHeight - 40}px)`;
   };
@@ -67,12 +69,17 @@ function setSummer(s) {
   summer = s;
   const t = data.peak.tests.find((q) => String(q.summer) === s), below = data.peak.series[s].filter((r) => r[1] < 80000 || r[3] < 80000).length;
   press('[data-summer]', document.querySelector(`[data-summer="${s}"]`));
-  $('#ch-title').textContent = `Summer ${s}: ${t.alerts} alerts, ${t.hits} of 5 peaks caught`;
-  $('#peak-note').textContent = `The vertical axis starts at 80 GW, not zero.${below ? ` ${below} days below it are drawn at the edge.` : ''} Non-holiday weekdays, June to September. Settings: ${Math.round(t.factor * 100)}% and ${Math.round(t.floor * 100)}%.`;
+  $('#ch-title').textContent = `Summer ${s}: ${t.hits} of 5 peak days caught, ${t.alerts - t.hits} false alarms`;
+  $('#alert-title').textContent = `Alert days, summer ${s}`;
+  $('#peak-note').textContent = `Each dot is a weekday's forecast peak. The axis starts at 80 GW (80,000 MW), not zero.${below ? ` ${below} days below it are drawn at the edge.` : ''}`;
   $('#peak-rows').innerHTML = data.peak.series[s].filter((r) => r[4]).map((r) => `<tr><td>${md(r[0])}</td><td>${n0(r[1])} MW</td><td>${n0(r[2])} MW</td><td>${n0(r[3])} MW</td><td>${r[5] ? 'Yes' : 'No'}</td></tr>`).join('');
   drawPeaks();
 }
-document.querySelectorAll('[data-summer]').forEach((b) => b.addEventListener('click', () => setSummer(b.dataset.summer)));
+document.querySelectorAll('[data-summer]').forEach((b) => b.addEventListener('click', () => {
+  setSummer(b.dataset.summer);
+  const plot = $('.mk-plot');               // on a phone the list sits below the chart: bring the chart back into view
+  if (plot.getBoundingClientRect().top < 0) plot.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+}));
 setSummer(summer);
 let w0 = box.clientWidth;
 new ResizeObserver(() => { if (box.clientWidth !== w0) { w0 = box.clientWidth; drawPeaks(); } }).observe(box);
@@ -87,24 +94,30 @@ document.querySelectorAll('[data-measure]').forEach((b) => b.addEventListener('c
   });
 }));
 
-// ---- customer calculator
+// ---- what the cut is worth
 const V = (id, lo, hi) => { const v = parseFloat($(id).value); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo; };
-const usd = (v) => { const a = Math.abs(v), s = v < -0.5 ? '−' : ''; return a >= 1e6 ? `${s}$${(a / 1e6).toFixed(2)}M` : `${s}$${n0(a)}`; };
-const mw = (v) => `${+v.toFixed(1)} MW`.replace('-', '−');
+const usd = (v) => (v >= 1e6 ? `$${(v / 1e6).toFixed(2)}M` : `$${n0(v)}`);
 function calc() {
-  const a = data.auctions.find((q) => q.dy === $('#c-dy').value), plc = V('#c-plc', 1, 2000), fsl = V('#c-fsl', 0, 2000), cut = Math.min(plc, V('#c-shave', 0, 2000)), share = V('#c-share', 0, 100) / 100;
-  const per = a.price * 365, side = (tag) => { const sell = Math.max(0, tag - fsl), charge = tag * a.fpr * per, rev = sell * a.rating * per * share; return { tag, sell, charge, rev, net: charge - rev }; };
-  const p = side(plc), q = side(plc - cut);
-  const row = (name, k, f, cls = '') => `<tr${cls}><td>${name}</td><td>${f(p[k])}</td><td>${f(q[k])}</td><td>${f(q[k] - p[k])}</td></tr>`;
-  $('#calc-out').innerHTML = row('Tag', 'tag', mw) + row('MW it can sell', 'sell', mw) + row('Capacity charge', 'charge', usd) + row('Demand response revenue', 'rev', usd) + row('Net cost', 'net', usd, ' class="tot"');
-  const gain = p.net - q.net, saved = p.charge - q.charge;
-  $('#calc-say').textContent = !cut ? 'Enter a cut at the peaks to compare.'
-    : fsl >= plc ? 'This site has nothing to sell: the level it can drop to is at or above its tag.'
-    : Math.abs(gain) < 0.1 * saved ? `At these settings the two almost cancel: cutting at the peaks saves ${usd(saved)} on the charge and gives up ${usd(p.rev - q.rev)} of revenue.`
-    : gain > 0 ? `Cutting at the peaks leaves the customer ${usd(gain)} a year better off, because it keeps all of the saving but only ${Math.round(share * 100)}% of the revenue it gives up.`
-    : `Cutting at the peaks leaves the customer ${usd(-gain)} a year worse off.`;
-  if (cut && fsl < plc && plc - cut < fsl) $('#calc-say').textContent += ' The new tag is below the level it can drop to, so it would have nothing left to sell.';
+  const a = data.auctions.find((q) => q.dy === $('#c-dy').value), mw = V('#c-mw', 1, 2000), hit = V('#c-hit', 0, 5), share = V('#c-share', 0, 100) / 100;
+  const per = a.price * 365, cut = mw * (hit / 5) * a.fpr * per, all = mw * a.rating * per, pct = Math.round(share * 100);
+  const best = mw * Math.max(a.fpr, a.rating) * per;
+  const set = (k, name, v) => { const w = $(`[data-w="${k}"]`); w.querySelector('span').textContent = name; w.querySelector('u').style.width = `${(100 * v) / best}%`; w.querySelector('b').textContent = usd(v); };
+  set('cut', hit === 5 ? 'Cut at all five peaks' : `Cut at ${hit} of 5 peaks`, cut);
+  set('all', 'Sell it, keep all the revenue', all);
+  set('part', `Sell it, keep ${pct}%`, all * share);
+  $('#c-share-out').textContent = `${pct}%`;
+  const even = cut / all;                    // the share of revenue at which selling and cutting pay the same
+  $('#calc-say').textContent = hit === 0 ? 'With no peak hours caught, the bill does not change. Any revenue from selling is better.'
+    : even >= 1 ? `With ${hit === 5 ? 'all five' : `${hit} of 5`} hours caught, cutting at the peaks pays more, whatever share of the revenue the customer keeps.`
+    : `With ${hit} of 5 hours caught, selling pays more once the customer keeps over ${Math.round(even * 100)}% of the revenue.`;
 }
 document.querySelectorAll('#calc input, #calc select').forEach((i) => i.addEventListener('input', calc));
 calc();
+
+// ---- folds: a link to something inside one opens it, and printing opens them all
+const openTo = () => { const t = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))); const d = t && t.closest('details'); if (d && !d.open) { d.open = true; t.scrollIntoView(); } };
+addEventListener('hashchange', openTo); openTo();
+let shut = [];
+addEventListener('beforeprint', () => { shut = [...document.querySelectorAll('.mk details:not([open])')]; shut.forEach((d) => { d.open = true; }); });
+addEventListener('afterprint', () => { shut.forEach((d) => { d.open = false; }); shut = []; });
 document.documentElement.dataset.ready = '1';

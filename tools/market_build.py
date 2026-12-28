@@ -101,6 +101,11 @@ def main():
     for dy, (req, peak) in m["requirement_check"].items():
         need(abs(req / peak - fpr[dy]) < 0.0002, f"{dy}: requirement / peak = {req/peak:.4f}, FPR says {fpr[dy]}")
 
+    pf = m["performance"]
+    for pct, (act, exp) in ((pf["monitor"], pf["mwh"]), (pf["monitor_all"], pf["all_mwh"])):
+        need(abs(100 * act / exp - pct) < 0.06, f"event performance: {act} / {exp} is not {pct}%")
+    need(m["no_cap"]["dy"] == m["auctions"][-1]["dy"] and m["no_cap"]["price"] > m["auctions"][-1]["price"], "no_cap must describe the latest auction")
+
     # ---- EIA rebuild against PJM's official list
     recon, hours_ok = [], 0
     for y, rows in m["official_5cp"].items():
@@ -135,9 +140,12 @@ def main():
         early = [early[0] + n, early[1] + hit]
     grid = [{"factor": kk, "floor": qq, "alerts": sum(rule.score(y, kk, qq)[0] for y in years), "hits": sum(rule.score(y, kk, qq)[1] for y in years)}
             for qq in cfg["floors"] for kk in cfg["factors"]]
+    strict = [g for g in grid if g["factor"] < 1]       # every tested setting that alerts a little below the fifth-highest day
     hrs = [r[1] for rows in m["official_5cp"].values() for r in rows]
     peak = {"tests": tests, "series": series, "alerts": sum(t["alerts"] for t in tests), "hits": sum(t["hits"] for t in tests),
             "possible": 5 * len(tests), "simple_alerts": sum(t["simple_alerts"] for t in tests), "simple_hits": sum(t["simple_hits"] for t in tests),
+            "false_alarms": sum(t["alerts"] - t["hits"] for t in tests), "official_hits": sum(t["hits"] for t in tests if t["official"]),
+            "settings": {"tested": len(strict), "perfect": sum(g["hits"] == 5 * len(tests) for g in strict), "low": min(g["alerts"] for g in strict), "high": max(g["alerts"] for g in strict)},
             "days": sum(t["days"] for t in tests), "per_summer": round(sum(t["alerts"] for t in tests) / len(tests), 1),
             "closest_pct": round(100 * closest[0], 1), "closest_date": closest[1], "forecast_error_pct": round(100 * sum(err) / len(err), 1),
             "hindsight": {"total": sum(hindsight), "low": min(hindsight), "high": max(hindsight)}, "early": {"alerts": early[0], "hits": early[1]}, "grid": grid, "hours": {str(h): hrs.count(h) for h in sorted(set(hrs))},
@@ -161,7 +169,8 @@ def main():
     chg = lambda z, key, i, j: round(100 * (dr[z][j][key] / dr[z][i][key] - 1))
     drf = {"ucap_first": chg("PJM", "ucap", 0, 1), "raw_first": chg("PJM", "raw", 0, 1), "raw_all": round(100 * (A[-1]["icap_offered"] / A[0]["icap_offered"] - 1)),
            "ucap_last": chg("PJM", "ucap", -2, -1), "aep_last": chg("AEP", "ucap", -2, -1), "ats_last": chg("ATSI", "ucap", -2, -1), "day_last": chg("DAY", "ucap", -2, -1), "deok_last": chg("DEOK", "ucap", -2, -1),
-           "short_ratio": round(A[-1]["short_mw"] / A[-2]["short_mw"], 1)}
+           "short_ratio": round(A[-1]["short_mw"] / A[-2]["short_mw"], 1),
+           "gap_share": round(100 * (A[-2]["dr"]["PJM"] - A[-1]["dr"]["PJM"]) / (A[-1]["short_mw"] - A[-2]["short_mw"]))}
 
     # ---- worked customer
     ex = m["example"]
@@ -170,7 +179,8 @@ def main():
     nom = ex["plc"] - ex["fsl"] * ex["loss"]
     example = {**ex, "price": a["price"], "fpr": a["fpr"], "rating": a["rating"], "nomination": nom,
                "charge": round(ex["plc"] * a["fpr"] * per_mw), "revenue": round(nom * a["rating"] * per_mw),
-               "saved": round(ex["shave"] * a["fpr"] * per_mw), "given_up": round(ex["shave"] * a["rating"] * per_mw)}
+               "saved": round(ex["shave"] * a["fpr"] * per_mw)}
+    need(nom == ex["shave"], "the page compares cutting and selling the same megawatts, so the nomination must equal the cut")
     nxt = next(x for x in A if x["dy"] == f"{last+1}/{(last+2) % 100}")
     hour_value = {"dy": nxt["dy"], "per_mw": round(nxt["fpr"] * nxt["price"] * 365), "per_hour": round(nxt["fpr"] * nxt["price"] * 365 / 5)}
 
@@ -180,7 +190,7 @@ def main():
            "recon_summary": {"days": len(recon), "hours_ok": hours_ok, "mean_abs_diff_pct": round(sum(abs(r["diff_pct"]) for r in recon) / len(recon), 1),
                              "max_abs_diff_pct": max(abs(r["diff_pct"]) for r in recon)},
            "zones": zones, "zone_hits": zone_hits, "zone_names": m["zone_names"], "zone_short": m["zone_short"], "auctions": A, "dr": dr, "dr_facts": drf,
-           "registered": m["registered_dr_mw"], "performance": m["performance"], "example": example, "hour_value": hour_value, "rejected": rejected, "gaps": gaps}
+           "registered": m["registered_dr_mw"], "performance": pf, "no_cap": m["no_cap"], "example": example, "hour_value": hour_value, "rejected": rejected, "gaps": gaps}
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "market.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8", newline="\n")
 
