@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{% include '_head.html.j2' %}
+</head>
+<body class="page">
+<a class="skip" href="#mining">Skip to the text</a>
+{% include '_top.html.j2' %}
+<main class="evidence" id="evidence">
+  <section id="mining"><div class="wrap">{{ evidence('mining')|safe }}</div></section>
+</main>
+<footer class="site-foot"><div class="wrap">
+  <p class="data-line">Hashprice snapshot of Sep 28, 2026; rates checked Dec 27, 2026 · Jake Percy · takes no position on any local vote. The calculator is arithmetic on published inputs, not a forecast or investment advice. <a href="../?view=analyst#verify">Sources and how to check them</a>.</p>
+</div></footer>
+<script type="module" src="../js/mining.js"></script>
+</body>
+</html>

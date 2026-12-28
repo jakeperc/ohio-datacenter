@@ -22,6 +22,11 @@
 - [Analyst view]({{site}}?view=analyst): the map explorer; its state is written to the URL hash (#sel=, l=, z=, sc=, arr=, f=, b=, cam=) and the Copy link button returns it
 - [One project on the map]({{site}}?view=analyst&sel={{exampleProject}}&layers=supply,transmission): "sel=" takes a project id from content.json, "layers=" takes layer ids ({{layerIds}}), "arr=lineup" lines the towers up by size
 
+## Separate pages
+
+- [Grid & capacity]({{site}}grid/): a tested rule for PJM's five summer peak hours, demand response by Ohio utility zone, a worked customer; results in [market.json]({{site}}data/market.json)
+- [Bitcoin mining]({{site}}mining/): hashprice to breakeven power price
+
 ## Evidence library
 
 - [{{title_scenario}}]({{site}}#scenario): three scenarios (Bypass, Base, Capture) for southwest Ohio's share of state data-center load in the early 2030s
@@ -30,7 +35,6 @@
 - [{{title_zones}}]({{site}}#zones): five sub-areas, each with a likelihood chip and a watch note
 - [{{title_institutions}}]({{site}}#institutions): an actor map grouped by the lever each pulls
 - [{{title_rate}}]({{site}}#rate): a supply-cost illustrator for a Duke Energy Ohio household, and how data centers can reach a bill
-- [{{title_mining}}]({{site}}#mining): hashprice to breakeven power price, and what a mining tenant could mean locally
 - [{{title_signals}}]({{site}}#signals): triggers a visitor can mark Pending, Confirmed or Refuted (session-only: "no data is stored"), and a dated decision calendar
 - [{{title_verify}}]({{site}}#verify): the primary source and search path for each kind of claim; "TO VERIFY" marks what could not be verified
 - [Method and changelog]({{site}}?view=analyst#ev-notes): estimative-language legend, change log, known gaps

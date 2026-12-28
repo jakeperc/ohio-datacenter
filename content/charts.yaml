@@ -17,7 +17,6 @@ charts:
     rows:
       - {l: "Executed DC agreements (Q1 26)", v: 7.6, c: teal}
       - {l: "Late-stage pipeline", v: 7.8, c: slate}
-      - {l: "Ohio capex share ($B, all uses)", v: 3.25, c: amber, d: "$3.25B"}
   ch-btm:
     unit: " MW"
     max: 350
@@ -26,13 +25,6 @@ charts:
       - {l: "Socrates South · New Albany (approved)", v: 200, c: teal}
       - {l: "Apollo · Wood Co. (approved, LON)", v: 350, c: teal}
       - {l: "Hamilton gap a BTM plant could fill", v: 240, c: red}
-  ch-fiber:
-    unit: ""
-    max: 100
-    src: "Qualitative weighting from carrier planning commentary (Zayo) — not measured values (Fiber layer)"
-    rows:
-      - {l: "Training / single-tenant — power-led (SW Ohio lane)", v: 80, c: green, d: ""}
-      - {l: "Inference / colo — interconnection-led (Columbus lane)", v: 80, c: slate, d: ""}
   ch-water:
     unit: "%"
     max: 8

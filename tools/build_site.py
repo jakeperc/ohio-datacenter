@@ -26,6 +26,36 @@ SITE = ROOT / "src"
 TERM_RE = re.compile(r"\[\[([a-z0-9_]+)(?:\|([^\]]+))?\]\]")
 
 
+PAGE_JS = {"grid.js", "mining.js"}      # loaded by their own pages only, so the map page never downloads them
+MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+PAGES = {
+    "grid/": ("grid.html.j2", "Grid & capacity: PJM peak hours and demand response in Ohio",
+              "A tested way to see PJM's five peak hours coming, demand response by Ohio utility zone, and what cutting load is worth. Built from public EIA and PJM data."),
+    "mining/": ("mining.html.j2", "Bitcoin mining and Ohio power",
+                "Hashprice turned into a breakeven power price, and what a mining site could and could not mean for Ohio."),
+}
+
+
+def usd(v):
+    return f"${round(v):,}"
+
+
+def usdm(v):
+    return f"${v / 1e6:.2f}M" if abs(v) >= 1e6 else usd(v)
+
+
+def render_pages(env, prod, site_url):
+    """The separate pages. Their numbers come from src/data/market.json (tools/market_build.py)."""
+    env.filters.update(
+        commas=lambda v: f"{v:,}", commas1=lambda v: f"{v:,.1f}".removesuffix(".0"), usd=usd, usdm=usdm,
+        signed=lambda v: f"+{v:g}" if v > 0 else f"{v:g}".replace("-", "\u2212"),
+        md=lambda s: f"{MONTHS[int(s[:2]) - 1]} {int(s[3:5])}",
+        longdate=lambda s: f"{MONTHS[int(s[5:7]) - 1]} {int(s[8:10])}, {s[:4]}")
+    market = json.loads((SITE / "data" / "market.json").read_text(encoding="utf-8"))
+    return {path: env.get_template(tpl).render(m=market, prod=prod, site_url=site_url, here=path.strip("/"), p={"path": path, "title": title, "desc": desc})
+            for path, (tpl, title, desc) in PAGES.items()}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--prod", action="store_true", help="production build: indexable, canonical URL, sitemap")
@@ -76,13 +106,14 @@ def main():
     NL, BS = chr(10), chr(92)   # newline / backslash, spelled out to keep this file free of escape sequences
     # preload the whole module graph so the browser fetches it in parallel instead of one import level at a time
     first = ["vendor/three/three.module.min.js", "vendor/three/three.core.min.js", "js/app.js"]
-    mods = sorted(p.relative_to(SITE).as_posix() for d in ("js", "vendor") for p in (SITE / d).rglob("*.js"))
+    mods = sorted(p.relative_to(SITE).as_posix() for d in ("js", "vendor") for p in (SITE / d).rglob("*.js") if p.name not in PAGE_JS)
     preloads = first + [m for m in mods if m not in first]
     page = dict(preloads=preloads, prod=args.prod, site_url=site_url, desc=desc, ld_json=json.dumps(ld).replace("</", "<" + BS + "/"), c=content, story=story, chapters=story.get("chapters", []), meta=story.get("meta", {}),
                 qa=legacy.get("qa", []), rate=legacy.get("rate", {}), follow=legacy.get("follow", {}),
                 terms=dict(sorted(terms.items(), key=lambda kv: kv[1]["t"].lower())), manifest=manifest,
                 projects=content["projects"], dates=content["dates"])
     out = tpl.render(llms=False, **page)
+    pages = render_pages(env, args.prod, site_url)
     # llms.txt and every pointer to it (the <link> in <head>, the <noscript> line at the top of the story) exist ONLY in a
     # production build: the staging page is noindex and must never link a file that is not there. The file is built from
     # the page just rendered (its quotes are checked against it); a problem stops the build, per tools/llms.py.
@@ -94,12 +125,16 @@ def main():
             raise SystemExit(f"llms.txt: {e}")
         out = tpl.render(llms=True, **page)
     (SITE / "index.html").write_text(out, encoding="utf-8")
+    for path, text in pages.items():
+        (SITE / path).mkdir(exist_ok=True)
+        (SITE / path / "index.html").write_text(text, encoding="utf-8")
     # 404 page, robots/sitemap/llms.txt (production), archived legacy page
     (SITE / "404.html").write_text(NOT_FOUND, encoding="utf-8")
     if args.prod and site_url:
         (SITE / "robots.txt").write_text(NL.join(["User-agent: *", "Allow: /", "Disallow: /legacy/", f"Sitemap: {site_url}sitemap.xml", ""]), encoding="utf-8")
         (SITE / "sitemap.xml").write_text(NL.join(['<?xml version="1.0" encoding="UTF-8"?>',
-            f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{site_url}</loc><lastmod>{content["meta"].get("data_as_of")}</lastmod></url></urlset>', ""]), encoding="utf-8")
+            f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{site_url}</loc><lastmod>{content["meta"].get("data_as_of")}</lastmod></url>'
+            + "".join(f"<url><loc>{site_url}{p}</loc></url>" for p in pages) + "</urlset>", ""]), encoding="utf-8")
         (SITE / "llms.txt").write_bytes(llms_text.encode("ascii"))     # bytes: LF endings, nothing re-encoded
     else:
         (SITE / "robots.txt").write_text(NL.join(["User-agent: *", "Disallow: /", ""]), encoding="utf-8")

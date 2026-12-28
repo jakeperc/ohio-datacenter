@@ -13,6 +13,8 @@ with sync_playwright() as pw:
     a = br.new_page(viewport={"width": 1440, "height": 900}); a.goto((ROOT / "index.html").as_uri() + "?view=analyst"); a.wait_for_timeout(3000)
     b = br.new_page(viewport={"width": 1440, "height": 900}); b.goto("http://127.0.0.1:8780/?view=analyst"); b.wait_for_function("window.__atlas && window.__atlas.ready===true", timeout=30000); b.wait_for_timeout(800)
     A, B = a.evaluate(JS, IDS), b.evaluate(JS, IDS)
+    b.goto("http://127.0.0.1:8780/mining/"); b.wait_for_function("document.documentElement.dataset.ready === '1'", timeout=30000)   # mining has its own page
+    B.update(b.evaluate(JS, ["mining"]))
     bad = 0
     for i in IDS:
         r = difflib.SequenceMatcher(None, A[i], B[i], autojunk=False).ratio()

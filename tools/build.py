@@ -3,6 +3,7 @@
   python tools/build.py                 # content + src + dist (fast; uses cached geodata)
   python tools/build.py --geo           # also reprocess map layers from tools/raw
   python tools/build.py --fetch         # also re-download all public geodata first (slow)
+  python tools/market_fetch.py          # re-download the load data behind /grid/ (once a year, after PJM posts its peaks)
   python tools/build.py --check         # then run the text checks (plain_checks)
   python tools/build.py --prod --site-url https://ohio-datacenter.jakepercy.com/   # production build (indexable; also writes robots.txt, sitemap.xml, llms.txt)
 
@@ -36,6 +37,7 @@ def main():
     site_args = [x for x in a if x in ("--prod",)]
     if "--site-url" in a:
         site_args += ["--site-url", a[a.index("--site-url") + 1]]
+    run(PY, TOOLS / "market_build.py")
     run(PY, TOOLS / "build_site.py", *site_args)
     if "--check" in a:
         run(PY, TOOLS / "checks" / "plain_checks.py")

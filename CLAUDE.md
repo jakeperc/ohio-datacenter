@@ -12,6 +12,8 @@ Static site at `https://ohio-datacenter.jakepercy.com/`, one of Jake Percy's das
 
 ## Facts
 - Edit facts only in `content/*.yaml` (Analyst prose in `content/evidence/*.html`).
+- Grid & capacity page (`/grid/`): published PJM figures go in `content/market/market.yaml` with a source; everything else is computed by `tools/market_build.py`, which stops the build if a figure fails a cross-check. Never type a computed number into the template.
+- The peak-day rule is locked for summer 2027 (99% and 92%, season start 140,343 MW, set Dec 27, 2026). Do not retune it before that summer is scored, and publish the result either way.
 - An edit to evidence prose is also made in the archived `index.html`, so `tools/checks/legacy_parity.py` keeps passing.
 - Never give a project a megawatt value without a basis. An unknown figure stays `value: null, basis: none`.
 - `data_as_of` and the `pane_verified` stamps move only when that layer was really re-checked.

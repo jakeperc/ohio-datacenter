@@ -22,6 +22,8 @@ Playwright (`channel="msedge"`), so no browser download is needed.
 | Fetch one source | `python tools/fetch.py transmission_hv` |
 | Re-render the 22 lite-mode posters + OG image (after a scene/camera change) | `python tools/posters.py` |
 | Update pinned three.js / camera-controls | `python tools/vendor.py` |
+| Re-download the load data behind `/grid/` (once a year, after PJM posts its peaks; then add the new list to `content/market/market.yaml`) | `python tools/market_fetch.py` |
+| Show the numbers `/grid/` is built from | `python tools/market_build.py --show` |
 | Preview locally (no caching) | `python tools/serve.py` → http://127.0.0.1:8780/ |
 
 ## Checks
@@ -50,7 +52,9 @@ Last full run (Nov 19, 2026): all green. Plain 1,781 words, grade 7.1. Phone pro
   `mw.basis` and `location.precision` drive how honestly each project is drawn.
 - `content/story.yaml` — the 11 Plain chapters: caption, alt text, sources, and the camera/layers each chapter shows.
 - `content/regions.yaml` — which counties count as "southwest Ohio"; utility territory groupings; sub-area zones.
-- `content/evidence/*.html` — Analyst evidence library sections (ported from the v6 page).
+- `content/evidence/*.html` — Analyst evidence library sections (ported from the v6 page). `mining.html` is rendered on its own page, `/mining/`.
+- `content/market/` — the Grid & capacity page: EIA load reduced to CSV by `tools/market_fetch.py`, and PJM figures in `market.yaml`. `tools/market_build.py` computes `src/data/market.json` and the download files.
+- `tools/templates/grid.html.j2`, `mining.html.j2` — the two separate pages; `_head` and `_top` are their shared parts. They do not load the 3D map.
 - `tools/sources.yaml` — every map layer's source URL, licence, period and caveats.
 - `tools/templates/llms.txt.tpl` + `tools/llms.py` — the plain-text description for AI readers (`llms.txt`). **Production builds only**; see "llms.txt" below.
 - `src/data/geo/manifest.json` — generated: per-layer source, retrieval date, sha256, processing, caveats.

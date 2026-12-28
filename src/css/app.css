@@ -302,7 +302,9 @@ body.plain.free .free-card.on{display:block;position:absolute;left:12px;bottom:1
   .step{min-height:78svh;align-items:flex-start;padding:4svh 0;scroll-margin-top:calc(var(--topbar) + max(52svh, 280px) - 2svh)}
   .card{opacity:1;background:var(--panel-solid)}
   .cap p{font-size:16.5px}
-  .bill{grid-template-columns:1fr}
+  .bill{grid-template-columns:minmax(0,1fr)}
+  .calc .row span{min-width:0}
+  .calc .row .nw,.calc .row .term{white-space:normal;text-align:left}
 }
 @media (max-width: 520px){ .brand b{font-size:16px} }
 @media (prefers-reduced-motion: reduce){ .card,.gbar span{transition:none} }
@@ -351,3 +353,22 @@ body.plain.free .free-card.on{display:block;position:absolute;left:12px;bottom:1
 .evidence tbody tr[tabindex]:focus{outline:2px solid var(--teal);outline-offset:-2px}
 
 .evidence #mv-margin small{color:#DDE6EE}
+
+/* ---------------- links to the separate pages, in the same switch as Plain / Analyst ---------------- */
+.seg a{display:inline-flex;align-items:center;background:rgba(255,255,255,.04);color:var(--ink-soft);padding:7px 12px;font-size:13.5px;font-weight:600;text-decoration:none;white-space:nowrap}
+.seg a:hover{color:#fff}
+.seg button+a,.seg a+a{border-left:1px solid var(--rule)}
+.seg a.on{background:var(--teal);color:#04070C}
+.seg .l-short{display:none}
+.brand b span{font:inherit;color:inherit}
+@media (max-width: 1279px){ body.analyst .seg .l-long{display:none} body.analyst .seg .l-short{display:inline} }
+@media (max-width: 899px){
+  .brand b span.b-long{display:inline}
+  .seg .l-long{display:none}
+  .seg .l-short{display:inline}
+  .seg a{padding:9px 13px}
+}
+@media (max-width: 600px){
+  .brand b span.b-long{display:none}
+  .seg.lvl button,.seg.lvl a,.seg.views a{padding:11px 7px;font-size:13px}
+}

@@ -123,8 +123,8 @@ explain:
     src: '#rate #p-power'
     html: <p>It can, indirectly. Here’s how:</p><ol><li>Data centers add a lot of demand to the regional grid run
       by [[pjm]].</li><li>When demand outruns supply, prices in the grid’s [[capacity|capacity auction]] go up.
-      The grid’s independent market monitor found data centers drove about 63% of the price increase in the 2025/26
-      auction.</li><li>Utilities pass those costs on to every customer’s bill.</li></ol><p>Around Columbus, state
+      The grid’s independent market monitor found data centers were behind about 75% of the increase in what that auction
+      cost for 2025/26.</li><li>Utilities pass those costs on to every customer’s bill.</li></ol><p>Around Columbus, state
       regulators made large new data centers pay for at least 85% of the power they reserve, even if they use less,
       to protect other customers. Whether the same protection will apply in [[duke]] territory is still unknown.</p><p>We
       have not found a reliable estimate of the dollar effect for Duke customers yet.</p>
@@ -301,20 +301,19 @@ explain:
       at three different prices. It shows today’s prices, not a forecast. An average Ohio home uses about 846 [[kwh|kilowatt-hours]]
       a month.</p>
     labels:
-      std: <b>Duke’s default price</b> ([[standard|standard offer]]) · 10.445¢ per kWh since June 1, 2025, after
-        a jump of more than 25%
-      avg: <b>Average price if you shop</b> ([[shop|choosing a supplier]]) · 10.5¢ (average of 126 plans, June 2026)
-      low: <b>Cheapest plan you can switch to</b> · 6.19¢ (June 2026)
+      std: <b>Duke’s default price</b> ([[standard|standard offer]]) · 10.49¢ per kWh in December 2026
+      avg: <b>Average fixed-price offer if you shop</b> ([[shop|choosing a supplier]]) · 11.60¢ (134 offers, December 2026)
+      low: <b>Cheapest fixed-price offer</b> · 8.29¢ (December 2026, 3-month term)
     title: Your monthly supply cost
     sub: Move the slider to your monthly use. It’s on your bill, in kWh.
     disc: 'Supply part of your bill only, not delivery. Simple math on published prices, not a forecast. The average
-      is higher than Duke’s default because it includes every plan on the market, and many cost more. Prices: Ohio
-      Consumers’ Counsel (via WCPO-TV) and electricchoice.com, June 2026.'
+      is higher than Duke’s default because many offers cost more. A short-term offer can end at a higher price. Prices: state of Ohio,
+      Energy Choice Ohio, December 27, 2026.'
   mining:
     src: '#mining'
     html: <p>[[mining|Bitcoin miners]] live or die on the price of electricity, so the same power questions that
       decide where data centers go decide where mining makes money.</p><p>At late-September 2026 prices, a modern
-      mining machine breaks even when power costs about 9.3¢ per kWh or less. Duke’s default price is about 10.4¢,
+      mining machine breaks even when power costs about 9.3¢ per kWh or less. Duke’s default household price is about 10.5¢,
       so mining on regular grid power here loses money. It only works with cheaper on-site gas power, old power-plant
       grid connections, or deals to [[curtail|switch off]] when the grid is stressed.</p>
   follow:

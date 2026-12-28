@@ -1,0 +1,9 @@
+{# Shared header for the separate pages (/grid/, /mining/). `here` marks the current tab. #}
+<header class="topbar">
+  <a class="brand" href="../"><b>Ohio Data Center<span class="b-long"> Buildout</span></b><span>Power, the grid and southwest Ohio</span></a>
+  <nav class="tb-actions" aria-label="Views">
+    <div class="seg views">
+      <a href="../?view=plain">Plain</a><a href="../?view=analyst">Analyst</a><a href="../grid/"{% if here == 'grid' %} class="on" aria-current="page"{% endif %}>Grid<span class="l-long">&nbsp;&amp; capacity</span></a><a href="../mining/"{% if here == 'mining' %} class="on" aria-current="page"{% endif %}><span class="l-long">Bitcoin mining</span><span class="l-short">Mining</span></a>
+    </div>
+  </nav>
+</header>
