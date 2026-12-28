@@ -99,8 +99,10 @@ const V = (id, lo, hi) => { const v = parseFloat($(id).value); return Number.isF
 const usd = (v) => (v >= 1e6 ? `$${(v / 1e6).toFixed(2)}M` : `$${n0(v)}`);
 function calc() {
   const a = data.auctions.find((q) => q.dy === $('#c-dy').value), mw = V('#c-mw', 1, 2000), hit = V('#c-hit', 0, 5), share = V('#c-share', 0, 100) / 100;
-  const per = a.price * 365, cut = mw * (hit / 5) * a.fpr * per, all = mw * a.rating * per, pct = Math.round(share * 100);
-  const best = mw * Math.max(a.fpr, a.rating) * per;
+  // accredited MW a supplier must buy for each MW of tag
+  const need = a.zf[$('#c-zone').value] * a.fpr;
+  const per = a.price * 365, cut = mw * (hit / 5) * need * per, all = mw * a.rating * per, pct = Math.round(share * 100);
+  const best = mw * Math.max(need, a.rating) * per;
   const set = (k, name, v) => { const w = $(`[data-w="${k}"]`); w.querySelector('span').textContent = name; w.querySelector('u').style.width = `${(100 * v) / best}%`; w.querySelector('b').textContent = usd(v); };
   set('cut', hit === 5 ? 'Cut at all five peaks' : `Cut at ${hit} of 5 peaks`, cut);
   set('all', 'Sell it, keep all the revenue', all);
@@ -109,7 +111,7 @@ function calc() {
   const even = cut / all;                    // the share of revenue at which selling and cutting pay the same
   $('#calc-say').textContent = hit === 0 ? 'With no peak hours caught, the bill does not change. Any revenue from selling is better.'
     : even >= 1 ? `With ${hit === 5 ? 'all five' : `${hit} of 5`} hours caught, cutting at the peaks pays more, whatever share of the revenue the customer keeps.`
-    : `With ${hit} of 5 hours caught, selling pays more once the customer keeps over ${Math.round(even * 100)}% of the revenue.`;
+    : `With ${hit === 5 ? 'all five' : `${hit} of 5`} hours caught, selling pays more once the customer keeps over ${Math.round(even * 100)}% of the revenue.`;
 }
 document.querySelectorAll('#calc input, #calc select').forEach((i) => i.addEventListener('input', calc));
 calc();

@@ -101,6 +101,14 @@ def main():
     for dy, (req, peak) in m["requirement_check"].items():
         need(abs(req / peak - fpr[dy]) < 0.0002, f"{dy}: requirement / peak = {req/peak:.4f}, FPR says {fpr[dy]}")
 
+    zf = {}                                # {delivery year: {zone: scaling factor}}, each checked against PJM's own obligation
+    for a in m["auctions"]:
+        t = m["zone_factors"][a["dy"]]
+        zf[a["dy"]] = {z: v[2] for z, v in t.items() if z != "rto"}
+        for z, (peak_mw, adj, f, obligation) in ((z, v) for z, v in t.items() if z != "rto"):
+            got = (peak_mw * f + adj * t["rto"]) * a["fpr"]
+            need(abs(got / obligation - 1) < 0.0003, f"{a['dy']} {z}: peak x factor x FPR = {got:.1f}, but PJM's obligation is {obligation}")
+
     pf = m["performance"]
     for pct, (act, exp) in ((pf["monitor"], pf["mwh"]), (pf["monitor_all"], pf["all_mwh"])):
         need(abs(100 * act / exp - pct) < 0.06, f"event performance: {act} / {exp} is not {pct}%")
@@ -178,18 +186,22 @@ def main():
     per_mw = a["price"] * 365
     nom = ex["plc"] - ex["fsl"] * ex["loss"]
     example = {**ex, "price": a["price"], "fpr": a["fpr"], "rating": a["rating"], "nomination": nom,
-               "charge": round(ex["plc"] * a["fpr"] * per_mw), "revenue": round(nom * a["rating"] * per_mw),
-               "saved": round(ex["shave"] * a["fpr"] * per_mw)}
+               "zone_factor": zf[ex["dy"]][ex["zone"]], "charge": round(ex["plc"] * zf[ex["dy"]][ex["zone"]] * a["fpr"] * per_mw), "revenue": round(nom * a["rating"] * per_mw),
+               "saved": round(ex["shave"] * zf[ex["dy"]][ex["zone"]] * a["fpr"] * per_mw)}
+    worth = sorted(f * a["fpr"] * per_mw for f in zf[ex["dy"]].values())      # one megawatt off the tag, lowest and highest Ohio zone
+    even = sorted(f * a["fpr"] / a["rating"] for f in zf[ex["dy"]].values())   # share of revenue at which selling and cutting pay the same
+    example |= {"worth_low": round(worth[0]), "worth_high": round(worth[-1]), "even": example["saved"] / example["revenue"], "even_low": even[0], "even_high": even[-1]}
     need(nom == ex["shave"], "the page compares cutting and selling the same megawatts, so the nomination must equal the cut")
     nxt = next(x for x in A if x["dy"] == f"{last+1}/{(last+2) % 100}")
-    hour_value = {"dy": nxt["dy"], "per_mw": round(nxt["fpr"] * nxt["price"] * 365), "per_hour": round(nxt["fpr"] * nxt["price"] * 365 / 5)}
+    one = zf[nxt["dy"]][ex["zone"]] * nxt["fpr"] * nxt["price"] * 365
+    hour_value = {"dy": nxt["dy"], "per_mw": round(one), "per_hour": round(one / 5)}
 
     with open(C / "rejected_hours.csv", encoding="utf-8") as fh:
         rejected = list(csv.DictReader(fh))
     out = {"as_of": m["as_of"], "sources": m["sources"], "peak": peak, "recon": recon,
            "recon_summary": {"days": len(recon), "hours_ok": hours_ok, "mean_abs_diff_pct": round(sum(abs(r["diff_pct"]) for r in recon) / len(recon), 1),
                              "max_abs_diff_pct": max(abs(r["diff_pct"]) for r in recon)},
-           "zones": zones, "zone_hits": zone_hits, "zone_names": m["zone_names"], "zone_short": m["zone_short"], "auctions": A, "dr": dr, "dr_facts": drf,
+           "zones": zones, "zone_hits": zone_hits, "zone_names": m["zone_names"], "zone_short": m["zone_short"], "auctions": [{**a, "zf": zf[a["dy"]]} for a in A], "dr": dr, "dr_facts": drf,
            "registered": m["registered_dr_mw"], "performance": pf, "no_cap": m["no_cap"], "example": example, "hour_value": hour_value, "rejected": rejected, "gaps": gaps}
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "market.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8", newline="\n")
@@ -207,8 +219,8 @@ def main():
             w.writerows(rows)
     write("peak_alerts.csv", ["date", "forecast_peak_mw", "actual_peak_mw", "alert_line_mw", "alert", "one_of_the_five_peaks"],
           [[f"{y}-{r[0]}", *r[1:]] for y in series for r in series[y]])
-    write("capacity_by_year.csv", ["delivery_year", "price_usd_per_mw_day", "forecast_pool_requirement", "dr_rating", "zone", "dr_cleared_ucap_mw", "dr_underlying_mw"],
-          [[x["dy"], x["price"], x["fpr"], x["rating"], z, x["dr"][z], round(x["dr"][z] / x["rating"], 1)] for x in A for z in names])
+    write("capacity_by_year.csv", ["delivery_year", "price_usd_per_mw_day", "forecast_pool_requirement", "dr_rating", "zone", "dr_cleared_ucap_mw", "dr_underlying_mw", "zonal_scaling_factor"],
+          [[x["dy"], x["price"], x["fpr"], x["rating"], z, x["dr"][z], round(x["dr"][z] / x["rating"], 1), zf[x["dy"]].get(z, "")] for x in A for z in names])
     print(f"src/data/market.json: rule caught {peak['hits']} of {peak['possible']} peak days with {peak['alerts']} alerts; {len(recon)} of {len(recon)} official days matched")
     if "--show" in sys.argv:
         print(json.dumps({k: v for k, v in out.items() if k not in ("sources", "zones", "rejected")} | {"peak": {k: v for k, v in peak.items() if k not in ("series", "grid")}}, indent=1))

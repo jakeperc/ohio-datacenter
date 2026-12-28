@@ -13,7 +13,7 @@
   <div class="wrap">
     <header class="mk-hero">
       <h1>Five hours each summer shape a big power bill. I tested a way to see them coming.</h1>
-      <p class="psub">Using 1 megawatt less in all five is worth about ${{ ((ex.saved / ex.shave / 1000)|round|int * 1000)|commas }} a year to a large customer, at the latest auction price. My rule flagged all {{ pk.possible }} peak days in the last {{ pk.tests|length }} summers. I built it after seeing those summers, so {{ pk.next.summer }} is the real test.</p>
+      <p class="psub">Using 1 megawatt less in all five is worth roughly ${{ ((ex.worth_low / 1000)|round|int * 1000)|commas }} to ${{ ((ex.worth_high / 1000)|round|int * 1000)|commas }} a year to a large customer in Ohio, at the latest auction price. My rule flagged all {{ pk.possible }} peak days in the last {{ pk.tests|length }} summers. I built it after seeing those summers, so {{ pk.next.summer }} is the real test.</p>
       <ol class="mk-steps" aria-label="How it works">
         <li><b>Five hours</b>After summer, PJM, which runs Ohio's grid, names the five weekdays with the highest demand and the peak hour of each.</li>
         <li><b>Your tag</b>A customer's average use in those five hours largely sets its capacity tag, or Peak Load Contribution.</li>
@@ -68,7 +68,7 @@
         <p class="mk-note">Non-holiday weekdays, June to September. Pick another summer above to change this table.</p>
       </details>
       <details class="mk-fold" id="local"><summary>Each Ohio zone's own busiest day</summary>
-        <p>PJM's peaks are set by the whole region, from Chicago to New Jersey. A Cincinnati plant that cut back only on its own zone's busiest day would have missed all five of PJM's peaks in {{ 5 - m.zone_hits.DEOK }} of the last 5 summers. That day can still matter for a different bill: PJM bases transmission charges on load at the zone's own peak, so a good plan may need to cover both.</p>
+        <p>PJM's peaks are set by the whole region, from Chicago to New Jersey. A Cincinnati plant that cut back only on its own zone's busiest day would have missed all five of PJM's peaks in {{ 5 - m.zone_hits.DEOK }} of the last 5 summers. That day can still matter for a different bill: PJM bases transmission charges on load at the zone's own peak, but how that reaches a customer depends on the utility's tariff, so check that first.</p>
         <div class="mk-scroll" tabindex="0" role="region" aria-label="Each zone's own peak day"><table>
           <thead><tr><th>Zone</th>{% for t in m.zones.DEOK %}<th>{{ t.summer }}</th>{% endfor %}<th>On PJM's list</th></tr></thead>
           <tbody>{% for z in ['DEOK','DAY','AEP','ATSI'] %}<tr><td>{{ m.zone_short[z] }}</td>{% for t in m.zones[z] %}<td class="{{ 'yes' if t.on_list else 'no' }}">{{ t.date[5:]|md }} <span>{{ 'yes' if t.on_list else 'no' }}</span></td>{% endfor %}<td>{{ m.zone_hits[z] }} of 5</td></tr>{% endfor %}</tbody></table></div>
@@ -77,28 +77,30 @@
     </section>
 
     <section id="customer" aria-labelledby="h-cust">
-      <h2 id="h-cust">The same megawatts can shrink the bill or be sold, not both</h2>
-      <p class="mk-lead">Take a made-up site that can cut {{ ex.shave }} MW. It can guess the five hours and shrink next year's bill. Or it can promise to cut when PJM calls, and sell that promise as demand response.</p>
-      <p><b>Why not both?</b> What a site can sell is its tag minus the level it promises to drop to. Shrink the tag, and there is less left to sell.</p>
+      <h2 id="h-cust">In any one year, the same megawatts can shrink the bill or be sold</h2>
+      <p class="mk-lead">Take a made-up site that can cut {{ ex.shave }} MW. It can forecast the five hours, cut, and shrink next year's bill. Or it can promise to cut when PJM calls, and sell that promise as demand response.</p>
+      <p><b>Why not both?</b> What a site can sell is its tag minus the level it promises to drop to, under the {{ src2('lm2526', 'method nearly all PJM demand response uses') }}. Shrink the tag, and there is less left to sell that year. A site just starting can still do one after the other: sell this year from the tag it already has, and cut this summer to shrink next year's.</p>
       <div class="mk-card mk-calc" id="calc">
         <h3>What the cut is worth in a year</h3>
         <div class="mk-worth" id="worth">
           {% set full = ex.revenue %}{% for id, name, v in [('cut', 'Cut at all five peaks', ex.saved), ('all', 'Sell it, keep all the revenue', full), ('part', 'Sell it, keep 50%', full * 0.5)] %}
-          <div class="wr" data-w="{{ id }}"><span>{{ name }}</span><i><u style="width:{{ (100 * v / ex.saved)|round(1) }}%"></u></i><b>{{ v|usdm }}</b></div>
+          <div class="wr" data-w="{{ id }}"><span>{{ name }}</span><i><u style="width:{{ (100 * v / [ex.saved, full]|max)|round(1) }}%"></u></i><b>{{ v|usdm }}</b></div>
           {% endfor %}
         </div>
-        <p id="calc-say" class="mk-say" aria-live="polite">With all five hours caught, cutting at the peaks pays more, whatever share of the revenue the customer keeps.</p>
+        <p id="calc-say" class="mk-say" aria-live="polite">{% if ex.even >= 1 %}With all five hours caught, cutting at the peaks pays more, whatever share of the revenue the customer keeps.{% else %}With all five hours caught, selling pays more once the customer keeps over {{ (100 * ex.even)|round|int }}% of the revenue.{% endif %}</p>
         <div class="in">
           <label for="c-dy">Delivery year<select id="c-dy">{% for a in A|reverse %}<option value="{{ a.dy }}"{% if a.dy == ex.dy %} selected{% endif %}>{{ a.dy }}</option>{% endfor %}</select></label>
+          <label for="c-zone">Utility zone<select id="c-zone">{% for z in ['DEOK','DAY','AEP','ATSI'] %}<option value="{{ z }}"{% if z == ex.zone %} selected{% endif %}>{{ m.zone_short[z] }}</option>{% endfor %}</select></label>
           <label for="c-mw">Megawatts it can cut<input id="c-mw" type="number" min="1" max="2000" step="1" value="{{ ex.shave }}"></label>
           <label for="c-hit">Peak hours caught<select id="c-hit">{% for n in [5,4,3,2,1,0] %}<option value="{{ n }}">{{ n }} of 5</option>{% endfor %}</select></label>
           <label for="c-share"><span>Revenue it keeps: <output id="c-share-out" for="c-share">50%</output></span><input id="c-share" type="range" min="0" max="100" step="5" value="50"></label>
         </div>
-        <p class="mk-note">Assumes the supply contract passes the whole saving on. Leaves out penalties, energy payments and line losses.</p>
+        <p class="mk-note">Assumes the supply contract passes the whole saving on. Leaves out penalties, energy payments, line losses and any fee for peak alerts. The share a customer keeps is set by its contract; 50% is only where the slider starts. Zone factors are PJM's preliminary ones.</p>
       </div>
       <ul class="mk-notes">
-        <li><b>PJM's own calls don't shrink the tag.</b> When a site signed up for demand response cuts because PJM asked, PJM adds that load back. In 2025 it called demand response somewhere on all five peak days.</li>
-        <li><b>Miss one hour and the answer can flip.</b> With 4 of 5 caught, selling pays more once the customer keeps over {{ (100 * 0.8 * ex.saved / full)|round|int }}% of the revenue. Change the settings above to try it.</li>
+        <li><b>PJM's own calls don't shrink the tag.</b> When a site signed up for demand response cuts because PJM asked, PJM adds that load back. In 2025 it called demand response somewhere on all five peak days, but in Ohio's zones on only two, June 24 and July 29. ({{ src2('som2025', 'Monitor report') }})</li>
+        <li><b>Winter counts too.</b> For November to April, PJM counts the smaller of the summer and winter amounts. This example assumes the site can also cut {{ ex.shave }} MW in winter.</li>
+        <li><b>Missing one hour is costly.</b> With 4 of 5 caught, selling pays more once the customer keeps over {{ (100 * 0.8 * ex.even)|round|int }}% of the revenue instead of {{ (100 * ex.even)|round|int }}%. Change the settings above to try it.</li>
       </ul>
       <details class="mk-fold"><summary>The arithmetic for a {{ ex.plc }} MW site</summary>
         <div class="mk-scroll" tabindex="0" role="region" aria-label="Four choices compared"><table>
@@ -111,17 +113,16 @@
             <tr class="tot"><td>Net cost</td><td>{{ ex.charge|usdm }}</td><td>{{ (ex.charge - ex.saved)|usdm }}</td><td>{{ (ex.charge - full)|usdm }}</td><td>{{ (ex.charge - full * 0.5)|usdm }}</td></tr>
           </tbody></table></div>
         <ul class="mk-list">
-          <li><b>Formulas.</b> Capacity charge = tag × forecast pool requirement ({{ ex.fpr }}) × price (${{ ex.price }} per MW-day) × 365. Revenue = MW sold × rating ({{ ex.rating }}) × price × 365. Both use the auction price; final zonal prices and scaling factors differ.</li>
+          <li><b>Formulas.</b> Capacity charge = tag × zonal scaling factor ({{ ex.zone_factor }} for {{ m.zone_short[ex.zone] }}) × forecast pool requirement ({{ ex.fpr }}) × price (${{ ex.price }} per MW-day) × 365. Revenue = MW sold × rating ({{ ex.rating }}) × price × 365. Both use the auction price. The factor comes from {{ src('load2930') }} and is preliminary: PJM sets final factors and prices later. Across Ohio's four zones the break-even share runs from {{ (100 * ex.even_low)|round|int }}% to {{ (100 * ex.even_high)|round|int }}%.</li>
           <li><b>The limit on selling.</b> This site can drop to {{ ex.fsl }} MW. Shrink the tag to {{ ex.plc - ex.shave }} and nothing is left to sell. So size a sale from the current tag, not from last year's megawatts.</li>
-          <li><b>What one missed hour costs.</b> The summer {{ pk.tests[-1].summer }} peaks set the tag for {{ m.hour_value.dy }}. One megawatt cut in all five hours is worth {{ m.hour_value.per_mw|usd }} there, so each missed hour costs about {{ m.hour_value.per_hour|usd }}. This treats the tag as a simple average of the five hours; utilities use their own formulas.</li>
-          <li><b>Winter.</b> The MW it can sell is the summer value. A year-round sale is also limited by winter load.</li>
+          <li><b>What one missed hour costs.</b> The summer {{ pk.tests[-1].summer }} peaks set the tag for {{ m.hour_value.dy }}. One megawatt cut in all five hours is worth {{ m.hour_value.per_mw|usd }} in Duke's zone, so each missed hour costs about {{ m.hour_value.per_hour|usd }}. This treats the tag as a simple average of the five hours; utilities use their own formulas.</li>
         </ul>
       </details>
       <details class="mk-fold" id="ways"><summary>Four ways to earn from using less</summary>
         <table class="ways">
           <thead><tr><th>What</th><th>Who decides when</th><th>How it pays</th><th>What can go wrong</th></tr></thead>
           <tbody>
-            <tr><td><b>Peak shaving</b> (smaller tag)</td><td data-l="Who decides when">The customer, guessing the five hours</td><td data-l="How it pays">Lower capacity charge the next delivery year</td><td data-l="What can go wrong">Missing a peak; a contract that keeps the saving</td></tr>
+            <tr><td><b>Peak shaving</b> (smaller tag)</td><td data-l="Who decides when">The customer, forecasting the five hours</td><td data-l="How it pays">Lower capacity charge the next delivery year</td><td data-l="What can go wrong">Missing a peak; a contract that keeps the saving</td></tr>
             <tr><td><b>Capacity demand response</b></td><td data-l="Who decides when">PJM, in an emergency or before one</td><td data-l="How it pays">Auction price × accredited MW</td><td data-l="What can go wrong">Penalties for failing a test or a declared performance interval, and from 2028/29 for falling short in other events</td></tr>
             <tr><td><b>Economic load response</b></td><td data-l="Who decides when">The customer's offer, when energy prices are high</td><td data-l="How it pays">The energy price for each MWh cut below a baseline, if the price passes a monthly test</td><td data-l="What can go wrong">A baseline that does not fit the site</td></tr>
             <tr><td><b>Synchronized reserve</b></td><td data-l="Who decides when">PJM, after a sudden loss of supply</td><td data-l="How it pays">A clearing price for standing by</td><td data-l="What can go wrong">Must respond within 10 minutes with minute-level metering</td></tr>
@@ -143,9 +144,9 @@
       </div>
       <ul class="mk-notes">
         <li><b>All four auctions hit a price cap.</b> The latest cleared at ${{ '%.0f'|format(A[-1].price) }} per MW-day. PJM estimates about ${{ '%.0f'|format(m.no_cap.price) }} without the cap, which ends after this auction under current rules. ({{ src2('bra2930', 'PJM report') }})</li>
-        <li><b>PJM's own count hides the decline.</b> In {{ A[1].dy }} PJM raised its credit for each megawatt from {{ (A[0].rating*100)|round|int }}% to {{ (A[1].rating*100)|round|int }}%. Its count rose {{ drf.ucap_first }}%, but the megawatts underneath fell {{ -drf.raw_first }}%.</li>
+        <li><b>A rating change masks the decline.</b> In {{ A[1].dy }} PJM raised its credit for each megawatt from {{ (A[0].rating*100)|round|int }}% to {{ (A[1].rating*100)|round|int }}%. The count it credits rose {{ drf.ucap_first }}%, but the megawatts underneath fell {{ -drf.raw_first }}%.</li>
         <li><b>It explains little of the shortfall.</b> The latest drop in demand response equals about {{ drf.gap_share }}% of the growth in the shortfall. Among Ohio's utility zones, AEP's count fell {{ -drf.aep_last }}% and Duke's rose {{ drf.deok_last }}%.</li>
-        <li><b>Does it show up when called?</b> On July 2, 2026, PJM says customers delivered {{ pf.pjm|round|int }}% of the expected cut. Its independent monitor says {{ '%.0f'|format(pf.monitor) }}%. ({{ src2('imm_dr', 'Monitor report') }})</li>
+        <li><b>How much shows up depends on the yardstick.</b> On July 2, 2026, customers delivered {{ pf.pjm|round|int }}% of the expected cut by PJM's method, which measures from the tag. By the independent monitor's, which measures from the load expected without the call, it was {{ '%.0f'|format(pf.monitor) }}%. ({{ src2('imm_dr', 'Both from the monitor') }})</li>
       </ul>
       <details class="mk-fold"><summary>Ohio, zone by zone</summary>
         <div class="mk-row"><p class="mk-lead"><b>Underlying</b> is what customers can cut. <b>Accredited</b> is what PJM counts after its rating.</p>
