@@ -44,8 +44,13 @@ requirement_check:            # reliability requirement / forecast peak load sho
   '2028/29': [156013, 165954]
   '2029/30': [158712, 171916]
 
-# Event performance on July 2, 2026, percent of expected reduction, two ways of measuring (imm_dr, slide 19)
-performance: {date: '2026-07-02', pjm: 77.6, monitor: 57.0}
+# All four auctions cleared at PJM's temporary price cap (each report says so). PJM re-ran the 2029/30 auction without the cap
+# and floor (bra2930, simulation section) and calls it the final year for the cap under the existing rules.
+no_cap: {dy: '2029/30', price: 594.48, source: bra2930}
+
+# Event performance on July 2, 2026, percent of expected reduction, two ways of measuring (imm_dr, slide 19).
+# mwh: [actual, expected] on that day by the monitor's measure; all_*: the same over the 11 events since June 2025.
+performance: {date: '2026-07-02', pjm: 77.6, monitor: 57.0, mwh: [21905.6, 38453.4], events: 11, monitor_all: 57.3, all_mwh: [99831.8, 174252.9]}
 
 registered_dr_mw: {AEP: 1485.0, ATSI: 1016.7, DAY: 165.7, DEOK: 179.3, PJM: 7514}   # Load Management, 2026/27, as of Dec 1, 2026 (activity)
 
@@ -59,4 +64,4 @@ rule:
   first_training_summer: 2017
   first_test_summer: 2020
 
-example: {plc: 100, fsl: 0, shave: 25, loss: 1.0, dy: '2029/30'}
+example: {plc: 100, fsl: 75, shave: 25, loss: 1.0, dy: '2029/30'}
