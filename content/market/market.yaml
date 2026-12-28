@@ -13,6 +13,10 @@ sources:
   bra2728: {label: "PJM, 2027/2028 Base Residual Auction report", url: "https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2027-2028/2027-2028-bra-report.pdf"}
   bra2829: {label: "PJM, 2028/2029 Base Residual Auction report", url: "https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2028-2029/2028-2029-bra-results-report.pdf"}
   bra2930: {label: "PJM, 2029/2030 Base Residual Auction report", url: "https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2029-2030/2029-2030-bra-results-report.pdf"}
+  load2627: {label: "PJM, 2026/2027 auction results workbook (zonal scaling factors)", url: "https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2026-2027/2026-2027-bra-results.xlsx"}
+  load2728: {label: "PJM, 2027/2028 auction results workbook (zonal scaling factors)", url: "https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2027-2028/2027-2028-bra-results.xlsx"}
+  load2829: {label: "PJM, 2028/2029 auction results workbook (zonal scaling factors)", url: "https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2028-2029/2028-2029-bra-results.xlsx"}
+  load2930: {label: "PJM, 2029/2030 auction results workbook (zonal scaling factors)", url: "https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2029-2030/2029-2030-bra-results.xlsx"}
   elcc2627: {label: "PJM, 2026/27 auction reserve margin, FPR and ratings (Mar 19, 2025)", url: "https://www.pjm.com/-/media/DotCom/committees-groups/committees/mc/2025/20250319/20250319-item-03---irm-fpr-and-elcc-for-26-27-bra---presentation.pdf"}
   elcc2728: {label: "PJM, 2027/28 auction reserve margin, FPR and ratings (Jul 23, 2025)", url: "https://www.pjm.com/-/media/DotCom/committees-groups/committees/mc/2025/20250723/20250723-item-02---2027-2028-bra-fpr-and-irm---presentation.pdf"}
   elcc2829: {label: "PJM, class ratings for the 2028/2029 auction", url: "https://www.pjm.com/-/media/DotCom/planning/res-adeq/elcc/28-29-bra-elcc-class-ratings.pdf"}
@@ -21,6 +25,8 @@ sources:
   activity: {label: "PJM, Demand Response Operations Markets Activity Report (Dec 4, 2026)", url: "https://www.pjm.com/-/media/DotCom/markets-ops/dsr/2026-demand-response-activity-report.pdf"}
   nspl2027: {label: "PJM, Network Service Peak Loads for 2027 (metered zone peaks, Nov 2025 to Oct 2026)", url: "https://www.pjm.com/-/media/DotCom/markets-ops/settlements/network-service-peak-loads-2027.pdf"}
   imm_dr: {label: "Monitoring Analytics, Demand response performance (Dec 4, 2026)", url: "https://www.pjm.com/-/media/DotCom/committees-groups/committees/mmuac/2026/20261204/20261204-item-03---mmuac_dr.pdf"}
+  lm2526: {label: "PJM, Load Management Performance Report 2025/2026 (99.7% Firm Service Level)", url: "https://www.pjm.com/-/media/DotCom/committees-groups/committees/oc/2026/20261008/20261008-item-14---load-management-performance-report.pdf"}
+  som2025: {label: "Monitoring Analytics, 2025 State of the Market, section 6 (demand response calls by zone, tables 6-25 to 6-29)", url: "https://www.monitoringanalytics.com/reports/PJM_State_of_the_Market/2025/2025-som-pjm-sec6.pdf"}
   m18: {label: "PJM Manual 18, Capacity Market (sections 4.3.7, 4.3.8, 7.4, 7.5)", url: "https://www.pjm.com/-/media/DotCom/documents/manuals/m18.pdf"}
   m19: {label: "PJM Manual 19, Load Forecasting and Analysis (section 4.3, Attachment A)", url: "https://www.pjm.com/-/media/DotCom/documents/manuals/m19.pdf"}
   m11: {label: "PJM Manual 11, Energy and Ancillary Services Market Operations", url: "https://www.pjm.com/-/media/DotCom/documents/manuals/m11.pdf"}
@@ -36,10 +42,20 @@ official_5cp:
 # Auction results by delivery year. dr_* are accredited MW (UCAP) cleared in the auction, Table 9; icap_offered is the
 # same demand response before the rating is applied. short_mw is PJM's shortfall against its requirement (negative = surplus).
 auctions:
-  - {dy: '2026/27', price: 329.17, rating: 0.69, fpr: 0.9170, short_mw: -139,    icap_offered: 8020.1, dr: {AEP: 941.1,  ATSI: 510.0, DAY: 149.8, DEOK: 114.9, PJM: 5530.6}, src: [bra2627, elcc2627]}
-  - {dy: '2027/28', price: 333.44, rating: 0.92, fpr: 0.9260, short_mw: 6516.6,  icap_offered: 7937.6, dr: {AEP: 1105.6, ATSI: 672.3, DAY: 172.1, DEOK: 200.6, PJM: 7298.6}, src: [bra2728, elcc2728]}
-  - {dy: '2028/29', price: 325.00, rating: 0.91, fpr: 0.9401, short_mw: 6831.3,  icap_offered: 7713.7, dr: {AEP: 1220.1, ATSI: 663.4, DAY: 161.3, DEOK: 156.8, PJM: 7017.4}, src: [bra2829, elcc2829, params2930]}
-  - {dy: '2029/30', price: 337.83, rating: 0.90, fpr: 0.9232, short_mw: 16313.3, icap_offered: 6849.8, dr: {AEP: 853.0,  ATSI: 559.1, DAY: 147.5, DEOK: 166.2, PJM: 6164.1}, src: [bra2930, elcc2930, params2930]}
+  - {dy: '2026/27', price: 329.17, rating: 0.69, fpr: 0.9170, short_mw: -139,    icap_offered: 8020.1, dr: {AEP: 941.1,  ATSI: 510.0, DAY: 149.8, DEOK: 114.9, PJM: 5530.6}, src: [bra2627, elcc2627, load2627]}
+  - {dy: '2027/28', price: 333.44, rating: 0.92, fpr: 0.9260, short_mw: 6516.6,  icap_offered: 7937.6, dr: {AEP: 1105.6, ATSI: 672.3, DAY: 172.1, DEOK: 200.6, PJM: 7298.6}, src: [bra2728, elcc2728, load2728]}
+  - {dy: '2028/29', price: 325.00, rating: 0.91, fpr: 0.9401, short_mw: 6831.3,  icap_offered: 7713.7, dr: {AEP: 1220.1, ATSI: 663.4, DAY: 161.3, DEOK: 156.8, PJM: 7017.4}, src: [bra2829, elcc2829, params2930, load2829]}
+  - {dy: '2029/30', price: 337.83, rating: 0.90, fpr: 0.9232, short_mw: 16313.3, icap_offered: 6849.8, dr: {AEP: 853.0,  ATSI: 559.1, DAY: 147.5, DEOK: 166.2, PJM: 6164.1}, src: [bra2930, elcc2930, params2930, load2930]}
+# Base zonal RPM scaling factors, sheet "BRA Load Pricing Results" of each workbook. Manual 18 section 7.5: a supplier's daily
+# capacity obligation = tag x zonal scaling factor x forecast pool requirement. These are preliminary; PJM sets the final ones later.
+# Each zone: [weather-normalized peak MW, load adjustment MW, scaling factor, base UCAP obligation MW]. The build recomputes the
+# obligation from the other figures and stops if it does not agree.
+zone_factors:
+  '2026/27': {rto: 0.9977, AEP: [11808.5, 2024.2, 0.9629, 12278.4028], ATSI: [12207.6, 158.6, 1.0088, 11437.5567], DAY: [3190, 0, 0.9873, 2888.2072], DEOK: [4244.1, 0, 1.0067, 3918.063]}
+  '2027/28': {rto: 0.9531, AEP: [11864.5, 2738.3, 0.9183, 12505.607], ATSI: [12207.6, 304.6, 0.9671, 11201.1322], DAY: [3190, 297, 0.9435, 3049.1579], DEOK: [5060, 1, 0.9644, 4519.4609]}
+  '2028/29': {rto: 0.9529, AEP: [12532, 3310.3, 0.9224, 13832.8998], ATSI: [12390, 299, 0.9316, 11118.4586], DAY: [3150, 277, 0.9481, 3055.762], DEOK: [5070, 0, 0.9561, 4557.2153]}
+  '2029/30': {rto: 0.8896, AEP: [12532, 4620.1, 0.8639, 13789.9271], ATSI: [12390, 431, 0.8686, 10289.9239], DAY: [3150, 411, 0.8834, 2906.5401], DEOK: [5070, 0, 0.8963, 4195.1418]}
+
 requirement_check:            # reliability requirement / forecast peak load should equal the FPR
   '2028/29': [156013, 165954]
   '2029/30': [158712, 171916]
@@ -64,4 +80,4 @@ rule:
   first_training_summer: 2017
   first_test_summer: 2020
 
-example: {plc: 100, fsl: 75, shave: 25, loss: 1.0, dy: '2029/30'}
+example: {plc: 100, fsl: 75, shave: 25, loss: 1.0, dy: '2029/30', zone: DEOK}
