@@ -20,7 +20,7 @@ Playwright (`channel="msedge"`), so no browser download is needed.
 | Production build (indexable, canonical URL, sitemap, `llms.txt`) | `python tools/build.py --prod --site-url https://ohio-datacenter.jakepercy.com/` |
 | Preview the production-only `llms.txt` (writes nothing) / dry-run check | `python tools/llms.py` / `python tools/llms.py --check` |
 | Fetch one source | `python tools/fetch.py transmission_hv` |
-| Re-render the still pictures: 22 for lite mode, the one a phone shows while the Analyst map loads, and the OG image (after a scene/camera change) | `python tools/checks/story_shots.py`, then `python tools/posters.py` |
+| Re-render the still pictures: 22 for lite mode, the one a phone shows while the Analyst map loads, and the OG image (after a scene/camera change, or when a project's place, size or status changed: `build.py --check` says so) | `python tools/checks/story_shots.py`, then `python tools/posters.py` |
 | Update three.js / camera-controls, or use a new THREE name (`tools/site3d.entry.js` lists what is kept) | `python tools/vendor.py` (needs esbuild 0.21.5: set `ESBUILD` to its path) |
 | Remake the small font files (only if a font changes) | `python tools/fonts.py` (needs `fonttools[woff]`) |
 | Re-download the load data behind `/grid/` (once a year, after PJM posts its peaks; then add the new list to `content/market/market.yaml`) | `python tools/market_fetch.py` |
@@ -43,7 +43,7 @@ Playwright (`channel="msedge"`), so no browser download is needed.
 | Print | `python tools/checks/print_check.py` | Plain prints the handout on ≤ 2 pages; Analyst prints the evidence library; the 3D stage never prints → PDFs in `tools/out/print/` |
 | llms.txt would build (production-only file) | `python tools/llms.py --check` (`build.py --check` also runs it, warn-only) | every sentence the template quotes is on the page; ASCII; under 10 KB; links and anchors resolve; writes nothing |
 
-Last full run (Dec 29, 2026): all green. Plain 1,941 words, grade 7.4. Phone profile: LCP 0.7 s, first 3D picture 2.7 s, CLS 0.002; before that picture JS 183 KB (17.9 KB headroom), fonts 71 KB, data 74 KB. a11y 0 violations; legacy parity >= 0.978 in every section. Plain print 2 pages, Analyst 31 pages. `serve.py` gzips like a real host, so transfer sizes match production.
+Last full run (Dec 29, 2026): all green. Plain 1,941 words, grade 7.4. Phone profile: LCP 0.7 s, first 3D picture 2.7 s, CLS 0.002; before that picture JS 183 KB (17.7 KB headroom), fonts 71 KB, data 74 KB. a11y 0 violations; legacy parity >= 0.978 in every section. Plain print 2 pages, Analyst 31 pages. `serve.py` gzips like a real host, so transfer sizes match production.
 
 ## How the map page loads
 The order matters more than anything else on a phone. `perf.py` guards the result.

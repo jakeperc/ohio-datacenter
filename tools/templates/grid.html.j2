@@ -41,7 +41,7 @@
         </div>
       </div>
       <ul class="mk-notes">
-        <li><b>It beats the simple rule.</b> Alerting only when the forecast reaches the summer's fifth-highest day took {{ pk.simple_alerts }} alerts to catch {{ pk.simple_hits }}. This one took {{ pk.alerts }} to catch {{ pk.hits }}.</li>
+        <li><b>It beats the simple rule.</b> Alerting only when the forecast reaches the summer's fifth-highest day took {{ pk.simple_alerts }} alerts to catch {{ pk.simple_hits }}. This one took {{ pk.alerts }} to catch {{ pk.hits }}. Part of that gap is automatic: until it has seen five days each summer, the simple rule alerts every day. Leave out those {{ pk.simple_auto }} alerts, and its false alarms drop from {{ pk.simple_false }} to {{ pk.simple_false_rest }}. This one sent {{ pk.false_alarms }}.</li>
         <li><b>It isn't proven.</b> The closest catch was only {{ pk.closest_pct }}% above the alert line. PJM's own lists confirm {{ pk.official_hits }} of the {{ pk.possible }} days; the other {{ pk.possible - pk.official_hits }} rest on federal data alone.</li>
         <li><b>The {{ pk.next.summer }} test is locked.</b> If the rule misses more than one peak day, or sends more than {{ pk.next.high }} alerts, it has failed.</li>
         <li><b>The local peak is usually a different day.</b> Only PJM's days set the tag. The Duke area's busiest day was a PJM peak day in {{ m.zone_hits.DEOK }} of 5 summers. Dayton's {% if m.zone_hits.DAY == 0 %}never was{% else %}was in {{ m.zone_hits.DAY }}{% endif %}.</li>
@@ -61,6 +61,7 @@
           <thead><tr><th>Summer</th><th>Alerts</th><th>Peaks caught</th><th>Simple rule: alerts</th><th>Simple rule: caught</th><th>Checked against</th></tr></thead>
           <tbody>{% for t in pk.tests %}<tr><td>{{ t.summer }}</td><td>{{ t.alerts }}</td><td>{{ t.hits }} of 5</td><td>{{ t.simple_alerts }}</td><td>{{ t.simple_hits }} of 5</td><td>{{ "PJM's list" if t.official else 'EIA only' }}</td></tr>{% endfor %}
           <tr class="tot"><td>Total</td><td>{{ pk.alerts }}</td><td>{{ pk.hits }} of {{ pk.possible }}</td><td>{{ pk.simple_alerts }}</td><td>{{ pk.simple_hits }} of {{ pk.possible }}</td><td></td></tr></tbody></table></div>
+        <p class="mk-note">The simple rule's counts include five automatic alerts each summer, on its first five weekdays.</p>
         <h3 id="alert-title">Alert days, summer {{ pk.tests[-1].summer }}</h3>
         <div class="mk-scroll" tabindex="0" role="region" aria-label="Alert days"><table><thead><tr><th>Day</th><th>Forecast peak</th><th>Actual peak</th><th>Alert line</th><th>Among the five?</th></tr></thead><tbody id="peak-rows">
           {% for r in pk.series[pk.tests[-1].summer] if r[4] %}<tr><td>{{ r[0]|md }}</td><td>{{ r[1]|commas }} MW</td><td>{{ r[2]|commas }} MW</td><td>{{ r[3]|commas }} MW</td><td>{{ 'Yes' if r[5] else 'No' }}</td></tr>{% endfor %}

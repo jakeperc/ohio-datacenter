@@ -10,15 +10,21 @@ export const PAL = {
 
 const _c = new THREE.Color();
 
-/** three.js draws solid lines in the order their materials were made, so a layer that loads late has its material made early. */
-export const lineMaterial = ({ width = 1.2, opacity = 1 } = {}) => new THREE.LineMaterial({
-  linewidth: width, vertexColors: true, transparent: opacity < 1, opacity, depthWrite: false, worldUnits: false,
-});
+let made = 0;
+/**
+ * Lines go over the shaded areas (three.js draws `transparent` things last), one above the other in the order their materials were
+ * made: a layer that loads late has its material made early. `under` keeps a line below the shaded areas, as a quiet background.
+ */
+export const lineMaterial = ({ width = 1.2, opacity = 1, under = false } = {}) => {
+  const mat = new THREE.LineMaterial({ linewidth: width, vertexColors: true, transparent: !under, opacity, depthWrite: false, worldUnits: false });
+  mat.userData.order = made++;
+  return mat;
+};
 
 /**
  * Fat lines from a line section. opts:
  *  y: height above ground (km); width: px; color(feature, index) -> hex|null (null = skip);
- *  prefix: 'l'; opacity; mat: a material made earlier with lineMaterial() (then width and opacity are its own)
+ *  prefix: 'l'; opacity; under; mat: a material made earlier with lineMaterial() (then width, opacity and under are its own)
  */
 export function buildLines(L, opts) {
   const { y = 0.1, prefix = 'l', color } = opts;
@@ -43,7 +49,7 @@ export function buildLines(L, opts) {
   geo.setColors(C);
   const mat = opts.mat || lineMaterial(opts);
   const obj = new THREE.LineSegments2(geo, mat);
-  obj.renderOrder = 5;
+  obj.renderOrder = 5 + mat.userData.order / 100;      // fixed, or crossing lines would swap places as the map turns
   obj.userData.lineMaterial = mat;
   return obj;
 }

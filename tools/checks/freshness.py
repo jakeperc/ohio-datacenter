@@ -8,6 +8,8 @@ passes, the page greys it out by itself, but the words around it ("Trenton votes
 passed recently is a reminder to reread that wording (past tense, results pending).
 """
 import datetime as dt
+import hashlib
+import json
 import pathlib
 import sys
 
@@ -18,6 +20,15 @@ CONTENT = ROOT / "content"
 AS_OF_DAYS = 30        # page-level data_as_of older than this: time for a refresh pass
 PANE_DAYS = 120        # a layer's "verified" stamp older than this
 RECENT_PAST_DAYS = 45  # key dates that passed within this window: check the wording around them
+
+
+def stills_key():
+    """What the still pictures show, as a fingerprint: every project's place, size, status and name, and each chapter's scene.
+    tools/posters.py saves it next to the pictures it makes."""
+    c = json.loads((ROOT / "src" / "data" / "content.json").read_text(encoding="utf-8"))
+    shown = [[[p["id"], p["name"], p.get("x"), p.get("y"), p["status"], p["mw"]["value"], p["mw"]["basis"], (p.get("acres") or {}).get("value")] for p in c["projects"]],
+             [[ch["id"], ch["scene"]] for ch in c["story"]["chapters"]], c["scenarios"]["scenarios"]["base"]["zone"]]
+    return hashlib.sha256(json.dumps(shown, sort_keys=True).encode()).hexdigest()[:16]
 
 
 def day(s):
@@ -51,6 +62,9 @@ def main(today=None):
     upcoming = [d for d in dates if day(d["d"]) >= today]
     if not upcoming:
         flags.append("no upcoming key dates left: 'What happens next' shows only past items")
+
+    if (ROOT / "tools" / "stills.sum").read_text(encoding="utf-8").strip() != stills_key():
+        flags.append("the still pictures show older project data: run tools/checks/story_shots.py, then tools/posters.py")
 
     for f in flags:
         print("  NOTE:", f)
