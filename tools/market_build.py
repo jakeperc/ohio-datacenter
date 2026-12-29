@@ -131,9 +131,11 @@ def main():
         rows, top = rule.run(y, k, q), rule.top5(y)
         n, hit = rule.score(y, k, q)
         n0, hit0 = rule.score(y, 1.0, 0)
+        auto = [r[0] for r in rule.run(y, 1.0, 0) if not r[4]]      # fewer than five days so far, so no line yet: the simple rule alerts whatever the forecast
         margins = [(r[1] / r[4] - 1, r[0]) for r in rows if r[0] in top]
         closest = min([closest] * bool(closest) + [(mg, str(d)) for mg, d in margins])
         tests.append({"summer": y, "factor": k, "floor": q, "alerts": n, "hits": hit, "simple_alerts": n0, "simple_hits": hit0,
+                      "simple_auto": len(auto), "simple_auto_false": sum(d not in top for d in auto),
                       "days": len(rows), "official": y in m["official_5cp"]})
         series[y] = [[d.strftime("%m-%d"), f, a, round(line), int(al), int(d in top)] for d, f, a, h, line, al in rows]
     k, q = rule.choose(range(cfg["first_training_summer"], last + 1), cfg["factors"], cfg["floors"])
@@ -152,6 +154,8 @@ def main():
     hrs = [r[1] for rows in m["official_5cp"].values() for r in rows]
     peak = {"tests": tests, "series": series, "alerts": sum(t["alerts"] for t in tests), "hits": sum(t["hits"] for t in tests),
             "possible": 5 * len(tests), "simple_alerts": sum(t["simple_alerts"] for t in tests), "simple_hits": sum(t["simple_hits"] for t in tests),
+            "simple_auto": sum(t["simple_auto"] for t in tests), "simple_false": sum(t["simple_alerts"] - t["simple_hits"] for t in tests),
+            "simple_false_rest": sum(t["simple_alerts"] - t["simple_hits"] - t["simple_auto_false"] for t in tests),
             "false_alarms": sum(t["alerts"] - t["hits"] for t in tests), "official_hits": sum(t["hits"] for t in tests if t["official"]),
             "settings": {"tested": len(strict), "perfect": sum(g["hits"] == 5 * len(tests) for g in strict), "low": min(g["alerts"] for g in strict), "high": max(g["alerts"] for g in strict)},
             "days": sum(t["days"] for t in tests), "per_summer": round(sum(t["alerts"] for t in tests) / len(tests), 1),

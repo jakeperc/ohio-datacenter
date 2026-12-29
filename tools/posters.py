@@ -6,6 +6,7 @@ Analyst map loads.
 Usage: python tools/checks/story_shots.py && python tools/posters.py
 """
 import pathlib
+import sys
 
 from PIL import Image
 
@@ -34,13 +35,16 @@ def main():
             im = Image.open(f).convert("RGB")
             w, h = im.size
             half = round(w * 0.44)
-            im.crop((0, h // 2 - half, w, h // 2 + half)).save(OUT / "analyst-m.webp", "WEBP", quality=42, method=6)
+            im.crop((0, h // 2 - half, w, h // 2 + half)).save(OUT / "analyst-m.webp", "WEBP", quality=24, method=6)
             continue
         im = Image.open(f).convert("RGB")
         w, h = im.size
         stage_h = max(round(h * 0.52), 280)
         im.crop((0, TOPBAR, w, TOPBAR + stage_h)).save(OUT / f"{cid}-m.webp", "WEBP", quality=68, method=6)
         n += 1
+    sys.path.insert(0, str(ROOT / "tools" / "checks"))
+    from freshness import stills_key
+    (ROOT / "tools" / "stills.sum").write_text(stills_key() + "\n", encoding="utf-8", newline="\n")      # freshness.py compares it
     size = sum(p.stat().st_size for p in OUT.glob("*.webp"))
     print(f"{n} posters, {size/1024:.0f} KB total (loaded only in lite mode)")
 

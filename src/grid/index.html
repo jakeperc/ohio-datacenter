@@ -62,7 +62,7 @@
         </div>
       </div>
       <ul class="mk-notes">
-        <li><b>It beats the simple rule.</b> Alerting only when the forecast reaches the summer's fifth-highest day took 169 alerts to catch 34. This one took 95 to catch 35.</li>
+        <li><b>It beats the simple rule.</b> Alerting only when the forecast reaches the summer's fifth-highest day took 169 alerts to catch 34. This one took 95 to catch 35. Part of that gap is automatic: until it has seen five days each summer, the simple rule alerts every day. Leave out those 35 alerts, and its false alarms drop from 135 to 100. This one sent 60.</li>
         <li><b>It isn't proven.</b> The closest catch was only 0.8% above the alert line. PJM's own lists confirm 25 of the 35 days; the other 10 rest on federal data alone.</li>
         <li><b>The 2027 test is locked.</b> If the rule misses more than one peak day, or sends more than 18 alerts, it has failed.</li>
         <li><b>The local peak is usually a different day.</b> Only PJM's days set the tag. The Duke area's busiest day was a PJM peak day in 1 of 5 summers. Dayton's never was.</li>
@@ -81,6 +81,7 @@
         <div class="mk-scroll" tabindex="0" role="region" aria-label="Results by summer"><table>
           <thead><tr><th>Summer</th><th>Alerts</th><th>Peaks caught</th><th>Simple rule: alerts</th><th>Simple rule: caught</th><th>Checked against</th></tr></thead>
           <tbody><tr><td>2020</td><td>18</td><td>5 of 5</td><td>29</td><td>5 of 5</td><td>EIA only</td></tr><tr><td>2021</td><td>16</td><td>5 of 5</td><td>25</td><td>5 of 5</td><td>EIA only</td></tr><tr><td>2022</td><td>14</td><td>5 of 5</td><td>23</td><td>4 of 5</td><td>PJM's list</td></tr><tr><td>2023</td><td>13</td><td>5 of 5</td><td>29</td><td>5 of 5</td><td>PJM's list</td></tr><tr><td>2024</td><td>15</td><td>5 of 5</td><td>22</td><td>5 of 5</td><td>PJM's list</td></tr><tr><td>2025</td><td>10</td><td>5 of 5</td><td>22</td><td>5 of 5</td><td>PJM's list</td></tr><tr><td>2026</td><td>9</td><td>5 of 5</td><td>19</td><td>5 of 5</td><td>PJM's list</td></tr>          <tr class="tot"><td>Total</td><td>95</td><td>35 of 35</td><td>169</td><td>34 of 35</td><td></td></tr></tbody></table></div>
+        <p class="mk-note">The simple rule's counts include five automatic alerts each summer, on its first five weekdays.</p>
         <h3 id="alert-title">Alert days, summer 2026</h3>
         <div class="mk-scroll" tabindex="0" role="region" aria-label="Alert days"><table><thead><tr><th>Day</th><th>Forecast peak</th><th>Actual peak</th><th>Alert line</th><th>Among the five?</th></tr></thead><tbody id="peak-rows">
         </tbody></table></div>

@@ -67,19 +67,19 @@ export async function buildWorld(host, { reduced, mobile, data }) {
   add('ground', buildGround(L.ground, relief), { label: 'Terrain (shaded relief)', group: 'Base', on: true, src: 'relief' });
   const states = new THREE.Group();
   states.add(buildPolys(L.states, { y: 0.03, opacity: 0.55, color: (f) => (f.state === '39' ? 0x122235 : 0x04070c) }));
-  states.add(buildLines(L.states, { y: 0.35, width: 1.5, color: () => 0x7690aa }));
+  states.add(buildLines(L.states, { y: 0.35, width: 1.5, under: true, color: () => 0x7690aa }));
   add('states', states, { label: 'State lines', group: 'Base', on: true, src: 'states', swatch: '#7690AA' });
   // Layers of the second wave start as empty groups. Their line materials are made here, in drawing order (see lineMaterial).
   const mats = { counties: lineMaterial({ width: 0.8, opacity: 0.55 }) };
   add('counties', new THREE.Group(), { label: 'Counties (SW Ohio tinted)', group: 'Base', on: true, src: 'counties', swatch: '#FFB640' });
-  add('rivers', buildLines(L.rivers, { y: 0.25, width: 2, color: (f) => (f.name === 'Ohio River' ? 0x3ba4d8 : 0x2c7fb0) }), { label: 'Rivers', group: 'Base', on: true, src: 'rivers', swatch: '#3BA4D8' });
+  add('rivers', buildLines(L.rivers, { y: 0.25, width: 2, under: true, color: (f) => (f.name === 'Ohio River' ? 0x3ba4d8 : 0x2c7fb0) }), { label: 'Rivers', group: 'Base', on: true, src: 'rivers', swatch: '#3BA4D8' });
   mats.roads = lineMaterial({ width: 1, opacity: 0.8 });
   add('roads', new THREE.Group(), { label: 'Interstates', group: 'Base', on: false, src: 'roads', swatch: '#4A5B6E' });
   // territories: one mesh per utility so scenes can show a subset
   const terr = new THREE.Group();
   mats.territories = Object.keys(zoneColor).map(() => lineMaterial({ width: 1.4 }));      // one each: it settles which border is on top where two meet
   add('territories', terr, { label: 'Utility territories', group: 'Who delivers power', on: false, src: 'territories', swatch: '#3CE8D0' });
-  mats.tx = [lineMaterial({ width: 2.8 }), lineMaterial({ width: 1.7 }), lineMaterial({ width: 1.0, opacity: 0.8 })];
+  mats.tx = [lineMaterial({ width: 1.0, opacity: 0.8 }), lineMaterial({ width: 1.7 }), lineMaterial({ width: 2.8 })];      // the biggest on top
   add('transmission', new THREE.Group(), { label: 'High-voltage lines', group: 'Grid', on: true, src: 'transmission', swatch: '#7FE8DA' });
   mats.gas = lineMaterial({ width: 1.6 });
   add('gas', new THREE.Group(), { label: 'Gas pipelines', group: 'Grid', on: false, src: 'gas', swatch: '#FFB640' });
@@ -102,11 +102,11 @@ export async function buildWorld(host, { reduced, mobile, data }) {
   const VOTE = ['3977322', '3962848', '3985792', '3979072'];      // Trenton, Piqua, Wilmington, Urbana
   const votes = new THREE.Group();
   votes.add(buildPolys(L.places, { y: 0.14, opacity: 0.35, color: (f) => (VOTE.includes(f.geoid) ? 0xe7edf3 : null) }));
-  votes.add(buildLines(L.places, { y: 0.4, width: 2.4, color: (f) => (VOTE.includes(f.geoid) ? 0xffffff : null) }));
+  votes.add(buildLines(L.places, { y: 0.4, width: 2.4, under: true, color: (f) => (VOTE.includes(f.geoid) ? 0xffffff : null) }));
   votes.visible = false; W.add(votes);
   const freeze = new THREE.Group();
   freeze.add(buildHatch(L.places, { y: 0.15, opacity: 0.8, spacing: 1.2, color: (f) => (f.geoid === '3915000' ? PAL.red : null) }));
-  freeze.add(buildLines(L.places, { y: 0.41, width: 2, color: (f) => (f.geoid === '3915000' ? PAL.red : null) }));
+  freeze.add(buildLines(L.places, { y: 0.41, width: 2, under: true, color: (f) => (f.geoid === '3915000' ? PAL.red : null) }));
   freeze.visible = false; W.add(freeze);
   const zoneOf = {};
   for (const [z, def] of Object.entries(regions.zones || {})) for (const c of def.counties || []) zoneOf[c] = z;
@@ -135,7 +135,7 @@ export async function buildWorld(host, { reduced, mobile, data }) {
   const cfig = (content.story?.chapters || []).find((c) => c.id === 'ceiling')?.scene?.figures
     || { requests: 30, afterTariff: 13, pending: 5.6, peakLo: 8, peakHi: 10.5 };
   const ceiling = new THREE.Group(); ceiling.visible = false; W.add(ceiling);      // filled with the territories, whose shape it uses
-  mats.ceiling = lineMaterial({ width: 1.6 });
+  mats.ceiling = lineMaterial({ width: 1.6, under: true });
   const leb = points.lebanon_interconnect;
   const lebMark = new THREE.Mesh(new THREE.RingGeometry(3, 4.2, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: PAL.amber, transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide }));
   lebMark.position.set(leb.x, 0.6, -leb.y); lebMark.visible = false; lebMark.renderOrder = 9; W.add(lebMark);
@@ -143,11 +143,7 @@ export async function buildWorld(host, { reduced, mobile, data }) {
   // ---------------- the second wave: each part joins the map when its file is in
   const manifest = { layers: {} };
   const joined = new Set();             // told each time a part has joined: (id) => void
-  const join = (id, ...objs) => {
-    const g = layers[id].obj;
-    g.add(...objs);
-    if (g.userData.faded) materialsOf(g).forEach((m) => { m.transparent = true; });      // as it is for shapes that were there to fade in
-  };
+  const join = (id, ...objs) => layers[id].obj.add(...objs);
   const parts = {
     counties(d) {
       L.counties = d;
@@ -159,9 +155,9 @@ export async function buildWorld(host, { reduced, mobile, data }) {
     },
     transmission(d) {
       L.transmission = d;
-      join('transmission', buildLines(d, { y: 0.5, mat: mats.tx[0], color: (f) => (f.kv >= 480 ? 0xe6fffb : null) }),
+      join('transmission', buildLines(d, { y: 0.4, mat: mats.tx[0], color: (f) => (f.kv < 300 ? 0x3f9c91 : null) }),
         buildLines(d, { y: 0.45, mat: mats.tx[1], color: (f) => (f.kv >= 300 && f.kv < 480 ? 0x7fe8da : null) }),
-        buildLines(d, { y: 0.4, mat: mats.tx[2], color: (f) => (f.kv < 300 ? 0x3f9c91 : null) }));
+        buildLines(d, { y: 0.5, mat: mats.tx[2], color: (f) => (f.kv >= 480 ? 0xe6fffb : null) }));
     },
     territories(d) {
       L.territories = d;
@@ -315,8 +311,7 @@ export async function buildWorld(host, { reduced, mobile, data }) {
     }
     if (on === obj.visible && !fadeState.has(id)) return;
     const ms = materialsOf(obj);
-    obj.userData.faded = true;
-    ms.forEach((m) => { if (m.userData.base == null) m.userData.base = m.opacity; m.transparent = true; });
+    ms.forEach((m) => { if (m.userData.base == null) m.userData.base = m.opacity; });
     const from = obj.visible ? (fadeState.get(id) ?? 1) : 0;
     stage.tweens.delete(fades.get(id));      // or the older one would end by hiding what this one shows
     obj.visible = true;
@@ -330,6 +325,8 @@ export async function buildWorld(host, { reduced, mobile, data }) {
   }
 
   // ---------------- scene state (used by story chapters)
+  /** State lines and rivers: a quiet background in the story, below the shaded areas; in their own colors in the explorer. */
+  const quiet = (on) => ['states', 'rivers'].forEach((id) => layers[id].obj.traverse((o) => { if (o.userData.lineMaterial) o.userData.lineMaterial.transparent = !on; }));
   let arrangement = 'map';
   // the MW ruler stands a fixed on-screen distance to the left of its tower, whatever the zoom
   function placeRulerAt(p) {
@@ -350,6 +347,7 @@ export async function buildWorld(host, { reduced, mobile, data }) {
   }
   function applyScene(sc, { instant = false, still = false } = {}) {      // still: leave the camera where it is
     const want = new Set(sc.layers || []);
+    quiet(true);
     for (const id of Object.keys(layers)) setLayer(id, want.has(id), !instant);
     // territories subset
     terr.children.forEach((sub) => { sub.visible = !sc.territories || sc.territories.includes(sub.userData.zone); });
@@ -380,6 +378,7 @@ export async function buildWorld(host, { reduced, mobile, data }) {
   }
 
   function applyExtrasOff() {
+    quiet(false);
     ceiling.visible = votes.visible = freeze.visible = zones.visible = lebMark.visible = false;
     terr.children.forEach((sub) => { sub.visible = true; });
     supply.meshes.forEach((m) => { m.visible = true; });
