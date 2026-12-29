@@ -80,8 +80,14 @@ ahead('data/geo/relief.webp'+V,1);
 var B=document.body,b=document.querySelectorAll('.lvl button');
 function mark(v){B.classList.toggle('analyst',v==='analyst');B.classList.toggle('plain',v!=='analyst');for(var i=0;i<b.length;i++){var on=b[i].dataset.level===v;b[i].classList.toggle('on',on);b[i].setAttribute('aria-pressed',on);}}
 mark(B.classList.contains('analyst')?'analyst':'plain');
-/* a jump to a place on the page needs the real heights above it (.quick in css/app.css) */
-document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('a[href^="#"],[data-goto],.ev-pill'))document.documentElement.classList.remove('quick');},true);
+/* a jump down the page needs the real heights above the place it lands (.quick in css/app.css): links, keys and the scroll bar */
+var H=document.documentElement;
+function real(stay){if(!H.classList.contains('quick'))return;var e=stay&&document.elementFromPoint(innerWidth*.25,innerHeight*.65),t=e&&e.getBoundingClientRect().top;
+H.classList.remove('quick');if(e){t=e.getBoundingClientRect().top-t;if(Math.abs(t)>=1)scrollBy(0,t);}}
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('a[href^="#"],[data-goto],.ev-pill'))real();},true);
+addEventListener('keydown',function(e){if(/^(End|Home|PageDown|PageUp)$/.test(e.key)||(e.metaKey&&/^Arrow(Up|Down)$/.test(e.key)))real();},true);
+addEventListener('mousedown',function(e){if(e.target===H)real();},true);
+var y0=0;addEventListener('scroll',function(){var y=scrollY;if(Math.abs(y-y0)>innerHeight*1.5)real(1);y0=scrollY;},{passive:true});
 document.addEventListener('click',function(e){
 var t=e.target.closest&&e.target.closest('.lvl button,[data-level-switch]');if(!t||(window.__atlas&&__atlas.wired))return;
 var v=t.dataset.level||t.dataset.levelSwitch;mark(v);try{localStorage.setItem('opa-level',v);}catch(x){}scrollTo(0,0);});

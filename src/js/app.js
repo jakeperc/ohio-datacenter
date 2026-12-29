@@ -13,8 +13,11 @@ const A = { ready: false };      // shown: when the first picture was up; ready:
 window.__atlas = A;   // QA hook
 /** Resolves when the next frame has been drawn (or after a second: a hidden tab draws nothing). */
 const drawn = () => new Promise((r) => { setTimeout(r, 1000); requestAnimationFrame(() => setTimeout(r)); });
-/** A script fetched when needed, tried once more if the download fails. */
-const part = (url) => import(url + V).catch(() => new Promise((r) => setTimeout(r, 400)).then(() => import(`${url}${V || '?'}&again`)));
+/** Do it when the page has a moment, or after `ms` at the latest. */
+const soon = (f, ms) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: ms }) : setTimeout(f, Math.min(ms, 200)));
+/** A script fetched when needed. If the download fails, or nothing comes in 20 s, it is tried once more. */
+const inTime = (p) => Promise.race([p, new Promise((_, no) => setTimeout(no, 20000, new Error('no answer')))]);
+const part = (url) => inTime(import(url + V)).catch(() => new Promise((r) => setTimeout(r, 400)).then(() => inTime(import(`${url}${V || '?'}&again`))));
 
 function level() { return document.body.classList.contains('analyst') ? 'analyst' : 'plain'; }
 function markLevel(lv) {
@@ -23,19 +26,33 @@ function markLevel(lv) {
   document.querySelectorAll('.lvl button').forEach((b) => { const on = b.dataset.level === lv; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
 }
 
+/** Change the layout without moving the line the reader is on. Some browsers do this themselves, some only partly, Safari not at all. */
+function keepPlace(change) {
+  const line = scrollY > 0 ? document.elementFromPoint(innerWidth * 0.25, innerHeight * 0.65) : null, marks = line ? [line, line.closest('section')].filter(Boolean) : [];
+  const was = marks.map((m) => m.getBoundingClientRect().top);
+  const r = change();
+  const i = marks.findIndex((m) => m.isConnected), moved = i < 0 ? 0 : marks[i].getBoundingClientRect().top - was[i];
+  if (Math.abs(moved) >= 1) scrollBy(0, moved);
+  return r;
+}
+
 /** Lay out what the first view skipped, one section at a time while nothing else is going on (.quick in app.css). */
 let laying = false;
 async function layRest() {
   if (laying) return;
   laying = true;
   for (let s; (s = document.querySelector(level() === 'analyst' ? '.quick .evidence>section:not(.laid),.quick .site-foot:not(.laid)' : '.quick .step:not(.laid),.quick #appendix:not(.laid),.quick .site-foot:not(.laid)'));) {
-    await new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 250 }) : setTimeout(r, 60)));
-    s.classList.add('laid');
+    await new Promise((r) => soon(r, 250));
+    keepPlace(() => s.classList.add('laid'));
   }
   laying = false;
 }
 
 async function boot() {
+  // an old analyst anchor (e.g. index.html#signals), read now: the map writes its own state into the address later
+  const legacyAnchor = location.hash.match(/^#(scenario|layers|projects|zones|institutions|rate|angles|signals|verify)$/);
+  let readerMoved = false;
+  for (const e of ['wheel', 'touchmove', 'keydown', 'mousedown']) addEventListener(e, () => { readerMoved = true; }, { once: true, passive: true });
   const contentP = json('data/content.json');
   const msg = $('#stage-msg');
   const test = document.createElement('canvas');
@@ -48,8 +65,10 @@ async function boot() {
   // page-level features first (work even if 3D fails)
   const content = await contentP;
   initTerms(content.terms);
-  let extras = () => { extras = () => {}; initBill(content.rates); initHandout(content); };      // far down the page: after the map
-  A.extras = () => extras();
+  // the bill calculator and the printed summary do not need the map: when there is a moment, and never later than this
+  let extras = () => { extras = () => {}; initBill(content.rates); initHandout(content); };
+  soon(() => extras(), 2500);
+  addEventListener('beforeprint', () => extras());
   markLevel(level());
   if (lite) {
     extras();
@@ -93,7 +112,7 @@ async function boot() {
       world.arrangement !== 'map' && explorer.arrange('map');
       story.start({ instant });
     }
-    if (A.ready) layRest();
+    if (A.evidence) layRest();
   }
   await pause();
   if (level() === 'analyst') await tools();
@@ -119,25 +138,24 @@ async function boot() {
 
   // everything else, now that the map is up
   await pause();
+  extras();
   if (!explorer) await tools();
   wireLevelSwitch(setLevel);
   if (level() !== at) setLevel(level(), { instant: true });
   document.body.classList.add('map-ready');   // reveals the buttons that need the live map
-  const evidence = (await part('./evidence.js')).initEvidence(world.content, {
+  const { initEvidence } = await part('./evidence.js');
+  const evidence = keepPlace(() => initEvidence(world.content, {
     reduced,
     onScenario: (k) => explorer.setScen(k),
     onSelectProject: (p) => { explorer.select(p, true); scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); },
-  });
+  }));
   explorer.onSelect = (id) => evidence.highlightRow?.(id);
   explorer.onScen = (k) => evidence.applyScenario?.(k);
   if (explorer.S.selected) explorer.onSelect(explorer.S.selected);
   if (explorer.S.scen !== 'base') explorer.onScen(explorer.S.scen);
   A.evidence = evidence;
-  // an old analyst anchor (e.g. index.html#signals) scrolls to that evidence section once laid out
-  const legacyAnchor = location.hash.match(/^#(scenario|layers|projects|zones|institutions|rate|angles|signals|verify)$/);
-  if (legacyAnchor && level() === 'analyst') document.getElementById(legacyAnchor[1])?.scrollIntoView();
-  await pause();
-  extras();
+  if (legacyAnchor && !readerMoved && level() === 'analyst') document.getElementById(legacyAnchor[1])?.scrollIntoView();
+  layRest();
   const lost = await world.complete;
   if (lost.length) explorer.toast(`Did not load: ${lost.join(', ')}. Reload the page to try again.`, 9000);
   await drawn();
@@ -193,7 +211,6 @@ boot().catch((err) => {      // whatever happened, the page is laid out in full 
   if (!A.lite && document.querySelector('.step')) {
     try {
       document.querySelector('#stage canvas')?.remove();
-      A.extras?.();
       startLite(false, 'The 3D map could not load. These are still images of it. <button type="button" class="pbtn ghost" onclick="location.reload()">Try again</button>');
       if (!A.wired) wireLevelSwitch(null);
       return;

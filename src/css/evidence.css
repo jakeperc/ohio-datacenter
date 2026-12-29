@@ -433,7 +433,7 @@
 .evidence .pfoot .pbtn{margin-top:10px}
 
 /* thumbs need more than a 16 px slider */
-@media (max-width:899px), (max-height:500px) and (pointer:coarse){
+@media (max-width:899px), (max-width:1000px) and (max-height:500px) and (pointer:coarse){
   .evidence input[type=range]{min-height:34px}
   .evidence input[type=number]{min-height:40px}
   .evidence input[type=checkbox]{width:22px;height:22px}

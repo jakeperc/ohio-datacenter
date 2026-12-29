@@ -48,7 +48,7 @@ def main():
         m = page.evaluate("""() => { const st = window.__atlas.stage, nav = performance.getEntriesByType('navigation')[0];
           st.renderer.render(st.scene, st.camera);
           const shown = window.__atlas.shown;
-          return { lcp: Math.round(window.__lcp), shown: Math.round(shown), cls: Math.round(window.__cls * 1000) / 1000, ready: Math.round(performance.now()), dcl: Math.round(nav.domContentLoadedEventEnd),
+          return { lcp: Math.round(window.__lcp), shown: Math.round(shown), names: [...document.querySelectorAll('.lbl')].filter(e => e.style.display === 'block').length, cls: Math.round(window.__cls * 1000) / 1000, ready: Math.round(performance.now()), dcl: Math.round(nav.domContentLoadedEventEnd),
                    calls: st.renderer.info.render.calls, tris: st.renderer.info.render.triangles,
                    res: performance.getEntriesByType('resource').filter(r => r.startTime < shown && r.responseEnd <= shown + 50).map(r => r.name) }; }""")
         f0 = page.evaluate("window.__atlas.stage.frames")
@@ -73,6 +73,7 @@ def main():
         print(f"  JS exact: {by['js']:,} bytes gz · headroom before the {BUDGET['js_gz_kb']} KB budget fails: {js_fail - 1 - by['js']:,} bytes")
         if m["lcp"] > BUDGET["lcp_ms"]: fails.append(f"LCP {m['lcp']} ms > {BUDGET['lcp_ms']}")
         if m["shown"] > BUDGET["shown_ms"]: fails.append(f"3D map up {m['shown']} ms > {BUDGET['shown_ms']}")
+        if not m["names"]: fails.append("no names left on the map once every layer is in")
         if m["cls"] >= BUDGET["cls"]: fails.append(f"CLS {m['cls']} >= {BUDGET['cls']}")
         if kb["js"] > BUDGET["js_gz_kb"]: fails.append(f"JS {kb['js']} KB gz > {BUDGET['js_gz_kb']}")
         if kb["font"] > BUDGET["font_kb"]: fails.append(f"fonts {kb['font']} KB > {BUDGET['font_kb']}")

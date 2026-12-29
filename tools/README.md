@@ -36,14 +36,14 @@ Playwright (`channel="msedge"`), so no browser download is needed.
 | Shipped JS still parses | `python tools/checks/test_dist_strip.py` | `dist.py` drops whole-line `//` comments from `src/js/` and puts the build's name on every script address; this tests both, runs `node --check` on every `dist/js` file (skipped without Node), and checks that the trimmed 3D library has every THREE name the site uses |
 | Freshness (notes only, never fails) | `python tools/checks/freshness.py` (`--strict` to fail) | Notes `data_as_of` > 30 days, a `pane_verified` stamp > 120 days, and key dates that passed in the last 45 days (reread their wording; then add `rechecked: 'YYYY-MM-DD'` to that `dates.yaml` entry to clear the note, it is not shipped) |
 | Analyst views render | `python tools/checks/shots.py` | canvas not blank at 1440×900, 768×1024, 390×844 → `tools/out/shots/` |
-| Every story chapter renders | `python tools/checks/story_shots.py` (`--only=ceiling`) | 11 chapters × desktop + phone → `tools/out/story/` |
+| Every story chapter renders | `python tools/checks/story_shots.py` (`--only=ceiling`) | 11 chapters × desktop + phone, each with its names on the map → `tools/out/story/` |
 | Accessibility | `python tools/checks/a11y.py` | axe-core WCAG 2.1 A/AA: 0 violations in both modes, both sizes |
 | Evidence text matches the live page | `python tools/checks/legacy_parity.py` | every section similarity ≥ 0.97 (catches drift if the live page was edited) |
 | Performance budgets | `python tools/checks/perf.py` | phone profile (4× CPU, ~4G): LCP ≤ 2.0 s, first 3D picture ≤ 3.6 s, CLS < 0.05, and before that picture JS ≤ 200 KB gz, fonts ≤ 95 KB, data ≤ 85 KB gz; 0 frames while idle. Also prints the JS bytes left before the budget fails |
 | Print | `python tools/checks/print_check.py` | Plain prints the handout on ≤ 2 pages; Analyst prints the evidence library; the 3D stage never prints → PDFs in `tools/out/print/` |
 | llms.txt would build (production-only file) | `python tools/llms.py --check` (`build.py --check` also runs it, warn-only) | every sentence the template quotes is on the page; ASCII; under 10 KB; links and anchors resolve; writes nothing |
 
-Last full run (Dec 29, 2026): all green. Plain 1,941 words, grade 7.4. Phone profile: LCP 0.8 s, first 3D picture 2.7 s, CLS 0.002; before that picture JS 182 KB (18.8 KB headroom), fonts 71 KB, data 69 KB. a11y 0 violations; legacy parity >= 0.978 in every section. Plain print 2 pages, Analyst 31 pages. `serve.py` gzips like a real host, so transfer sizes match production.
+Last full run (Dec 29, 2026): all green. Plain 1,941 words, grade 7.4. Phone profile: LCP 0.7 s, first 3D picture 2.7 s, CLS 0.002; before that picture JS 183 KB (17.9 KB headroom), fonts 71 KB, data 74 KB. a11y 0 violations; legacy parity >= 0.978 in every section. Plain print 2 pages, Analyst 31 pages. `serve.py` gzips like a real host, so transfer sizes match production.
 
 ## How the map page loads
 The order matters more than anything else on a phone. `perf.py` guards the result.

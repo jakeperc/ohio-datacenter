@@ -44,9 +44,15 @@ export function initExplorer(world, { reduced }) {
   const x0 = -((lineupOrder.length + demand.ringItems.length) * spacing) / 2;
   lineupOrder.forEach((t, i) => { t.line = new THREE.Vector3(x0 + i * spacing, 0, 360); });
   demand.ringItems.forEach((it, i) => { it.line = new THREE.Vector3(x0 + (lineupOrder.length + i) * spacing, 0.25, 360); });
+  const SURE = { disclosed: 'disclosed', filing: 'filed', reported: 'reported', planned: 'announced', requested: 'requested', floor: 'at least' };
   const lineupLabels = () => {
-    const defs = lineupOrder.map((t) => ({ id: t.p.id, pos: () => new THREE.Vector3(t.cur.x, t.h + 1.5, t.cur.z), text: short(t.p), sub: `${fmt(t.p.mw.value)}${t.p.mw.basis === 'floor' ? '+' : ''}${phoneMQ.matches ? '' : ' · ' + BASIS_LABEL[t.p.mw.basis]}`, pri: 60, rot: true }));
-    demand.ringItems.forEach((it) => defs.push({ id: it.p.id, pos: () => it.cur.clone().add(new THREE.Vector3(0, 1.5, 0)), text: short(it.p), sub: 'MW not disclosed', cls: 'q', pri: 40, rot: true }));
+    // Small screens: one line per bar, steeper the closer the bars stand; if even that is too tight, every other name.
+    const n = lineupOrder.length + demand.ringItems.length, free = Math.max(stage.width - (stage.safe ? stage.safe.l + stage.safe.r : 0), 200);
+    const gap = (free * spacing) / ((n * spacing + 40) * 1.08), LINE = 17.5, line = phoneMQ.matches;
+    const rot = line ? Math.round(Math.min(65, Math.max(38, (Math.asin(Math.min(LINE / gap, 1)) * 180) / Math.PI))) : 38, thin = line && gap < LINE / Math.sin((65 * Math.PI) / 180);
+    const say = (b) => (thin ? SURE[b] : BASIS_LABEL[b]);
+    const defs = lineupOrder.map((t) => ({ id: t.p.id, pos: () => new THREE.Vector3(t.cur.x, t.h + 1.5, t.cur.z), text: short(t.p), sub: `${fmt(t.p.mw.value)}${t.p.mw.basis === 'floor' ? '+' : ''} · ${say(t.p.mw.basis)}`, pri: 60, rot, line, thin }));
+    demand.ringItems.forEach((it) => defs.push({ id: it.p.id, pos: () => it.cur.clone().add(new THREE.Vector3(0, 1.5, 0)), text: short(it.p), sub: thin ? '' : 'MW not disclosed', cls: 'q', pri: 40, rot, line, thin }));
     return defs.concat(world.rulerDefs());
   };
   function placeRuler() {
@@ -224,11 +230,13 @@ export function initExplorer(world, { reduced }) {
     if (world.arrangement === 'map') world.setLayer(id, e.target.checked);
     renderLegend(); stage.invalidate(); saveURL();
   });
-  $('#layer-list').addEventListener('click', (e) => {
-    const b = e.target.closest('.info'); if (!b) return;
-    const m = manifest.layers[b.dataset.src]; if (!m) return;
+  let wanted = null;                // an (i) tapped before the source notes are in is answered when they are
+  const about = (id) => {
+    const m = manifest.layers[id]; wanted = m ? null : id; if (!m) return;
     show(`<div class="kind">Map data</div><h3>${esc(m.sources[0].title)}</h3><dl>${m.sources.map((s) => `<dt>Publisher</dt><dd>${esc(s.publisher)}</dd><dt>Period</dt><dd>${esc(s.data_period || '')}</dd><dt>Retrieved</dt><dd>${esc(s.retrieved || '')}</dd><dt>License</dt><dd>${esc(s.license)}</dd>`).join('')}<dt>Processing</dt><dd>${esc(m.processing)}</dd></dl>${m.caveats.map((c) => `<p>${esc(c)}</p>`).join('')}<div class="src"><b>Query:</b> <span style="word-break:break-all">${esc(m.sources[0].endpoint)}</span></div>`);
-  });
+  };
+  $('#layer-list').addEventListener('click', (e) => { const b = e.target.closest('.info'); if (b) about(b.dataset.src); });
+  world.joined.add((id) => { if (id === 'manifest' && wanted) about(wanted); });
 
   // ---------------- legend
   function renderLegend() {
@@ -308,17 +316,24 @@ export function initExplorer(world, { reduced }) {
     world.L.counties?.features.forEach((f) => { if (f.state === '39' || f.state === '21') idx.push({ t: 'county', ref: f, name: f.name + (f.state === '21' ? ', KY' : ''), sub: 'County', keys: `${f.name} county`.toLowerCase() }); });
     world.L.places.features.forEach((f) => idx.push({ t: 'city', ref: f, name: f.name, sub: 'City', keys: f.name.toLowerCase() }));
   };
-  world.joined.add((id) => { if (id === 'plants' || id === 'counties') idx = null; });
+  let allIn = false;
+  world.complete.then(() => { allIn = true; });
+  world.joined.add((id) => {
+    if (id !== 'plants' && id !== 'counties') return;
+    idx = null;
+    if (!sRes.hidden) runSearch(true);       // a list that is open now has more to show
+  });
   const sBox = $('#search'), sRes = $('#search-results');
   let hits = [], active = -1;
-  function runSearch() {
+  function runSearch(keep) {
+    const was = keep === true && active >= 0 ? hits[active]?.name : null;
     const q = sBox.value.trim().toLowerCase();
     if (q.length < 2) { sRes.hidden = true; sBox.setAttribute('aria-expanded', 'false'); return; }
     if (!idx) buildIndex();
     hits = idx.map((e) => ({ e, sc: e.name.toLowerCase().replace(/^"/, '').startsWith(q) || (e.alt || '').startsWith(q) ? 3 : e.keys.split(/\s+/).some((w) => w.startsWith(q)) ? 2 : e.keys.includes(q) ? 1 : 0 }))
       .filter((h) => h.sc).sort((a, b) => b.sc - a.sc || (a.e.t === 'project' ? 0 : 1) - (b.e.t === 'project' ? 0 : 1)).slice(0, 8).map((h) => h.e);
-    active = hits.length ? 0 : -1;
-    sRes.innerHTML = hits.length ? hits.map((h, i) => `<li role="option" id="sr-${i}" aria-selected="${i === active}" data-i="${i}">${esc(h.name)}<small>${esc(h.sub)}</small></li>`).join('') : '<li aria-disabled="true">No matches</li>';
+    active = hits.length ? Math.max(0, was ? hits.findIndex((h) => h.name === was) : 0) : -1;
+    sRes.innerHTML = hits.length ? hits.map((h, i) => `<li role="option" id="sr-${i}" aria-selected="${i === active}" data-i="${i}">${esc(h.name)}<small>${esc(h.sub)}</small></li>`).join('') : `<li aria-disabled="true">${allIn ? 'No matches' : 'No matches yet. The map is still loading.'}</li>`;
     sRes.hidden = false; sBox.setAttribute('aria-expanded', 'true');
     sBox.setAttribute('aria-activedescendant', active >= 0 ? 'sr-' + active : '');
   }
@@ -340,7 +355,7 @@ export function initExplorer(world, { reduced }) {
     if (h.t === 'county') { show(areaHTML('county', f)); if (!S.back) S.back = pose(); }
     stage.fly({ target: [f.label[0], -f.label[1]], dist: h.t === 'city' ? 90 : 150, az: stage.controls.azimuthAngle, pol: 0.95 });
   }
-  sBox?.addEventListener('input', runSearch);
+  sBox?.addEventListener('input', () => runSearch());
   sBox?.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault(); if (!hits.length) return;

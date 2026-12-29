@@ -18,9 +18,11 @@ export const json = async (u) => (await get(u)).json();
 const ODDS_COLOR = { verylikely: [0x6fe08a, 0.5], likely: [0x6fe08a, 0.3], even: [0xffb640, 0.32], unlikely: [0xff6e5e, 0.28], lowconf: [0x8aa6d6, 0.25] };
 
 const lyr = (n) => loadLyr(`data/geo/${n}.lyr`);
-// The two screen shapes css/app.css also tells apart: a phone (or a narrow window), and a phone on its side.
-export const phoneMQ = matchMedia('(max-width: 899px), (max-height: 500px) and (pointer: coarse)');
-export const sideMQ = matchMedia('(max-width: 899px) and (max-height: 500px), (max-height: 500px) and (pointer: coarse)');
+// The two screen shapes css/app.css also tells apart: a phone (or a narrow window), and a phone on its side. The largest phones are
+// just under 1000 px wide on their side; a wider touch screen that is short is a tablet with its keyboard up, and one under 560 px
+// is an upright phone with its keyboard up. Both stay as they are.
+export const phoneMQ = matchMedia('(max-width: 899px), (max-width: 1000px) and (max-height: 500px) and (pointer: coarse)');
+export const sideMQ = matchMedia('(min-width: 560px) and (max-width: 899px) and (max-height: 500px), (min-width: 560px) and (max-width: 1000px) and (max-height: 500px) and (pointer: coarse)');
 /** The map sits above the text (a phone held upright), not beside it. */
 export const stacked = () => phoneMQ.matches && !sideMQ.matches;
 /** Hand the page back for a moment, so a tap or scroll is answered between pieces of start-up work. */
@@ -35,8 +37,11 @@ export function loadMapData(content) {
     twice(() => new THREE.TextureLoader().loadAsync('data/geo/relief.webp' + V))]);
   const rest = {};
   const after = (id, load) => { rest[id] = first.then(load); rest[id].catch(() => {}); };      // reported in buildWorld
-  for (const id of ['counties', 'transmission', 'territories', 'roads', 'gas', 'aquifer']) after(id, () => lyr(id));
-  for (const id of ['plants', 'manifest']) after(id, () => json(`data/geo/${id}.json`));
+  const file = (id) => json(`data/geo/${id}.json`);
+  after('manifest', () => file('manifest'));      // the source notes: small, and every card quotes them
+  for (const id of ['counties', 'transmission']) after(id, () => lyr(id));
+  after('plants', () => file('plants'));
+  for (const id of ['territories', 'roads', 'gas', 'aquifer']) after(id, () => lyr(id));
   return { first, rest };
 }
 
@@ -188,19 +193,19 @@ export async function buildWorld(host, { reduced, mobile, data }) {
   let go;
   const firstPicture = new Promise((r) => { go = r; });      // parts wait for it, so building them never holds it up
   /** Resolves when every part is in, with the names of any that could not be loaded. The map works without them. */
-  const complete = Promise.all(Object.entries(parts).map(async ([id, build]) => {
-    try {
+  const complete = Promise.all(Object.entries(parts).map(([id, build]) => {
+    const add = async () => {
       const d = await data.rest[id];
       await firstPicture;
       await pause();
       build(d);
       stage.invalidate();
       joined.forEach((f) => f(id));
-      return null;
-    } catch (e) {
-      console.error(e);
-      return { plants: 'Power plants', manifest: 'Source notes' }[id] || layers[id].label;
-    }
+    };
+    const name = { plants: 'Power plants', manifest: 'Source notes' }[id] || layers[id].label;
+    // a download that stalls is reported after a minute; if it still arrives, it joins the map all the same
+    const stalled = data.first.then(() => new Promise((r) => setTimeout(r, 60000, name)));
+    return Promise.race([add().then(() => null, (e) => { console.error(e); return name; }), stalled]);
   })).then((r) => r.filter(Boolean));
 
   // ---------------- picking indexes (made on the first tap that needs them)
@@ -222,8 +227,7 @@ export async function buildWorld(host, { reduced, mobile, data }) {
 
   // ---------------- labels
   const labels = new Labels(host);
-  labels.thin = () => phoneMQ.matches;
-  labels.onFonts = () => { stage._camDirty = true; stage.invalidate(); };
+  labels.onChange = () => { stage._camDirty = true; stage.invalidate(); };
   const city = (name) => L.places.features.find((f) => f.name === name);
   const clusterHeight = (c) => demand.tall.filter((u) => u.p.cluster === c).reduce((a, u) => a + u.h, 0);
   const towerTop = (t) => () => new THREE.Vector3(t.cur.x, t.cur.y + (t.stacked ? clusterHeight(t.p.cluster) - t.base : t.h) + 1, t.cur.z);
@@ -300,23 +304,28 @@ export async function buildWorld(host, { reduced, mobile, data }) {
   });
 
   // ---------------- layer fades
-  const fadeState = new Map();
+  const fadeState = new Map(), fades = new Map();      // how far a layer has faded; the fade now running
   function materialsOf(obj) { const ms = []; obj.traverse((o) => { const m = o.material; if (m) (Array.isArray(m) ? m : [m]).forEach((x) => ms.push(x)); }); return ms; }
   function setLayer(id, on, fade = true) {      // a layer still on its way shows as soon as it is in
     const l = layers[id]; if (!l) return;
     const obj = l.obj;
-    if (!fade || stage.reducedMotion || id === 'demand' || id === 'supply' || id === 'ground') { obj.visible = on; return; }
+    if (!fade || stage.reducedMotion || id === 'demand' || id === 'supply' || id === 'ground') {
+      if (fades.has(id)) { stage.tweens.delete(fades.get(id)); fades.delete(id); fadeState.delete(id); materialsOf(obj).forEach((m) => { m.opacity = m.userData.base ?? m.opacity; }); }
+      obj.visible = on; return;
+    }
     if (on === obj.visible && !fadeState.has(id)) return;
     const ms = materialsOf(obj);
     obj.userData.faded = true;
     ms.forEach((m) => { if (m.userData.base == null) m.userData.base = m.opacity; m.transparent = true; });
     const from = obj.visible ? (fadeState.get(id) ?? 1) : 0;
+    stage.tweens.delete(fades.get(id));      // or the older one would end by hiding what this one shows
     obj.visible = true;
     const tw = stage.tween(650, (e) => {
       const k = from + ((on ? 1 : 0) - from) * e;
       fadeState.set(id, k);
       ms.forEach((m) => { m.opacity = m.userData.base * k; });
-    }, () => { fadeState.delete(id); if (!on) obj.visible = false; ms.forEach((m) => { m.opacity = m.userData.base; }); });
+    }, () => { fadeState.delete(id); fades.delete(id); if (!on) obj.visible = false; ms.forEach((m) => { m.opacity = m.userData.base; }); });
+    fades.set(id, tw);
     return tw;
   }
 
@@ -366,6 +375,7 @@ export async function buildWorld(host, { reduced, mobile, data }) {
     if (sc.ruler === 'mw') defs = defs.concat(rulerDefs());
     labels.set(defs);
     if (sc.camera && !still) stage.fly(cameraFor(sc.camera), !instant);
+    else labels.update(stage.camera, stage.width, stage.height);      // the camera stands still: no blink while the next frame is drawn
     stage.invalidate();
   }
 

@@ -96,7 +96,7 @@ export function initEvidence(content, { onScenario, onSelectProject, reduced } =
       svgA.appendChild(E('text', { x: 0, y: y + 8, style: 'font-family:IBM Plex Mono;font-size:10.5px;fill:#93A8BC' }, `≥ ${tot.toLocaleString('en-US')} MW across ${central.length} projects`));
       y += 48;
       head('SOUTHWEST OHIO', ['Mostly disclosed in acres.', 'No MW estimated for the rest (n.d.)'], '#FF6E5E');
-      sw.forEach((p) => bar((p.plain?.name || p.name).replace(/\s*\(.*?\)/g, ''), swLabel(p), swFill(p) || '#93A8BC', p.acres?.value ? p.acres.value / maxAc : 0, swFill(p) || '#5C7086'));
+      sw.forEach((p) => bar((p.plain?.name || p.name).replace(/\s*\(.*?\)/g, ''), swLabel(p), swFill(p) || '#93A8BC', p.acres?.value ? p.acres.value / maxAc : 0, swFill(p) || 'url(#hatch2)'));
       ['Most of the region’s pipeline is still', 'measured in acres, not megawatts — the', 'information gap IS the finding.'].forEach((l) => { y += 18; svgA.appendChild(E('text', { x: 0, y, style: 'font-family:Barlow Condensed;font-weight:700;font-size:16px;fill:#FFB640' }, l)); });
       svgA.setAttribute('viewBox', `0 0 ${w} ${y + 8}`);
       return;

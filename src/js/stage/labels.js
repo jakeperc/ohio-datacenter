@@ -14,9 +14,9 @@ export class Labels {
     this.defs = [];
     this.pool = [];
     this.max = 40;
-    this.onFonts = null;
+    this.onChange = null;            // the owner draws a frame, which places the labels: the camera may be standing still
     // labels are placed by their width, which changes when a font arrives after the map: measure again
-    document.fonts?.addEventListener?.('loadingdone', () => { this._measured = false; this.onFonts?.(); });
+    document.fonts?.addEventListener?.('loadingdone', () => { this._measured = false; this.onChange?.(); });
   }
 
   /** defs: [{id, pos: Vector3 | () => Vector3, text, sub?, pri, cls?, side?: 'right' | 'left'}] */
@@ -34,12 +34,13 @@ export class Labels {
       const d = defs[i];
       this._hide(el);
       if (!d) return;
-      el.className = 'lbl ' + (d.cls || '') + (d.rot ? ' rot' : '');
+      el.className = 'lbl ' + (d.cls || '') + (d.rot ? ' rot' : '') + (d.line ? ' line' : '');
       el.firstChild.textContent = d.text;
       el.lastChild.textContent = d.sub || '';
       el.dataset.id = d.id || '';
     });
     this._measured = false;
+    this.onChange?.();
   }
 
   // write to the page only what changed since the last frame
@@ -74,10 +75,10 @@ export class Labels {
         : d.side === 'left' ? { l: x - 6 - w, r: x - 6, t: y - h / 2, b: y + h / 2 }
         : { l: x - w / 2, r: x + w / 2, t: y - h - 6, b: y - 6 };
       if (d.rot) {
-        // phones: name only as many bars as can be read; the rest still open on a tap
-        if (this.thin?.() && x - rotX < h / Math.sin(38 * Math.PI / 180)) { this._hide(el); continue; }
+        // too many bars for the screen: name only as many as can be read, the rest still open on a tap
+        if (d.thin && x - rotX < h / Math.sin((d.rot * Math.PI) / 180)) { this._hide(el); continue; }
         rotX = x;
-        this._show(el, `translate(${Math.round(x - 4)}px, ${Math.round(y - h - 4)}px) rotate(-38deg)`);
+        this._show(el, `translate(${Math.round(x - 4)}px, ${Math.round(y - h - 4)}px) rotate(-${d.rot}deg)`);
         shown++;
         continue;
       }

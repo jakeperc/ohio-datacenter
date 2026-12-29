@@ -55,6 +55,8 @@ body.plain .stage-msg{align-items:flex-end;padding-bottom:22px}
 .lbl .s{display:block;font-weight:500;font-size:11.5px;color:var(--ink-soft)}
 .lbl .s:empty{display:none}
 .lbl.rot{transform-origin:0 100%}
+.lbl.line .s{display:inline;margin-left:6px}
+.lbl.line .s:empty{display:none}
 .lbl.city{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
 .lbl.tick{font-family:var(--mono);font-size:10.5px;font-weight:500;color:var(--ink)}
 .lbl.q{color:var(--ink-soft)}
@@ -273,7 +275,7 @@ body.plain.free .free-card.on{display:block;position:absolute;left:12px;bottom:1
 
 /* ---------------- phones & small tablets ----------------
    A phone on its side can be wider than 899 px, so a short touch screen counts too. js/world.js uses the same two tests. */
-@media (max-width: 899px), (max-height: 500px) and (pointer: coarse){
+@media (max-width: 899px), (max-width: 1000px) and (max-height: 500px) and (pointer: coarse){
   .topbar{gap:8px;padding:0 max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left))}
   .brand b{font-size:17px}
   .brand span{display:none}
@@ -313,9 +315,7 @@ body.plain.free .free-card.on{display:block;position:absolute;left:12px;bottom:1
   .calc .row span b{white-space:normal}
   .calc .row .nw,.calc .row .term{white-space:normal;text-align:left}
 }
-@media (max-width: 899px), (max-height: 500px) and (pointer: coarse){
-  .lbl.rot .s{display:inline;margin-left:6px}
-  .lbl.rot .s:empty,.lbl.rot.q .s{display:none}      /* a ring already means the MW is not disclosed */
+@media (max-width: 899px), (max-width: 1000px) and (max-height: 500px) and (pointer: coarse){
   .lrow{padding:6px 0}
   .lrow .info{position:relative}
   .lrow .info::after{content:"";position:absolute;inset:-9px}      /* a 38 px touch area around the 20 px button */
@@ -327,12 +327,13 @@ body.plain.free .free-card.on{display:block;position:absolute;left:12px;bottom:1
 @media (max-width: 520px){ .brand b{font-size:16px} }
 @media (max-width: 340px){ .brand b{font-size:14.5px} }
 /* a phone on its side: everything fits the short screen */
-@media (max-width: 899px) and (max-height: 500px), (max-height: 500px) and (pointer: coarse){
+@media (min-width: 560px) and (max-width: 899px) and (max-height: 500px), (min-width: 560px) and (max-width: 1000px) and (max-height: 500px) and (pointer: coarse){
   /* Analyst: the details card moves to the left */
   body.analyst #app{min-height:0}
   .navpad{top:10px}
   body.analyst .navpad .txt{display:block}
-  body.plain.free .navpad{top:62px}
+  body.plain.free .navpad{top:10px}
+  body.plain.free .free-bar{right:80px}
   body.analyst .inspector{right:auto;width:min(340px,44vw);max-height:calc(100svh - var(--topbar) - 74px)}
   /* Plain: the map sits beside the text, as on a computer; above it, there would be room for one line */
   body.plain #app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
@@ -411,7 +412,7 @@ body.plain.free .free-card.on{display:block;position:absolute;left:12px;bottom:1
 .seg .l-short{display:none}
 .brand b span{font:inherit;color:inherit}
 @media (max-width: 1279px){ body.analyst .seg .l-long{display:none} body.analyst .seg .l-short{display:inline} }
-@media (max-width: 899px), (max-height: 500px) and (pointer: coarse){
+@media (max-width: 899px), (max-width: 1000px) and (max-height: 500px) and (pointer: coarse){
   .brand b span.b-long{display:inline}
   .seg .l-long{display:none}
   .seg .l-short{display:inline}

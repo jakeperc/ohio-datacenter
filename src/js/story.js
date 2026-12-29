@@ -39,7 +39,7 @@ export function initStory(world, explorer, { reduced }) {
   const mkObserver = () => {
     const phone = stacked();
     return new IntersectionObserver((es) => {
-      for (const en of es) if (en.isIntersecting && active) apply(en.target.dataset.ch);
+      for (const en of es) if (en.isIntersecting && active && en.target.dataset.ch !== current) apply(en.target.dataset.ch);
     }, { rootMargin: phone ? '-68% 0px -28% 0px' : '-48% 0px -48% 0px' });
   };
   let io = mkObserver();

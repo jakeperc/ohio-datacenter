@@ -21,6 +21,7 @@ OUT = ROOT / "tools" / "out" / "story"
 def main():
     story = yaml.safe_load((ROOT / "content" / "story.yaml").read_text(encoding="utf-8"))
     ids = [c["id"] for c in story["chapters"] if not ONLY or c["id"] in ONLY]
+    named = {c["id"]: c.get("scene", {}).get("labels") for c in story["chapters"]}      # chapters that name places
     OUT.mkdir(parents=True, exist_ok=True)
     fails = []
     with sync_playwright() as pw:
@@ -53,6 +54,8 @@ def main():
                     fails.append(f"{size}/{cid}: active chapter is {st['cur']}")
                 if st["lit"] < 0.3:
                     fails.append(f"{size}/{cid}: canvas looks blank {st}")
+                if named.get(cid) and not st["labels"]:
+                    fails.append(f"{size}/{cid}: no names on the map")
                 print(f"  {size:<7} {cid:<9} {json.dumps(st)}")
                 page.close()
         if "phone" in WANT and not ONLY:       # the Analyst map as a phone first shows it, without buttons or labels: its still picture

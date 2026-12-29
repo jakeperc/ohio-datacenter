@@ -19,7 +19,8 @@ export class Stage {
     host.appendChild(this.canvas);
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: false });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2));
-    this.renderer.setClearColor(0x04070c, 1);
+    const night = () => this.renderer.setClearColor(0x04070c, 1);
+    night();
     this.scene = new THREE.Scene();
     this.scene.fog = new THREE.Fog(0x04070c, 900, 1900);
     this.camera = new THREE.PerspectiveCamera(38, 1, 1, 5000);
@@ -56,7 +57,7 @@ export class Stage {
     this.controls.addEventListener('update', () => { this._camDirty = true; });
 
     this.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true; });
-    this.canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.invalidate(); });
+    this.canvas.addEventListener('webglcontextrestored', () => { this.lost = false; night(); this.invalidate(); });      // three.js forgets the background colour
     new ResizeObserver(() => this.resize()).observe(host);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) this.invalidate(); });
     this.resize();
