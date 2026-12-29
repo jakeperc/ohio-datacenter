@@ -1,6 +1,7 @@
 """Turn the story screenshots (tools/out/story, from checks/story_shots.py) into lite-mode posters:
 the stage area of each chapter, cropped and saved as WebP in src/img/posters/.
-Also writes src/img/og.png (social preview) from the ceiling chapter.
+Also writes src/img/og.png (social preview) from the ceiling chapter, and analyst-m.webp, which a phone shows while the
+Analyst map loads.
 
 Usage: python tools/checks/story_shots.py && python tools/posters.py
 """
@@ -29,6 +30,12 @@ def main():
             og.save(ROOT / "src" / "img" / "og.png", "PNG", optimize=True)
     for f in sorted(SRC.glob("phone-*.png")):
         cid = f.stem.split("-", 1)[1]
+        if cid == "analyst":                   # the map only, centred as the page centres it (css/app.css, .stage-msg)
+            im = Image.open(f).convert("RGB")
+            w, h = im.size
+            half = round(w * 0.44)
+            im.crop((0, h // 2 - half, w, h // 2 + half)).save(OUT / "analyst-m.webp", "WEBP", quality=42, method=6)
+            continue
         im = Image.open(f).convert("RGB")
         w, h = im.size
         stage_h = max(round(h * 0.52), 280)

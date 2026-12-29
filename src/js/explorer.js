@@ -1,8 +1,8 @@
 // Analyst explorer: layer panel, inspector, legend, lineup, project list, picking.
 // Also provides pick handling for the Plain "explore the map yourself" mode (plain inspector card).
-import * as THREE from 'three';
+import * as THREE from '../vendor/site3d.min.js';
 import { STATUS_COLOR, STATUS_LABEL, FUEL_COLOR, KM_PER_MW, CAP_MW, heightKm } from './stage/towers.js';
-import { BASIS_LABEL, fmt, esc, short } from './world.js';
+import { BASIS_LABEL, fmt, esc, short, phoneMQ, sideMQ } from './world.js';
 
 const KIND_LABEL = { data_center: 'Data center', onsite_power: 'On-site power plant (for data centers)', site: 'Former power-plant site', node: 'Gas infrastructure', zone: 'Assessment zone' };
 const $ = (s) => document.querySelector(s);
@@ -11,11 +11,10 @@ export function initExplorer(world, { reduced }) {
   const { stage, layers, demand, supply, ruler, labels, manifest, projects } = world;
   const S = { selected: null, back: null, on: {}, region: 'all', basis: new Set(['solid', 'striped', 'outline', 'floor', 'none']), zones: false, scen: 'base' };
   const BASIS_GROUP = { disclosed: 'solid', filing: 'solid', reported: 'striped', planned: 'striped', requested: 'outline', floor: 'floor', none: 'none' };
-  for (const id of Object.keys(layers)) S.on[id] = layers[id].obj.visible;
+  for (const id of Object.keys(layers)) S.on[id] = !!layers[id].on;      // what the map opens with, whatever the story shows right now
   const insp = $('#inspector');
   const HINT = insp.innerHTML;                       // what the inspector says when nothing is open
   const closeBtn = $('#insp-close');
-  const phoneMQ = matchMedia('(max-width: 899px)');
   const bodyIs = (c) => document.body.classList.contains(c);
 
   // ---------------- labels for the explore map
@@ -45,9 +44,15 @@ export function initExplorer(world, { reduced }) {
   const x0 = -((lineupOrder.length + demand.ringItems.length) * spacing) / 2;
   lineupOrder.forEach((t, i) => { t.line = new THREE.Vector3(x0 + i * spacing, 0, 360); });
   demand.ringItems.forEach((it, i) => { it.line = new THREE.Vector3(x0 + (lineupOrder.length + i) * spacing, 0.25, 360); });
+  const SURE = { disclosed: 'disclosed', filing: 'filed', reported: 'reported', planned: 'announced', requested: 'requested', floor: 'at least' };
   const lineupLabels = () => {
-    const defs = lineupOrder.map((t) => ({ id: t.p.id, pos: () => new THREE.Vector3(t.cur.x, t.h + 1.5, t.cur.z), text: short(t.p), sub: `${fmt(t.p.mw.value)}${t.p.mw.basis === 'floor' ? '+' : ''} · ${BASIS_LABEL[t.p.mw.basis]}`, pri: 60, rot: true }));
-    demand.ringItems.forEach((it) => defs.push({ id: it.p.id, pos: () => it.cur.clone().add(new THREE.Vector3(0, 1.5, 0)), text: short(it.p), sub: 'MW not disclosed', cls: 'q', pri: 40, rot: true }));
+    // Small screens: one line per bar, steeper the closer the bars stand; if even that is too tight, every other name.
+    const n = lineupOrder.length + demand.ringItems.length, free = Math.max(stage.width - (stage.safe ? stage.safe.l + stage.safe.r : 0), 200);
+    const gap = (free * spacing) / ((n * spacing + 40) * 1.08), LINE = 17.5, line = phoneMQ.matches;
+    const rot = line ? Math.round(Math.min(65, Math.max(38, (Math.asin(Math.min(LINE / gap, 1)) * 180) / Math.PI))) : 38, thin = line && gap < LINE / Math.sin((65 * Math.PI) / 180);
+    const say = (b) => (thin ? SURE[b] : BASIS_LABEL[b]);
+    const defs = lineupOrder.map((t) => ({ id: t.p.id, pos: () => new THREE.Vector3(t.cur.x, t.h + 1.5, t.cur.z), text: short(t.p), sub: `${fmt(t.p.mw.value)}${t.p.mw.basis === 'floor' ? '+' : ''} · ${say(t.p.mw.basis)}`, pri: 60, rot, line, thin }));
+    demand.ringItems.forEach((it) => defs.push({ id: it.p.id, pos: () => it.cur.clone().add(new THREE.Vector3(0, 1.5, 0)), text: short(it.p), sub: thin ? '' : 'MW not disclosed', cls: 'q', pri: 40, rot, line, thin }));
     return defs.concat(world.rulerDefs());
   };
   function placeRuler() {
@@ -118,10 +123,12 @@ export function initExplorer(world, { reduced }) {
   function syncBottom() {
     requestAnimationFrame(() => {
       const card = bodyIs('free') ? ($('#free-card').classList.contains('on') ? $('#free-card') : null) : (bodyIs('has-card') ? $('.inspector') : null);
-      stage.setSafeBottom(phoneMQ.matches && card ? card.offsetHeight + 14 : 0);
+      stage.setSafeBottom(phoneMQ.matches && card && !sideMQ.matches ? card.offsetHeight + 14 : 0);
+      if (sideMQ.matches) stage.setSafeArea(card ? card.offsetWidth + 14 : 0, 68); else if (phoneMQ.matches) world.updateSafe?.();
     });
   }
   phoneMQ.addEventListener?.('change', syncBottom);
+  sideMQ.addEventListener?.('change', syncBottom);
   function show(html) {
     document.body.classList.add('has-card');
     if (bodyIs('free')) { const c = $('#free-card'); c.innerHTML = html + '<button type="button" class="xclose" aria-label="Close details and go back" title="Close ( Esc )">×</button>'; c.classList.add('on'); }
@@ -184,8 +191,8 @@ export function initExplorer(world, { reduced }) {
     }
     const g = stage.groundPoint(e.clientX, e.clientY); if (!g) return;
     const x = g.x, y = -g.z, tol = stage.kmPerPixel() * (touch ? 18 : 8);
-    if (layers.transmission.obj.visible) { const n = world.txIndex.nearest(x, y, tol); if (n) return show(lineHTML('tx', n.feature)); }
-    if (layers.gas.obj.visible) { const n = world.gasIndex.nearest(x, y, tol); if (n) return show(lineHTML('gas', n.feature)); }
+    if (layers.transmission.obj.visible) { const n = world.txIndex?.nearest(x, y, tol); if (n) return show(lineHTML('tx', n.feature)); }
+    if (layers.gas.obj.visible) { const n = world.gasIndex?.nearest(x, y, tol); if (n) return show(lineHTML('gas', n.feature)); }
     if (layers.territories.obj.visible) { const f = world.polyPick(world.L.territories, x, y); if (f) return show(areaHTML('territory', f)); }
     const c = world.polyPick(world.L.counties, x, y); if (c) show(areaHTML('county', c));
   });
@@ -223,11 +230,13 @@ export function initExplorer(world, { reduced }) {
     if (world.arrangement === 'map') world.setLayer(id, e.target.checked);
     renderLegend(); stage.invalidate(); saveURL();
   });
-  $('#layer-list').addEventListener('click', (e) => {
-    const b = e.target.closest('.info'); if (!b) return;
-    const m = manifest.layers[b.dataset.src]; if (!m) return;
+  let wanted = null;                // an (i) tapped before the source notes are in is answered when they are
+  const about = (id) => {
+    const m = manifest.layers[id]; wanted = m ? null : id; if (!m) return;
     show(`<div class="kind">Map data</div><h3>${esc(m.sources[0].title)}</h3><dl>${m.sources.map((s) => `<dt>Publisher</dt><dd>${esc(s.publisher)}</dd><dt>Period</dt><dd>${esc(s.data_period || '')}</dd><dt>Retrieved</dt><dd>${esc(s.retrieved || '')}</dd><dt>License</dt><dd>${esc(s.license)}</dd>`).join('')}<dt>Processing</dt><dd>${esc(m.processing)}</dd></dl>${m.caveats.map((c) => `<p>${esc(c)}</p>`).join('')}<div class="src"><b>Query:</b> <span style="word-break:break-all">${esc(m.sources[0].endpoint)}</span></div>`);
-  });
+  };
+  $('#layer-list').addEventListener('click', (e) => { const b = e.target.closest('.info'); if (b) about(b.dataset.src); });
+  world.joined.add((id) => { if (id === 'manifest' && wanted) about(wanted); });
 
   // ---------------- legend
   function renderLegend() {
@@ -299,20 +308,32 @@ export function initExplorer(world, { reduced }) {
   document.querySelectorAll('[data-scen-a]').forEach((b) => b.addEventListener('click', () => setScen(b.dataset.scenA)));
 
   // ---------------- search (projects, plants, counties, cities)
-  const idx = [];
-  projects.filter((p) => p.x != null || p.kind === 'site').forEach((p) => idx.push({ t: 'project', id: p.id, name: p.name, alt: (p.plain?.name || '').toLowerCase(), sub: `${KIND_LABEL[p.kind] || ''} · ${p.ledger?.loc || ''}`, keys: [p.name, p.plain?.name, p.ledger?.loc, p.ledger?.sub].filter(Boolean).join(' ').toLowerCase() }));
-  world.plants.forEach((p) => { if (!p.project) idx.push({ t: 'plant', ref: p, name: p.name, sub: `Power plant · ${p.fuel} · ${fmt(p.mw)} · ${p.county || ''}, ${p.state}`, keys: `${p.name} ${p.county} ${p.owner}`.toLowerCase() }); });
-  world.L.counties.features.forEach((f) => { if (f.state === '39' || f.state === '21') idx.push({ t: 'county', ref: f, name: f.name + (f.state === '21' ? ', KY' : ''), sub: 'County', keys: `${f.name} county`.toLowerCase() }); });
-  world.L.places.features.forEach((f) => idx.push({ t: 'city', ref: f, name: f.name, sub: 'City', keys: f.name.toLowerCase() }));
+  let idx = null;                 // made at the first search, and again if more places have come in since
+  const buildIndex = () => {
+    idx = [];
+    projects.filter((p) => p.x != null || p.kind === 'site').forEach((p) => idx.push({ t: 'project', id: p.id, name: p.name, alt: (p.plain?.name || '').toLowerCase(), sub: `${KIND_LABEL[p.kind] || ''} · ${p.ledger?.loc || ''}`, keys: [p.name, p.plain?.name, p.ledger?.loc, p.ledger?.sub].filter(Boolean).join(' ').toLowerCase() }));
+    world.plants.forEach((p) => { if (!p.project) idx.push({ t: 'plant', ref: p, name: p.name, sub: `Power plant · ${p.fuel} · ${fmt(p.mw)} · ${p.county || ''}, ${p.state}`, keys: `${p.name} ${p.county} ${p.owner}`.toLowerCase() }); });
+    world.L.counties?.features.forEach((f) => { if (f.state === '39' || f.state === '21') idx.push({ t: 'county', ref: f, name: f.name + (f.state === '21' ? ', KY' : ''), sub: 'County', keys: `${f.name} county`.toLowerCase() }); });
+    world.L.places.features.forEach((f) => idx.push({ t: 'city', ref: f, name: f.name, sub: 'City', keys: f.name.toLowerCase() }));
+  };
+  let allIn = false;
+  world.complete.then(() => { allIn = true; });
+  world.joined.add((id) => {
+    if (id !== 'plants' && id !== 'counties') return;
+    idx = null;
+    if (!sRes.hidden) runSearch(true);       // a list that is open now has more to show
+  });
   const sBox = $('#search'), sRes = $('#search-results');
   let hits = [], active = -1;
-  function runSearch() {
+  function runSearch(keep) {
+    const was = keep === true && active >= 0 ? hits[active]?.name : null;
     const q = sBox.value.trim().toLowerCase();
     if (q.length < 2) { sRes.hidden = true; sBox.setAttribute('aria-expanded', 'false'); return; }
+    if (!idx) buildIndex();
     hits = idx.map((e) => ({ e, sc: e.name.toLowerCase().replace(/^"/, '').startsWith(q) || (e.alt || '').startsWith(q) ? 3 : e.keys.split(/\s+/).some((w) => w.startsWith(q)) ? 2 : e.keys.includes(q) ? 1 : 0 }))
       .filter((h) => h.sc).sort((a, b) => b.sc - a.sc || (a.e.t === 'project' ? 0 : 1) - (b.e.t === 'project' ? 0 : 1)).slice(0, 8).map((h) => h.e);
-    active = hits.length ? 0 : -1;
-    sRes.innerHTML = hits.length ? hits.map((h, i) => `<li role="option" id="sr-${i}" aria-selected="${i === active}" data-i="${i}">${esc(h.name)}<small>${esc(h.sub)}</small></li>`).join('') : '<li aria-disabled="true">No matches</li>';
+    active = hits.length ? Math.max(0, was ? hits.findIndex((h) => h.name === was) : 0) : -1;
+    sRes.innerHTML = hits.length ? hits.map((h, i) => `<li role="option" id="sr-${i}" aria-selected="${i === active}" data-i="${i}">${esc(h.name)}<small>${esc(h.sub)}</small></li>`).join('') : `<li aria-disabled="true">${allIn ? 'No matches' : 'No matches yet. The map is still loading.'}</li>`;
     sRes.hidden = false; sBox.setAttribute('aria-expanded', 'true');
     sBox.setAttribute('aria-activedescendant', active >= 0 ? 'sr-' + active : '');
   }
@@ -334,7 +355,7 @@ export function initExplorer(world, { reduced }) {
     if (h.t === 'county') { show(areaHTML('county', f)); if (!S.back) S.back = pose(); }
     stage.fly({ target: [f.label[0], -f.label[1]], dist: h.t === 'city' ? 90 : 150, az: stage.controls.azimuthAngle, pol: 0.95 });
   }
-  sBox?.addEventListener('input', runSearch);
+  sBox?.addEventListener('input', () => runSearch());
   sBox?.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault(); if (!hits.length) return;
@@ -360,7 +381,8 @@ export function initExplorer(world, { reduced }) {
     sheetBtn.textContent = open ? 'Close' : 'Search & layers';
   });
 
-  // ---------------- URL state (analyst): #sel=..&l=..&z=1&sc=..&arr=..&f=..&b=..&cam=x,z,dist,az,pol
+  // ---------------- URL state (analyst): #sel=..&l=..&z=1&sc=..&arr=..&f=..&b=..&cam=x,z,dist,az,pol[,lens]
+  // lens: only when it is not the normal one (a tall, narrow phone sees all of Ohio through a wider lens)
   let urlT = 0;
   function saveURL() {
     if (!document.body.classList.contains('analyst')) return;
@@ -374,7 +396,8 @@ export function initExplorer(world, { reduced }) {
       if (world.arrangement === 'lineup') h.set('arr', 'lineup');
       if (S.region !== 'all') h.set('f', S.region);
       if (S.basis.size < 5) h.set('b', [...S.basis].join(','));
-      h.set('cam', [t.x, t.z, c.distance, c.azimuthAngle, c.polarAngle].map((v) => +v.toFixed(2)).join(','));
+      const lens = Math.round(stage.camera.fov);
+      h.set('cam', [t.x, t.z, c.distance, c.azimuthAngle, c.polarAngle, ...(lens !== 38 ? [lens] : [])].map((v) => +v.toFixed(2)).join(','));
       try { history.replaceState(null, '', '#' + h.toString()); } catch (e) { /* ignore */ }
     }, 350);
   }
@@ -389,8 +412,9 @@ export function initExplorer(world, { reduced }) {
     if (h.get('sel') && world.byId[h.get('sel')]) select(world.byId[h.get('sel')], false);
     if (h.get('arr') === 'lineup') arrange('lineup');
     else if (h.get('cam')) {
-      const [x, z, d, az, pol] = h.get('cam').split(',').map(Number);
-      if ([x, z, d, az, pol].every(Number.isFinite)) stage.fly({ target: [x, z], dist: d, az, pol, fov: 38 }, false);
+      const [x, z, d, az, pol, lens] = h.get('cam').split(',').map(Number);
+      const fov = lens > 38 && lens <= 60 && stage.width < stage.height * 0.6 ? lens : 38;      // a wide lens is for tall screens only
+      if ([x, z, d, az, pol].every(Number.isFinite)) stage.fly({ target: [x, z], dist: d, az, pol, fov }, false);
     }
     return true;
   }
@@ -399,7 +423,7 @@ export function initExplorer(world, { reduced }) {
     const url = location.href;
     try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch (e) { prompt('Copy this link:', url); }
   });
-  function toast(t) { const el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 1800); }
+  function toast(t, ms = 1800) { const el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), ms); }
 
   /** Enter analyst explore: restore the explorer's own layer choices and labels. */
   function enter({ instant = false } = {}) {
@@ -415,6 +439,6 @@ export function initExplorer(world, { reduced }) {
   }
   /** Plain free-explore: story layers stay, labels become the explorer's. */
   function enterFree() { labels.set(mapLabelDefs()); placeRuler(); }
-  const api = { enter, enterFree, select, clearSelection, arrange, mapLabelDefs, S, renderLegend, setScen, onSelect: null, onScen: null };
+  const api = { toast, enter, enterFree, select, clearSelection, arrange, mapLabelDefs, S, renderLegend, setScen, onSelect: null, onScen: null };
   return api;
 }

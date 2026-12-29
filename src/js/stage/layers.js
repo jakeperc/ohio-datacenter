@@ -1,9 +1,6 @@
 // Builders that turn decoded .lyr layers into Three.js objects.
 // World frame: x = east (km), y = up (km), z = -north (km).
-import * as THREE from 'three';
-import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
-import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
-import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import * as THREE from '../../vendor/site3d.min.js';
 import { eachPolyline } from './lyr.js';
 
 export const PAL = {
@@ -13,33 +10,39 @@ export const PAL = {
 
 const _c = new THREE.Color();
 
+/** three.js draws solid lines in the order their materials were made, so a layer that loads late has its material made early. */
+export const lineMaterial = ({ width = 1.2, opacity = 1 } = {}) => new THREE.LineMaterial({
+  linewidth: width, vertexColors: true, transparent: opacity < 1, opacity, depthWrite: false, worldUnits: false,
+});
+
 /**
  * Fat lines from a line section. opts:
  *  y: height above ground (km); width: px; color(feature, index) -> hex|null (null = skip);
- *  prefix: 'l'; opacity
+ *  prefix: 'l'; opacity; mat: a material made earlier with lineMaterial() (then width and opacity are its own)
  */
 export function buildLines(L, opts) {
-  const { y = 0.1, width = 1.2, prefix = 'l', color, opacity = 1 } = opts;
+  const { y = 0.1, prefix = 'l', color } = opts;
   const pos = L.arrays[prefix + '_pos'], q = L.q;
-  const P = [], C = [];
+  const runs = []; let n = 0;
   eachPolyline(L, prefix, (fi, a, b) => {
     const hex = color ? color(L.features[fi] || {}, fi) : 0xffffff;
-    if (hex == null) return;
-    _c.set(hex);
-    for (let k = a; k < b - 1; k++) {
-      P.push(pos[2 * k] * q, y, -pos[2 * k + 1] * q, pos[2 * k + 2] * q, y, -pos[2 * k + 3] * q);
-      C.push(_c.r, _c.g, _c.b, _c.r, _c.g, _c.b);
-    }
+    if (hex != null && b - a > 1) { runs.push([hex, a, b]); n += b - a - 1; }
   });
-  const geo = new LineSegmentsGeometry();
+  const P = new Float32Array(n * 6), C = new Float32Array(n * 6);
+  let o = 0;
+  for (const [hex, a, b] of runs) {
+    _c.set(hex);
+    for (let k = a; k < b - 1; k++, o += 6) {
+      P[o] = pos[2 * k] * q; P[o + 1] = y; P[o + 2] = -pos[2 * k + 1] * q;
+      P[o + 3] = pos[2 * k + 2] * q; P[o + 4] = y; P[o + 5] = -pos[2 * k + 3] * q;
+      C[o] = C[o + 3] = _c.r; C[o + 1] = C[o + 4] = _c.g; C[o + 2] = C[o + 5] = _c.b;
+    }
+  }
+  const geo = new THREE.LineSegmentsGeometry();
   geo.setPositions(P);
   geo.setColors(C);
-  const mat = new LineMaterial({
-    linewidth: width, vertexColors: true, transparent: opacity < 1, opacity,
-    depthWrite: false, worldUnits: false,
-  });
-  const obj = new LineSegments2(geo, mat);
-  obj.computeLineDistances?.();
+  const mat = opts.mat || lineMaterial(opts);
+  const obj = new THREE.LineSegments2(geo, mat);
   obj.renderOrder = 5;
   obj.userData.lineMaterial = mat;
   return obj;
@@ -63,7 +66,9 @@ export function buildPolys(L, opts) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(P, 3));
   geo.setAttribute('color', new THREE.BufferAttribute(C, 4));
-  geo.setIndex(new THREE.BufferAttribute(idx, 1));
+  // leave out the triangles of skipped features: they would be drawn, fully transparent, on every frame
+  const used = [...cache.values()].includes(null) ? idx.filter((v, i) => cache.get(vf[idx[i - (i % 3)]]) != null) : idx;
+  geo.setIndex(new THREE.BufferAttribute(used, 1));
   const mat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.renderOrder = 2;

@@ -1,5 +1,7 @@
 // Plain story: scroll-driven chapters (native scrolling, no scroll-jacking).
 // Each .step that crosses the reading line applies its scene state to the shared stage.
+import { stacked } from './world.js';
+
 const $ = (s) => document.querySelector(s);
 const ODDS = { verylikely: ['Very likely', '80–95%'], likely: ['Likely', '55–80%'], even: ['Even odds', '45–55%'], unlikely: ['Unlikely', '20–45%'], lowconf: ['Low confidence', '—'] };
 const BAND = { bypass: [2, 4], base: [5, 15], capture: [15, 25] };
@@ -11,6 +13,7 @@ function todayISO() {
   return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
 }
 
+/** @param explorer () => the map explorer, which arrives after the first picture */
 export function initStory(world, explorer, { reduced }) {
   const { stage } = world;
   const chapters = world.content.story?.chapters || [];
@@ -34,24 +37,29 @@ export function initStory(world, explorer, { reduced }) {
 
   // reading line: middle of the text area (desktop: viewport middle; phone: below the sticky map)
   const mkObserver = () => {
-    const phone = matchMedia('(max-width: 899px)').matches;
+    const phone = stacked();
     return new IntersectionObserver((es) => {
-      for (const en of es) if (en.isIntersecting && active) apply(en.target.dataset.ch);
+      for (const en of es) if (en.isIntersecting && active && en.target.dataset.ch !== current) apply(en.target.dataset.ch);
     }, { rootMargin: phone ? '-68% 0px -28% 0px' : '-48% 0px -48% 0px' });
   };
   let io = mkObserver();
   steps.forEach((s) => io.observe(s));
-  let wasPhone = matchMedia('(max-width: 899px)').matches;
+  let wasPhone = stacked();
   addEventListener('resize', () => {
-    const phone = matchMedia('(max-width: 899px)').matches;
+    const phone = stacked();
     if (phone !== wasPhone) { wasPhone = phone; io.disconnect(); io = mkObserver(); steps.forEach((s) => io.observe(s)); }
   });
 
   dots.forEach((d) => d.addEventListener('click', () => {
     const el = document.getElementById('chapter-' + d.dataset.goto);
-    el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: matchMedia('(max-width: 899px)').matches ? 'start' : 'center' });
+    el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: stacked() ? 'start' : 'center' });
     el.querySelector('h2')?.focus({ preventScroll: true });
   }));
+
+  // the utility areas and the power plants bring shapes and labels that some chapters show: draw the current one again
+  world.joined.add((id) => {
+    if (active && current && (id === 'territories' || id === 'plants') && !document.body.classList.contains('free')) world.applyScene(byId[current].scene || {}, { instant: true, still: true });
+  });
 
   // ---------------- "three cases" controls
   const zoneKey = $('#zone-key');
@@ -87,7 +95,7 @@ export function initStory(world, explorer, { reduced }) {
     world.updateSafe?.();
     stage.controls.enabled = true;
     world.applyScene({ layers: ['ground', 'states', 'counties', 'rivers', 'transmission', 'demand'], ruler: 'mw' });
-    explorer.enterFree();
+    explorer().enterFree();
     stage.fly({ fov: 38, ...world.VIEWS.state() });
     $('#free-back')?.focus();
   }
@@ -101,7 +109,7 @@ export function initStory(world, explorer, { reduced }) {
     stage.controls.enabled = false;
     if (current) apply(current);
     // back to the chapter the reader was on
-    document.getElementById('chapter-' + (resumeAt || current))?.scrollIntoView({ block: matchMedia('(max-width: 899px)').matches ? 'start' : 'center' });
+    document.getElementById('chapter-' + (resumeAt || current))?.scrollIntoView({ block: stacked() ? 'start' : 'center' });
   }
   document.querySelectorAll('[data-free-go]').forEach((b) => b.addEventListener('click', enterFree));
   $('#free-back')?.addEventListener('click', exitFree);
@@ -114,7 +122,7 @@ export function initStory(world, explorer, { reduced }) {
       const hash = (location.hash.match(/ch=([\w-]+)/) || [])[1];
       const first = hash && byId[hash] ? hash : (steps.find((s) => { const r = s.getBoundingClientRect(); return r.bottom > innerHeight * 0.5; })?.dataset.ch || chapters[0]?.id);
       apply(first, { instant });
-      if (hash && byId[hash]) document.getElementById('chapter-' + hash)?.scrollIntoView({ block: matchMedia('(max-width: 899px)').matches ? 'start' : 'center' });
+      if (hash && byId[hash]) document.getElementById('chapter-' + hash)?.scrollIntoView({ block: stacked() ? 'start' : 'center' });
     },
     stop() { active = false; document.body.classList.remove('free'); },
     get current() { return current; },

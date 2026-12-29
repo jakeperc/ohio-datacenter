@@ -6,6 +6,8 @@ tools/out/*
 !tools/out/counties.km.geojson
 # 13 MB source workbook. tools/fetch.py plants_860m downloads it; its hash is in plants_860m.meta.json.
 tools/raw/plants_860m.xlsx
+# Library sources for tools/vendor.py: it downloads them and checks them against tools/vendor-lock.json.
+tools/raw/vendor/
 __pycache__/
 *.pyc
 .env*

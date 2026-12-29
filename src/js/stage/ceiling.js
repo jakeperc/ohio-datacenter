@@ -1,7 +1,7 @@
 // "The ceiling": AEP Ohio's peak-demand band vs the data-center requests it received.
 // Uses its own gigawatt scale (announced on screen) — data-center towers are hidden in this scene
 // so the two scales are never mixed.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/site3d.min.js';
 import { PAL, buildLines } from './layers.js';
 import { eachPolyline } from './lyr.js';
 
@@ -12,8 +12,9 @@ export const VIEW_AZ = 0.6;          // camera azimuth of this scene; the ruler 
  * @param territories decoded territories.lyr
  * @param at {x,y} km where the requests tower stands (Columbus / New Albany)
  * @param figures {requests, afterTariff, pending, peakLo, peakHi} in GW (from content, sourced)
+ * @param mat line material for the outline (made by the caller, see lineMaterial)
  */
-export function buildCeiling(territories, at, figures) {
+export function buildCeiling(territories, at, figures, mat) {
   const g = new THREE.Group();
   g.visible = false;
   const { requests, afterTariff, pending, peakLo, peakHi } = figures;
@@ -51,7 +52,7 @@ export function buildCeiling(territories, at, figures) {
   wall.renderOrder = 8;
   g.add(wall);
   // outline the slab with the real AEP Ohio boundary at both heights
-  for (const h of [lo, hi]) g.add(buildLines(territories, { y: h, width: 1.6, color: (f, i) => (i === fid ? PAL.teal : null) }));
+  for (const h of [lo, hi]) g.add(buildLines(territories, { y: h, mat, color: (f, i) => (i === fid ? PAL.teal : null) }));
   // --- the requests tower: three nested columns, each in its label's colour
   const box = (hGW, side) => { const geo = new THREE.BoxGeometry(side, hGW * KM_PER_GW, side); geo.translate(0, (hGW * KM_PER_GW) / 2, 0); return geo; };
   const place = (m, order) => { m.position.set(at.x, 0, -at.y); m.renderOrder = order; return m; };

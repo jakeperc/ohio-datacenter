@@ -1,9 +1,9 @@
 // The 3D stage: one WebGL context, camera-controls, render-on-demand loop,
 // resize/context-loss handling, simple tweens and picking.
-import * as THREE from 'three';
-import CameraControls from '../../vendor/camera-controls/camera-controls.module.min.js';
+import * as THREE from '../../vendor/site3d.min.js';
 import { syncLineResolution } from './layers.js';
 
+const { CameraControls } = THREE;
 CameraControls.install({ THREE });
 
 const ease = (t) => 1 - Math.pow(1 - t, 3);
@@ -19,7 +19,8 @@ export class Stage {
     host.appendChild(this.canvas);
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: false });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2));
-    this.renderer.setClearColor(0x04070c, 1);
+    const night = () => this.renderer.setClearColor(0x04070c, 1);
+    night();
     this.scene = new THREE.Scene();
     this.scene.fog = new THREE.Fog(0x04070c, 900, 1900);
     this.camera = new THREE.PerspectiveCamera(38, 1, 1, 5000);
@@ -42,20 +43,21 @@ export class Stage {
 
     this.world = new THREE.Group();
     this.scene.add(this.world);
-    this.clock = new THREE.Clock();
+    this._last = performance.now();
     this.tweens = new Set();
     this.onFrame = new Set();       // callbacks (dt) while animating
     this.onCamera = new Set();      // callbacks after a render in which the camera changed
     this._raf = 0;
     this._dirty = true;
     this._camDirty = true;
+    this.waiting = true;            // nothing is drawn until start(): the scene is still being put together
     this.frames = 0;                // rendered frames (exposed for QA)
     this.controls.addEventListener('control', () => this.invalidate());
     this.controls.addEventListener('wake', () => this.invalidate());
     this.controls.addEventListener('update', () => { this._camDirty = true; });
 
     this.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true; });
-    this.canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.invalidate(); });
+    this.canvas.addEventListener('webglcontextrestored', () => { this.lost = false; night(); this.invalidate(); });      // three.js forgets the background colour
     new ResizeObserver(() => this.resize()).observe(host);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) this.invalidate(); });
     this.resize();
@@ -73,17 +75,37 @@ export class Stage {
     this.invalidate();
   }
 
+  /** The first view is set up: draw it. */
+  start() {
+    this.waiting = false;
+    this.controls.update(0);       // the camera is where the view put it: sizes and labels that follow it are right from the first frame
+    if (this.applySafeArea()) this.controls.update(0);
+    this._cameraMoved();
+    this.invalidate();
+  }
+
+  /** After the camera has moved: everything that follows it. */
+  _cameraMoved() {
+    this._camDirty = false;
+    const d = this.controls.distance;                     // fog scales with zoom so nothing in view is fogged out
+    this.scene.fog.near = d * 1.4; this.scene.fog.far = d * 3.2;
+    this.camera.far = Math.max(5000, d * 4); this.camera.updateProjectionMatrix();
+    this.camera.updateMatrixWorld();
+    for (const f of this.onCamera) f();
+  }
+
   invalidate() {
     this._dirty = true;
-    if (!this._raf) this._raf = requestAnimationFrame(() => this._frame());
+    if (!this._raf && !this.waiting) this._raf = requestAnimationFrame(() => this._frame());
   }
 
   _frame() {
     this._raf = 0;
-    const dt = Math.min(this.clock.getDelta(), 0.1);
+    const now = performance.now();
+    const dt = Math.min((now - this._last) / 1000, 0.1);
+    this._last = now;
     const moving = this.controls.update(dt);
     let animating = false;
-    const now = performance.now();
     for (const tw of [...this.tweens]) {
       const t = Math.min(1, (now - tw.t0) / tw.dur);
       tw.step(ease(t), t);
@@ -97,12 +119,8 @@ export class Stage {
         this.frames++;
       }
       if (moving || this._camDirty) {
-        this._camDirty = false;
         if (this.applySafeArea()) this.invalidate();     // the shifted view needs one more frame
-        const d = this.controls.distance;                     // fog scales with zoom so nothing in view is fogged out
-        this.scene.fog.near = d * 1.4; this.scene.fog.far = d * 3.2;
-        this.camera.far = Math.max(5000, d * 4); this.camera.updateProjectionMatrix();
-        for (const f of this.onCamera) f();
+        this._cameraMoved();
       }
       this._dirty = false;
     }
@@ -129,7 +147,8 @@ export class Stage {
     const f1 = fov || 38;                    // normal lens unless a view asks otherwise
     if (f1 !== this.camera.fov) {
       const f0 = this.camera.fov;
-      this.tween(anim ? 900 : 1, (e) => { this.camera.fov = f0 + (f1 - f0) * e; this.camera.updateProjectionMatrix(); this._camDirty = true; });
+      if (!anim) { this.camera.fov = f1; this.camera.updateProjectionMatrix(); this._camDirty = true; }
+      else this.tween(900, (e) => { this.camera.fov = f0 + (f1 - f0) * e; this.camera.updateProjectionMatrix(); this._camDirty = true; });
     }
     this.invalidate();
   }

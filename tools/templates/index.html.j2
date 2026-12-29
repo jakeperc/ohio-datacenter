@@ -20,27 +20,42 @@
 {% endif %}
 <script type="application/ld+json">{{ ld_json|safe }}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2304070C'/%3E%3Crect x='7' y='14' width='5' height='12' fill='%233CE8D0'/%3E%3Crect x='14' y='7' width='5' height='19' fill='%23FFB640'/%3E%3Crect x='21' y='18' width='5' height='8' fill='%238AA6D6'/%3E%3C/svg%3E">
-<link rel="preload" href="fonts/Barlow-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/BarlowCondensed-700-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/fonts.css">
-<link rel="stylesheet" href="css/app.css">
-<link rel="stylesheet" href="css/evidence.css">
-<script type="importmap">
-{ "imports": {
-  "three": "./vendor/three/three.module.min.js",
-  "three/addons/": "./vendor/three/addons/"
-} }
+<script>
+/* Before anything else: pick the view, then ask for things in the order they are needed: its still picture, the scripts,
+   and the first map files, which js/stage/lyr.js picks up when the scripts are in. */
+(function(){
+if(location.hash==='#mining'){location.replace('mining/');return;}
+var v='plain',q=null,h=location.hash,s=location.search,D=document,V='?v=__BUILD__';
+try{v=localStorage.getItem('opa-level')||'plain';}catch(e){}
+try{q=new URLSearchParams(s).get('view');if(q==='plain'||q==='analyst')v=q;}catch(e){}
+/* links to the old single-page version: analyst anchors open the Analyst view; old plain anchors go to the Q&A */
+if(!q&&/^#(map-sec|scenario|layers|projects|zones|institutions|rate|angles|signals|verify|footer-gaps)$/.test(h))v='analyst';
+if(/^#(basics|questions)$/.test(h)){v='plain';try{history.replaceState(null,'','#appendix');}catch(e){}}
+D.documentElement.dataset.start=v==='analyst'?'analyst':'plain';
+/* a fresh visit to the top of the page: text far below can wait for the map (.quick in css/app.css) */
+var nav=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
+if((!nav||nav.type==='navigate')&&(!h||/^#(l|sel|cam)=/.test(h)))D.documentElement.classList.add('quick');
+function ahead(u,x){var l=D.createElement('link');if(x==='js')l.rel='modulepreload';else{l.rel='preload';l.as='image';if(x)l.crossOrigin='anonymous';else l.fetchPriority='high';}l.href=u;D.head.appendChild(l);}
+var tall=matchMedia('(max-width: 899px) and (min-height: 501px)').matches;
+if(v!=='analyst')ahead('img/posters/opening-'+(tall?'m':'d')+'.webp');else if(tall&&innerWidth<600)ahead('img/posters/analyst-m.webp');
+{{ preloads|tojson }}.concat(v==='analyst'?['js/explorer.js','js/nav.js']:[]).forEach(function(u){ahead(u+V,'js');});
+if(!window.fetch)return;
+var E=window.__early={},get=function(u){(E[u]=fetch(u+V,{priority:'low'})).catch(function(){});};
+setTimeout(function(){
+get('data/content.json');
+var lite=(s.match(/[?&]lite=(\w)/)||[])[1],weak=navigator.deviceMemory<=2||matchMedia('(prefers-reduced-data: reduce)').matches;
+if(lite==='1'||(weak&&lite!=='0'))return;
+['ground.lyr','states.lyr','rivers.lyr','places.lyr','points.json'].forEach(function(n){get('data/geo/'+n);});
+ahead('data/geo/relief.webp'+V,1);
+});
+})();
 </script>
-{% for m in preloads %}
-<link rel="modulepreload" href="{{ m }}">
-{% endfor %}
+<link rel="preload" href="fonts/Barlow-400-core.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/BarlowCondensed-700-core.woff2" as="font" type="font/woff2" crossorigin>
+<style>{{ css|safe }}</style>
 </head>
 <body>
-<script>(function(){if(location.hash==='#mining'){location.replace('mining/');return;}var v='plain',q=null;try{v=localStorage.getItem('opa-level')||'plain';}catch(e){}try{q=new URLSearchParams(location.search).get('view');if(q==='plain'||q==='analyst')v=q;}catch(e){}
-/* links to the old single-page version: analyst anchors open the Analyst view; old plain anchors go to the Q&A */
-var h=location.hash;if(!q&&/^#(map-sec|scenario|layers|projects|zones|institutions|rate|angles|signals|verify|footer-gaps)$/.test(h))v='analyst';
-if(/^#(basics|questions)$/.test(h)){v='plain';try{history.replaceState(null,'','#appendix');}catch(e){}}
-document.body.classList.add(v==='analyst'?'analyst':'plain');})();</script>
+<script>document.body.classList.add(document.documentElement.dataset.start||'plain');</script>
 <a class="skip" href="#appendix">Skip to the questions and answers</a>
 <header class="topbar">
   <div class="brand"><b>Ohio Data Center<span class="b-long"> Buildout</span></b><span>Power, the grid and southwest Ohio</span></div>
@@ -59,11 +74,33 @@ document.body.classList.add(v==='analyst'?'analyst':'plain');})();</script>
     </div>
   </div>
 </header>
+<script>
+/* The view switch works from the first paint; js/app.js takes over once the map is up. If the scripts never arrive, say so. */
+(function(){
+var B=document.body,b=document.querySelectorAll('.lvl button');
+function mark(v){B.classList.toggle('analyst',v==='analyst');B.classList.toggle('plain',v!=='analyst');for(var i=0;i<b.length;i++){var on=b[i].dataset.level===v;b[i].classList.toggle('on',on);b[i].setAttribute('aria-pressed',on);}}
+mark(B.classList.contains('analyst')?'analyst':'plain');
+/* a jump down the page needs the real heights above the place it lands (.quick in css/app.css): links, keys and the scroll bar */
+var H=document.documentElement;
+function real(stay){if(!H.classList.contains('quick'))return;var e=stay&&document.elementFromPoint(innerWidth*.25,innerHeight*.65),t=e&&e.getBoundingClientRect().top;
+H.classList.remove('quick');if(e){t=e.getBoundingClientRect().top-t;if(Math.abs(t)>=1)scrollBy(0,t);}}
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('a[href^="#"],[data-goto],.ev-pill'))real();},true);
+addEventListener('keydown',function(e){if(/^(End|Home|PageDown|PageUp)$/.test(e.key)||(e.metaKey&&/^Arrow(Up|Down)$/.test(e.key)))real();},true);
+addEventListener('mousedown',function(e){if(e.target===H)real();},true);
+var y0=0;addEventListener('scroll',function(){var y=scrollY;if(Math.abs(y-y0)>innerHeight*1.5)real(1);y0=scrollY;},{passive:true});
+document.addEventListener('click',function(e){
+var t=e.target.closest&&e.target.closest('.lvl button,[data-level-switch]');if(!t||(window.__atlas&&__atlas.wired))return;
+var v=t.dataset.level||t.dataset.levelSwitch;mark(v);try{localStorage.setItem('opa-level',v);}catch(x){}scrollTo(0,0);});
+window.mapLate=function(t){var m=document.getElementById('stage-msg');if(!m||m.hidden)return;m.querySelector('span').innerHTML=t+' <button type="button" class="pbtn" onclick="location.reload()">Try again</button>';};
+addEventListener('error',function(e){if(!window.__atlas&&/\/(js|vendor)\//.test(e.filename||''))mapLate('The 3D map did not load.');});
+setTimeout(function(){mapLate('The 3D map is taking a long time.');},30000);
+})();
+</script>
 
 <main id="app">
   <section id="stage" class="stage" aria-label="3D map">
     <div class="stage-msg" id="stage-msg">
-      <picture class="boot-poster"><source media="(max-width: 899px)" srcset="img/posters/opening-m.webp"><img src="img/posters/opening-d.webp" alt="" fetchpriority="high"></picture>
+      <picture class="boot-poster"><source media="(max-width: 899px) and (min-height: 501px)" srcset="img/posters/opening-m.webp"><img src="img/posters/opening-d.webp" alt="" fetchpriority="high"></picture>
       <span>Loading the 3D map…</span>
     </div>
     <div id="tooltip" class="tip" role="presentation"></div>
@@ -230,6 +267,6 @@ document.body.classList.add(v==='analyst'?'analyst':'plain');})();</script>
 <div id="term-pop" role="tooltip" hidden></div>
 <div id="handout" aria-hidden="true"></div>
 <noscript><p class="nojs">The 3D map needs JavaScript; the story text above works without it.</p></noscript>
-<script type="module" src="js/app.js"></script>
+<script type="module" src="js/app.js?v=__BUILD__" onerror="mapLate('The 3D map did not load.')"></script>
 </body>
 </html>

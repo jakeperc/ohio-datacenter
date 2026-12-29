@@ -1,8 +1,8 @@
 """Performance check against the plan's budgets.
 
 Measures (installed Edge, Playwright + Chrome DevTools Protocol):
-  * LCP and "3D ready" time on a throttled phone profile (4x CPU slowdown, ~4G network)
-  * gzipped bytes of JS / CSS / fonts / data actually requested for the first story chapter
+  * LCP, first 3D picture and "every layer in" on a throttled phone profile (4x CPU slowdown, ~4G network)
+  * gzipped bytes of JS / CSS / fonts / data requested before that first picture (styles are inside the HTML)
   * draw calls + triangles, and frames rendered while idle (should be 0)
 
 Usage: python tools/checks/perf.py [base_url]   (needs tools/serve.py running)
@@ -17,7 +17,7 @@ from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SITE = ROOT / "dist"   # measure exactly what gets uploaded
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8780/"
-BUDGET = {"js_gz_kb": 260, "font_kb": 120, "data_first_kb": 250, "lcp_ms": 2500, "cls": 0.05, "calls": 60}
+BUDGET = {"js_gz_kb": 200, "font_kb": 95, "data_first_kb": 85, "lcp_ms": 2000, "shown_ms": 3600, "cls": 0.05, "calls": 60}
 
 
 def gz_size(url):
@@ -47,9 +47,10 @@ def main():
         page.wait_for_timeout(1500)
         m = page.evaluate("""() => { const st = window.__atlas.stage, nav = performance.getEntriesByType('navigation')[0];
           st.renderer.render(st.scene, st.camera);
-          return { lcp: Math.round(window.__lcp), cls: Math.round(window.__cls * 1000) / 1000, ready: Math.round(performance.now()), dcl: Math.round(nav.domContentLoadedEventEnd),
+          const shown = window.__atlas.shown;
+          return { lcp: Math.round(window.__lcp), shown: Math.round(shown), names: [...document.querySelectorAll('.lbl')].filter(e => e.style.display === 'block').length, cls: Math.round(window.__cls * 1000) / 1000, ready: Math.round(performance.now()), dcl: Math.round(nav.domContentLoadedEventEnd),
                    calls: st.renderer.info.render.calls, tris: st.renderer.info.render.triangles,
-                   res: performance.getEntriesByType('resource').map(r => r.name) }; }""")
+                   res: performance.getEntriesByType('resource').filter(r => r.startTime < shown && r.responseEnd <= shown + 50).map(r => r.name) }; }""")
         f0 = page.evaluate("window.__atlas.stage.frames")
         page.wait_for_timeout(2000)
         idle = page.evaluate("window.__atlas.stage.frames") - f0
@@ -62,7 +63,7 @@ def main():
                 continue
             by[kind] += gz_size(u)
         kb = {k: round(v / 1024) for k, v in by.items()}
-        print(f"  phone (4x CPU, ~4G): LCP {m['lcp']} ms · CLS {m['cls']} · DOMContentLoaded {m['dcl']} ms · 3D ready {m['ready']} ms")
+        print(f"  phone (4x CPU, ~4G): LCP {m['lcp']} ms · CLS {m['cls']} · DOMContentLoaded {m['dcl']} ms · 3D map up {m['shown']} ms · every layer in {m['ready']} ms")
         print(f"  gzipped KB — html {kb['html']} · js {kb['js']} · css {kb['css']} · fonts {kb['font']} · data {kb['data']} · images {kb['img']}")
         print(f"  draw calls {m['calls']} · triangles {m['tris']} · frames rendered while idle (2 s): {idle}")
         # The KB figures are rounded, which hides how close JS is to failing. Show exact bytes left.
@@ -71,6 +72,8 @@ def main():
             js_fail += 1
         print(f"  JS exact: {by['js']:,} bytes gz · headroom before the {BUDGET['js_gz_kb']} KB budget fails: {js_fail - 1 - by['js']:,} bytes")
         if m["lcp"] > BUDGET["lcp_ms"]: fails.append(f"LCP {m['lcp']} ms > {BUDGET['lcp_ms']}")
+        if m["shown"] > BUDGET["shown_ms"]: fails.append(f"3D map up {m['shown']} ms > {BUDGET['shown_ms']}")
+        if not m["names"]: fails.append("no names left on the map once every layer is in")
         if m["cls"] >= BUDGET["cls"]: fails.append(f"CLS {m['cls']} >= {BUDGET['cls']}")
         if kb["js"] > BUDGET["js_gz_kb"]: fails.append(f"JS {kb['js']} KB gz > {BUDGET['js_gz_kb']}")
         if kb["font"] > BUDGET["font_kb"]: fails.append(f"fonts {kb['font']} KB > {BUDGET['font_kb']}")
