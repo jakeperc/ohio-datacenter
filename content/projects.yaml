@@ -24,7 +24,7 @@ projects:
     loc: New Albany, Beech Rd
     status_label: Under construction
     load_label: '>1 GW'
-    notes: First DC over 1 GW; first phase finished, reported 10/2026, still expanding; ~400 MW on-site gas planned
+    notes: Planned at over 1 GW; first phase finished, reported 10/2026, still expanding; ~400 MW on-site gas planned
   map:
     legacy_site: newalbany
     label: New Albany Cluster
@@ -222,7 +222,7 @@ projects:
 - id: edgeconnex_ashville
   name: EdgeConneX Ashville
   kind: data_center
-  status: pr
+  status: uc
   region: central
   county_fips: '39129'
   location:
@@ -235,33 +235,37 @@ projects:
   ledger:
     sub: ''
     loc: Pickaway Co.
-    status_label: Proposed; gas plant approved 11/19/26
+    status_label: Under construction (reported)
     load_label: n.d. + 800 MW gas
-    notes: 18 buildings; 800 MW gas plant approved by the state siting board 11/19/26; voters rejected the village's deal 11/3/26
+    notes: Two buildings on ~195 ac; 800 MW gas plant approved by the state siting board 11/19/26; voters repealed the village's framework deal 11/3/26
   map:
     legacy_site: ashville
     label: EdgeConneX Ashville
     load_label: Undisclosed + 800 MW on-site gas
-    blurb: 680 acres of farmland on the edge of a village of 4,600. 18 buildings planned, plus an 800 MW gas plant
-      that the Ohio Power Siting Board approved on Nov 19, 2026 (case 26-196-EL-BGN). It will serve only the data
-      center and will not connect to the grid. On Nov 3 about 82% of village voters rejected the village's deal with the developer.
+    blurb: Two data center buildings planned on about 195 acres at the edge of a village of 4,600, cut back from 680 acres
+      after the village denied an annexation in Feb 2026. Construction is reported under way. An 800 MW gas plant
+      was approved by the Ohio Power Siting Board on Nov 19, 2026 (case 26-196-EL-BGN); it will serve only the data
+      center and will not connect to the grid. On Nov 3 about 82% of village voters repealed the village's framework deal with the
+      developer; reports say that does not stop construction.
     rows:
     - - Operator
       - EdgeConneX
     - - Status
-      - Proposed · gas plant approved 11/19/26
+      - Under construction (reported) · gas plant approved 11/19/26
     - - County
       - Pickaway
     - - Friction
-      - Voters rejected the village deal 11/3/26
+      - Voters repealed the village framework deal 11/3/26
   plain:
     src: site:ashville
-    plain: A proposed 18-building campus south of Columbus. The state approved its gas power plant on Nov 19. Village
-      voters had rejected the local deal with the developer on Nov 3.
+    plain: Two data centers south of Columbus, reported under construction. The state approved a gas power plant for
+      them on Nov 19. Village voters had repealed a local deal with the developer on Nov 3, which does not stop the work.
   legacy: true
   sources:
   - 'Ohio Power Siting Board release, Nov 19, 2026: 800 MW Ashville Energy Center approved, case 26-196-EL-BGN'
-  - 'Vermilion Daily, Nov 21, 2026: about 82% of Ashville voters rejected the development agreement on Nov 3'
+  - 'Scioto Post, Nov 3, 2026: 81.65% voted to repeal the village framework deal; two buildings on roughly 195 acres'
+  - 'Data Center Dynamics, Feb 5, 2026: annexation for the 680-acre plan denied'
+  - 'Yahoo News, Oct 29, 2026 (citing NBC4 Columbus) and Baxtel, Nov 26, 2026 (citing Signal Ohio): construction under way'
 - id: piketon
   name: SB Energy / SoftBank — DOE Portsmouth
   kind: data_center
@@ -292,8 +296,9 @@ projects:
       paid by the project; dedicated rate structure. Proof that gas-anchored campuses in SOUTHERN Ohio, not just
       Columbus, are now the flagship model. The first gas plant, up to 1.77 GW, is before the Ohio Power Siting Board
       (case 26-0746-EL-BGN). A public hearing was held Dec 10, 2026, and an evidentiary hearing is set for Jan 6, 2027; no decision yet.
-      The board did approve a 51-mile, 765 kV power line for the campus on Dec 17 (about $1.1B). Bloomberg reported
-      on Dec 25 that SoftBank has put SB Energy's stock listing on hold; the company says the first phase is still on track for 2028.
+      The board did approve a 51-mile, 765 kV power line for the campus on Dec 17 (AEP estimates about $1.1B). Bloomberg reported
+      on Dec 25, citing unnamed people, that SoftBank has put SB Energy's stock listing on hold and is exploring backup
+      plans in case the campus falls years behind. An SB Energy spokesperson told the local paper the first phase is on track for 2028.
     rows:
     - - Operator
       - SB Energy / SoftBank
@@ -491,7 +496,7 @@ projects:
     load_label: ~180 MW (reported, unconfirmed by Meta)
     notes: 607 ac, $1B, 2 x 350k sq ft; NDA hid operator; traced to Meta by Hunterbrook (4/2026), named by city
       8/18/26 + $8M Meta pledge; 25 MW ban approved & 3 commissioners recalled 11/3/26 (certified);
-      water booster contract tabled 12/8/26; wider ban set for a 2/2/27 vote (date could move)
+      water booster contract tabled 12/8/26, reportedly approved 12/22/26; wider ban planned for a 2/2/27 vote (not confirmed)
   map:
     legacy_site: piqua
     label: '"Project Klondike" — Piqua'
@@ -525,12 +530,14 @@ projects:
       for local emergency services.
     contested: Piqua voters approved a 25-megawatt limit on data centers and [[recall|recalled]] three city commissioners
       on Nov 3. The city says it is unclear how the limit affects this project. Meta says it will work with local
-      officials on the future of its investment. On Dec 8 the new commission put off a water contract for the project.
+      officials on the future of its investment. The new commission put off a water
+      contract for the project on Dec 8, then reportedly approved it on Dec 22.
   legacy: true
   sources:
   - 'Citizen Portal, Oct 7, 2026: Piqua commission set Feb 2, 2027 for a second data-center charter measure'
   - 'Dayton Daily News, Sep 14, 2026: the measure would ban data centers and cryptocurrency mining in the city'
   - 'Miami Valley Today, Nov 19, 2026: elections board still waiting for ballot language on some petitions'
+  - 'Citizen Portal, Dec 22, 2026: commission approved the Drake Road water booster station contract (R-133-26)'
 - id: logistix_hamilton
   name: Logistix data center
   kind: data_center
