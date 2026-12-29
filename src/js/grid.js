@@ -8,7 +8,7 @@ const MON = { '06': 'Jun', '07': 'Jul', '08': 'Aug', '09': 'Sep' };
 const md = (s) => `${MON[s.slice(0, 2)]} ${+s.slice(3)}`;
 const css = (v) => getComputedStyle($('.mk')).getPropertyValue(v).trim();
 
-const data = await (await fetch('../data/market.json')).json();
+const data = await (await fetch('../data/market.json' + new URL(import.meta.url).search)).json();
 const press = (sel, on) => document.querySelectorAll(sel).forEach((b) => { const x = b === on; b.classList.toggle('on', x); b.setAttribute('aria-pressed', x); });
 
 // ---- summer chart

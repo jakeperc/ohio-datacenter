@@ -366,7 +366,8 @@ export function initExplorer(world, { reduced }) {
     sheetBtn.textContent = open ? 'Close' : 'Search & layers';
   });
 
-  // ---------------- URL state (analyst): #sel=..&l=..&z=1&sc=..&arr=..&f=..&b=..&cam=x,z,dist,az,pol
+  // ---------------- URL state (analyst): #sel=..&l=..&z=1&sc=..&arr=..&f=..&b=..&cam=x,z,dist,az,pol[,lens]
+  // lens: only when it is not the normal one (a tall, narrow phone sees all of Ohio through a wider lens)
   let urlT = 0;
   function saveURL() {
     if (!document.body.classList.contains('analyst')) return;
@@ -380,7 +381,8 @@ export function initExplorer(world, { reduced }) {
       if (world.arrangement === 'lineup') h.set('arr', 'lineup');
       if (S.region !== 'all') h.set('f', S.region);
       if (S.basis.size < 5) h.set('b', [...S.basis].join(','));
-      h.set('cam', [t.x, t.z, c.distance, c.azimuthAngle, c.polarAngle].map((v) => +v.toFixed(2)).join(','));
+      const lens = Math.round(stage.camera.fov);
+      h.set('cam', [t.x, t.z, c.distance, c.azimuthAngle, c.polarAngle, ...(lens !== 38 ? [lens] : [])].map((v) => +v.toFixed(2)).join(','));
       try { history.replaceState(null, '', '#' + h.toString()); } catch (e) { /* ignore */ }
     }, 350);
   }
@@ -395,8 +397,9 @@ export function initExplorer(world, { reduced }) {
     if (h.get('sel') && world.byId[h.get('sel')]) select(world.byId[h.get('sel')], false);
     if (h.get('arr') === 'lineup') arrange('lineup');
     else if (h.get('cam')) {
-      const [x, z, d, az, pol] = h.get('cam').split(',').map(Number);
-      if ([x, z, d, az, pol].every(Number.isFinite)) stage.fly({ target: [x, z], dist: d, az, pol, fov: 38 }, false);
+      const [x, z, d, az, pol, lens] = h.get('cam').split(',').map(Number);
+      const fov = lens > 38 && lens <= 60 && stage.width < stage.height * 0.6 ? lens : 38;      // a wide lens is for tall screens only
+      if ([x, z, d, az, pol].every(Number.isFinite)) stage.fly({ target: [x, z], dist: d, az, pol, fov }, false);
     }
     return true;
   }

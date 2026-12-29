@@ -37,7 +37,7 @@
   "ground": {
    "file": "ground.lyr",
    "bytes": 30244,
-   "sha256": "6efee2645cfe5a1f9f4396211be006af4fb92f3fd60d46de8b5ac96117bccc92",
+   "sha256": "ac6a83049bcd3dc16d5686d661a8b0925d579257d4404ee3a65cbdd22695eb0d",
    "processing": "lat/lon grid 97x77 projected to LAEA km",
    "counts": {
     "vertices": 7469
@@ -61,7 +61,7 @@
   "states": {
    "file": "states.lyr",
    "bytes": 12558,
-   "sha256": "1696ef9edfc172acfa9c48354892d2fc9f8a17d1470765a5c77d012e2a48b132",
+   "sha256": "44887d30c572d6e2086a6d3f68e44fcd80de59d0f5b4cb7db478f9b826da2ab1",
    "processing": "clip to bbox; LAEA km; simplify 0.25 km; earcut",
    "counts": {
     "states": 6,
@@ -85,7 +85,7 @@
   "counties": {
    "file": "counties.lyr",
    "bytes": 114646,
-   "sha256": "41bf234c9f91b1d6aab3a7e4872f7ea8c38f45887a4f8aeecbe922455056bb36",
+   "sha256": "1320591a4750824b2cdfdeee78dd5279fd69083c33c2778cfe2f5dd23b33e611",
    "processing": "clip; shared borders drawn once; LAEA km; simplify 0.3 km; earcut",
    "counts": {
     "counties": 176,
@@ -109,7 +109,7 @@
   "territories": {
    "file": "territories.lyr",
    "bytes": 32704,
-   "sha256": "1c6a80f653c7299053dd807ad786de9f43e474fe37b0d66ce9931f37ae4590c4",
+   "sha256": "582915472214aa79b91f548050cfa057bc241a364e9f7a46a6619e952e6ecf4b",
    "processing": "select investor-owned utilities; union by utility; LAEA km; simplify 0.5 km",
    "counts": {
     "zones": 4,
@@ -136,7 +136,7 @@
   "rivers": {
    "file": "rivers.lyr",
    "bytes": 4540,
-   "sha256": "2d95b33255749adc88522ffcf32790b010b5a6ce65ea5066a8c742edb8929d4d",
+   "sha256": "53f9778c07989dbc7d1fbc50f7494054592d288b4f4cd3cdde6bd844bfbb8cd8",
    "processing": "clip; merge by feature key; LAEA km; simplify 0.12 km",
    "counts": {
     "features": 6,
@@ -160,7 +160,7 @@
   "roads": {
    "file": "roads.lyr",
    "bytes": 6522,
-   "sha256": "b2386366f0c3efb8d8080229921e67aa5b41e9ca599e021e4036e19a939404a8",
+   "sha256": "4aa8afac7d66a8062974cf3f3f3beefcb7be300c351d61fae3ae03871de9d1f4",
    "processing": "clip; merge by feature key; LAEA km; simplify 0.25 km",
    "counts": {
     "features": 11,
@@ -184,7 +184,7 @@
   "transmission": {
    "file": "transmission.lyr",
    "bytes": 82260,
-   "sha256": "d7a898e514626b5031549417610b7027184613dc402f4a85bd30b854d1b7730d",
+   "sha256": "7ea72ae49e1a2309afea4894e2728f4faadc6153477c498b64bdc45c676d1e53",
    "processing": "clip; merge by feature key; LAEA km; simplify 0.12 km",
    "counts": {
     "features": 578,
@@ -222,7 +222,7 @@
   "gas": {
    "file": "gas.lyr",
    "bytes": 15704,
-   "sha256": "f04626160616d169558889894dfba4790347885f19adb06361578a9c9df8ac21",
+   "sha256": "e567d100fe67b9c8f553de7e896548b7003f4cd6f340c5ca64e11a0660079a7e",
    "processing": "clip; merge by feature key; LAEA km; simplify 0.3 km",
    "counts": {
     "features": 23,
@@ -248,7 +248,7 @@
   "aquifer": {
    "file": "aquifer.lyr",
    "bytes": 22334,
-   "sha256": "d5e28626400e91c291543f488dad2b03f09c2121a78e841e7acd5a87a5eb8506",
+   "sha256": "eb3e7cabc658007ede7ece1232d028b63a3260c17d401b8928877d334f2104b2",
    "processing": "rings re-oriented; LAEA km; simplify 0.2 km; earcut",
    "counts": {
     "polygons": 19,
@@ -273,7 +273,7 @@
   "places": {
    "file": "places.lyr",
    "bytes": 18270,
-   "sha256": "7ac43805a1b7f3ee9a6d6b36ab21bb5c3ca4dee5b67ed20ef7bf919ba694453d",
+   "sha256": "e40e4cfa48d834a7d84ba5c59e9c40c757708582faac94cdf393789d898769bc",
    "processing": "city limits as outlines + fills; LAEA km; simplify 0.12 km; earcut",
    "counts": {
     "places": 27,

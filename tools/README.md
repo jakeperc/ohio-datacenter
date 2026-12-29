@@ -20,8 +20,9 @@ Playwright (`channel="msedge"`), so no browser download is needed.
 | Production build (indexable, canonical URL, sitemap, `llms.txt`) | `python tools/build.py --prod --site-url https://ohio-datacenter.jakepercy.com/` |
 | Preview the production-only `llms.txt` (writes nothing) / dry-run check | `python tools/llms.py` / `python tools/llms.py --check` |
 | Fetch one source | `python tools/fetch.py transmission_hv` |
-| Re-render the 22 lite-mode posters + OG image (after a scene/camera change) | `python tools/posters.py` |
-| Update pinned three.js / camera-controls | `python tools/vendor.py` |
+| Re-render the still pictures: 22 for lite mode, the one a phone shows while the Analyst map loads, and the OG image (after a scene/camera change) | `python tools/checks/story_shots.py`, then `python tools/posters.py` |
+| Update three.js / camera-controls, or use a new THREE name (`tools/site3d.entry.js` lists what is kept) | `python tools/vendor.py` (needs esbuild 0.21.5: set `ESBUILD` to its path) |
+| Remake the small font files (only if a font changes) | `python tools/fonts.py` (needs `fonttools[woff]`) |
 | Re-download the load data behind `/grid/` (once a year, after PJM posts its peaks; then add the new list to `content/market/market.yaml`) | `python tools/market_fetch.py` |
 | Show the numbers `/grid/` is built from | `python tools/market_build.py --show` |
 | Preview locally (no caching) | `python tools/serve.py` → http://127.0.0.1:8780/ |
@@ -32,17 +33,26 @@ Playwright (`channel="msedge"`), so no browser download is needed.
 | Check | Command | Passes when |
 |---|---|---|
 | Plain words, acronyms, claim tracing | `python tools/checks/plain_checks.py` | ≤2,500 words; every acronym explained; every number traces to a source key |
-| Shipped JS still parses | `python tools/checks/test_dist_strip.py` | `dist.py` drops whole-line `//` comments from `src/js/`; this unit-tests that and runs `node --check` on every `dist/js` file (skipped without Node) |
+| Shipped JS still parses | `python tools/checks/test_dist_strip.py` | `dist.py` drops whole-line `//` comments from `src/js/` and puts the build's name on every script address; this tests both, runs `node --check` on every `dist/js` file (skipped without Node), and checks that the trimmed 3D library has every THREE name the site uses |
 | Freshness (notes only, never fails) | `python tools/checks/freshness.py` (`--strict` to fail) | Notes `data_as_of` > 30 days, a `pane_verified` stamp > 120 days, and key dates that passed in the last 45 days (reread their wording; then add `rechecked: 'YYYY-MM-DD'` to that `dates.yaml` entry to clear the note, it is not shipped) |
 | Analyst views render | `python tools/checks/shots.py` | canvas not blank at 1440×900, 768×1024, 390×844 → `tools/out/shots/` |
 | Every story chapter renders | `python tools/checks/story_shots.py` (`--only=ceiling`) | 11 chapters × desktop + phone → `tools/out/story/` |
 | Accessibility | `python tools/checks/a11y.py` | axe-core WCAG 2.1 A/AA: 0 violations in both modes, both sizes |
 | Evidence text matches the live page | `python tools/checks/legacy_parity.py` | every section similarity ≥ 0.97 (catches drift if the live page was edited) |
-| Performance budgets | `python tools/checks/perf.py` | phone profile (4× CPU, ~4G): LCP ≤ 2.5 s, CLS < 0.05, JS ≤ 260 KB gz, fonts ≤ 120 KB, data ≤ 250 KB gz, 0 frames while idle. Also prints exact JS bytes and the bytes left before the JS budget fails (about 3.7 KB on Nov 9, 2026, after `dist.py` began dropping whole-line `//` comments from `src/js/`) |
+| Performance budgets | `python tools/checks/perf.py` | phone profile (4× CPU, ~4G): LCP ≤ 2.0 s, first 3D picture ≤ 3.6 s, CLS < 0.05, and before that picture JS ≤ 200 KB gz, fonts ≤ 95 KB, data ≤ 85 KB gz; 0 frames while idle. Also prints the JS bytes left before the budget fails |
 | Print | `python tools/checks/print_check.py` | Plain prints the handout on ≤ 2 pages; Analyst prints the evidence library; the 3D stage never prints → PDFs in `tools/out/print/` |
 | llms.txt would build (production-only file) | `python tools/llms.py --check` (`build.py --check` also runs it, warn-only) | every sentence the template quotes is on the page; ASCII; under 10 KB; links and anchors resolve; writes nothing |
 
-Last full run (Nov 19, 2026): all green. Plain 1,781 words, grade 7.1. Phone profile: LCP 2.4 s, CLS 0.002, 3D ready 6.1 s; JS 257 KB (3,682 bytes headroom), data 236 KB, fonts 117 KB. a11y 0 violations; legacy parity >= 0.978 in every section. Plain print 2 pages, Analyst 34 pages. `serve.py` gzips like a real host, so timings match production transfer sizes.
+Last full run (Dec 29, 2026): all green. Plain 1,941 words, grade 7.4. Phone profile: LCP 0.8 s, first 3D picture 2.7 s, CLS 0.002; before that picture JS 182 KB (18.8 KB headroom), fonts 71 KB, data 69 KB. a11y 0 violations; legacy parity >= 0.978 in every section. Plain print 2 pages, Analyst 31 pages. `serve.py` gzips like a real host, so transfer sizes match production.
+
+## How the map page loads
+The order matters more than anything else on a phone. `perf.py` guards the result.
+1. **The page itself** carries its styles (`inline_css()` in `build_site.py`; the `.css` files stay the place to edit) and a short script at the top that picks the view and asks for things in the order they are needed: a still picture, the scripts, then the first map files.
+2. **First picture.** `world.js` draws terrain, states, rivers, towers and city names. In Plain, the explorer, navigation and evidence scripts come after it.
+3. **The rest joins as it lands** (`parts` in `world.js`): counties, lines, utilities, gas, aquifer, power plants. A file that never arrives costs its own layer, not the map. `window.__atlas.shown` is the time of the first picture; `ready` means every layer is in, and is what the checks wait for.
+4. **Text far below the screen** is laid out after the map is up, on fresh visits only (`.quick` in `app.css`, `layRest()` in `app.js`).
+
+Every script and data address carries the build's name (`?v=...`, added by `dist.py`), because the host lets browsers keep files for ten minutes: without it, a visitor who reloads right after a deploy would get the new page with old scripts.
 
 ## Where things live
 - `dist/` — **generated, not in git**: the exact files that get deployed. Nothing in here is needed to rebuild.

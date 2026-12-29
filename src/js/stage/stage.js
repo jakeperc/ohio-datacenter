@@ -75,7 +75,23 @@ export class Stage {
   }
 
   /** The first view is set up: draw it. */
-  start() { this.waiting = false; this.invalidate(); }
+  start() {
+    this.waiting = false;
+    this.controls.update(0);       // the camera is where the view put it: sizes and labels that follow it are right from the first frame
+    if (this.applySafeArea()) this.controls.update(0);
+    this._cameraMoved();
+    this.invalidate();
+  }
+
+  /** After the camera has moved: everything that follows it. */
+  _cameraMoved() {
+    this._camDirty = false;
+    const d = this.controls.distance;                     // fog scales with zoom so nothing in view is fogged out
+    this.scene.fog.near = d * 1.4; this.scene.fog.far = d * 3.2;
+    this.camera.far = Math.max(5000, d * 4); this.camera.updateProjectionMatrix();
+    this.camera.updateMatrixWorld();
+    for (const f of this.onCamera) f();
+  }
 
   invalidate() {
     this._dirty = true;
@@ -102,12 +118,8 @@ export class Stage {
         this.frames++;
       }
       if (moving || this._camDirty) {
-        this._camDirty = false;
         if (this.applySafeArea()) this.invalidate();     // the shifted view needs one more frame
-        const d = this.controls.distance;                     // fog scales with zoom so nothing in view is fogged out
-        this.scene.fog.near = d * 1.4; this.scene.fog.far = d * 3.2;
-        this.camera.far = Math.max(5000, d * 4); this.camera.updateProjectionMatrix();
-        for (const f of this.onCamera) f();
+        this._cameraMoved();
       }
       this._dirty = false;
     }
@@ -134,7 +146,8 @@ export class Stage {
     const f1 = fov || 38;                    // normal lens unless a view asks otherwise
     if (f1 !== this.camera.fov) {
       const f0 = this.camera.fov;
-      this.tween(anim ? 900 : 1, (e) => { this.camera.fov = f0 + (f1 - f0) * e; this.camera.updateProjectionMatrix(); this._camDirty = true; });
+      if (!anim) { this.camera.fov = f1; this.camera.updateProjectionMatrix(); this._camDirty = true; }
+      else this.tween(900, (e) => { this.camera.fov = f0 + (f1 - f0) * e; this.camera.updateProjectionMatrix(); this._camDirty = true; });
     }
     this.invalidate();
   }

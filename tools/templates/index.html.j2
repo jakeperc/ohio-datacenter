@@ -25,7 +25,7 @@
    and the first map files, which js/stage/lyr.js picks up when the scripts are in. */
 (function(){
 if(location.hash==='#mining'){location.replace('mining/');return;}
-var v='plain',q=null,h=location.hash,s=location.search,D=document;
+var v='plain',q=null,h=location.hash,s=location.search,D=document,V='?v=__BUILD__';
 try{v=localStorage.getItem('opa-level')||'plain';}catch(e){}
 try{q=new URLSearchParams(s).get('view');if(q==='plain'||q==='analyst')v=q;}catch(e){}
 /* links to the old single-page version: analyst anchors open the Analyst view; old plain anchors go to the Q&A */
@@ -38,15 +38,15 @@ if((!nav||nav.type==='navigate')&&(!h||/^#(l|sel|cam)=/.test(h)))D.documentEleme
 function ahead(u,x){var l=D.createElement('link');if(x==='js')l.rel='modulepreload';else{l.rel='preload';l.as='image';if(x)l.crossOrigin='anonymous';else l.fetchPriority='high';}l.href=u;D.head.appendChild(l);}
 var tall=matchMedia('(max-width: 899px) and (min-height: 501px)').matches;
 if(v!=='analyst')ahead('img/posters/opening-'+(tall?'m':'d')+'.webp');else if(tall&&innerWidth<600)ahead('img/posters/analyst-m.webp');
-{{ preloads|tojson }}.concat(v==='analyst'?['js/explorer.js','js/nav.js']:[]).forEach(function(u){ahead(u,'js');});
+{{ preloads|tojson }}.concat(v==='analyst'?['js/explorer.js','js/nav.js']:[]).forEach(function(u){ahead(u+V,'js');});
 if(!window.fetch)return;
-var E=window.__early={},get=function(u){(E[u]=fetch(u,{priority:'low'})).catch(function(){});};
+var E=window.__early={},get=function(u){(E[u]=fetch(u+V,{priority:'low'})).catch(function(){});};
 setTimeout(function(){
 get('data/content.json');
 var lite=(s.match(/[?&]lite=(\w)/)||[])[1],weak=navigator.deviceMemory<=2||matchMedia('(prefers-reduced-data: reduce)').matches;
 if(lite==='1'||(weak&&lite!=='0'))return;
 ['ground.lyr','states.lyr','rivers.lyr','places.lyr','points.json'].forEach(function(n){get('data/geo/'+n);});
-ahead('data/geo/relief.webp',1);
+ahead('data/geo/relief.webp'+V,1);
 });
 })();
 </script>
@@ -86,6 +86,7 @@ document.addEventListener('click',function(e){
 var t=e.target.closest&&e.target.closest('.lvl button,[data-level-switch]');if(!t||(window.__atlas&&__atlas.wired))return;
 var v=t.dataset.level||t.dataset.levelSwitch;mark(v);try{localStorage.setItem('opa-level',v);}catch(x){}scrollTo(0,0);});
 window.mapLate=function(t){var m=document.getElementById('stage-msg');if(!m||m.hidden)return;m.querySelector('span').innerHTML=t+' <button type="button" class="pbtn" onclick="location.reload()">Try again</button>';};
+addEventListener('error',function(e){if(!window.__atlas&&/\/(js|vendor)\//.test(e.filename||''))mapLate('The 3D map did not load.');});
 setTimeout(function(){mapLate('The 3D map is taking a long time.');},30000);
 })();
 </script>
@@ -260,6 +261,6 @@ setTimeout(function(){mapLate('The 3D map is taking a long time.');},30000);
 <div id="term-pop" role="tooltip" hidden></div>
 <div id="handout" aria-hidden="true"></div>
 <noscript><p class="nojs">The 3D map needs JavaScript; the story text above works without it.</p></noscript>
-<script type="module" src="js/app.js" onerror="mapLate('The 3D map did not load.')"></script>
+<script type="module" src="js/app.js?v=__BUILD__" onerror="mapLate('The 3D map did not load.')"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 // declarative scene-state applier used by both the story (Plain) and the explorer (Analyst).
 import * as THREE from '../vendor/site3d.min.js';
 import { Stage, LineIndex } from './stage/stage.js';
-import { loadLyr, get, twice } from './stage/lyr.js';
+import { loadLyr, get, twice, V } from './stage/lyr.js';
 import { buildLines, buildPolys, buildHatch, buildGround, lineMaterial, PAL } from './stage/layers.js';
 import { buildDemand, buildSupply, buildRuler, heightKm } from './stage/towers.js';
 import { buildCeiling, ceilingLabels, KM_PER_GW, VIEW_AZ } from './stage/ceiling.js';
@@ -18,12 +18,12 @@ export const json = async (u) => (await get(u)).json();
 const ODDS_COLOR = { verylikely: [0x6fe08a, 0.5], likely: [0x6fe08a, 0.3], even: [0xffb640, 0.32], unlikely: [0xff6e5e, 0.28], lowconf: [0x8aa6d6, 0.25] };
 
 const lyr = (n) => loadLyr(`data/geo/${n}.lyr`);
-/** Hand the page back for a moment, so a tap or scroll is answered between pieces of start-up work. */
 // The two screen shapes css/app.css also tells apart: a phone (or a narrow window), and a phone on its side.
 export const phoneMQ = matchMedia('(max-width: 899px), (max-height: 500px) and (pointer: coarse)');
 export const sideMQ = matchMedia('(max-width: 899px) and (max-height: 500px), (max-height: 500px) and (pointer: coarse)');
 /** The map sits above the text (a phone held upright), not beside it. */
 export const stacked = () => phoneMQ.matches && !sideMQ.matches;
+/** Hand the page back for a moment, so a tap or scroll is answered between pieces of start-up work. */
 export const pause = () => new Promise((r) => setTimeout(r));
 
 /**
@@ -32,7 +32,7 @@ export const pause = () => new Promise((r) => setTimeout(r));
  */
 export function loadMapData(content) {
   const first = Promise.all([content, lyr('ground'), lyr('states'), lyr('rivers'), lyr('places'), json('data/geo/points.json'),
-    twice(() => new THREE.TextureLoader().loadAsync('data/geo/relief.webp'))]);
+    twice(() => new THREE.TextureLoader().loadAsync('data/geo/relief.webp' + V))]);
   const rest = {};
   const after = (id, load) => { rest[id] = first.then(load); rest[id].catch(() => {}); };      // reported in buildWorld
   for (const id of ['counties', 'transmission', 'territories', 'roads', 'gas', 'aquifer']) after(id, () => lyr(id));

@@ -65,14 +65,43 @@ export function initEvidence(content, { onScenario, onSelectProject, reduced } =
 
   // ---------------- MW-vs-acres chart (driven by the project registry)
   const svgA = $('#asym-svg');
-  if (svgA) {
+  const wideBox = svgA?.getAttribute('viewBox');
+  function drawAsym(slim) {
+    svgA.replaceChildren();
     const P = content.projects;
     const defs = E('defs');
     const pat = E('pattern', { id: 'hatch2', width: 6, height: 6, patternUnits: 'userSpaceOnUse' });
     pat.appendChild(E('rect', { width: 6, height: 6, fill: '#141B26' })); pat.appendChild(E('circle', { cx: 3, cy: 3, r: 1, fill: '#5C7086', opacity: 0.6 }));
     defs.appendChild(pat); svgA.appendChild(defs);
     const central = P.filter((p) => p.region === 'central' && p.kind === 'data_center' && p.mw.value != null).sort((a, b) => b.mw.value - a.mw.value).slice(0, 5);
+    const sw = P.filter((p) => (p.region === 'sw') && (p.acres || p.mw.value != null) && ['data_center', 'site'].includes(p.kind) && p.mw.value !== 3.8 && p.mw.value !== 4.8)
+      .sort((a, b) => (b.acres?.value || 0) - (a.acres?.value || 0)).slice(0, 6);
+    const maxAc = Math.max(...sw.map((p) => p.acres?.value || 0), 1);
+    const swFill = (p) => (p.mw.basis === 'disclosed' ? '#1FBFAE' : p.mw.basis === 'requested' ? '#FF6E5E' : null);
+    const swLabel = (p) => [p.acres?.value ? p.acres.value.toLocaleString('en-US') + ' ac' : null, p.mw.value != null ? `${p.mw.value} MW ${BASIS_LABEL[p.mw.basis].split(' ')[0]}` : 'MW n.d.', p.plain?.flag === 'Dropped' ? 'dropped' : null].filter(Boolean).join(' · ');
     const L = 40, W = 330, top = 64, bh = 26, gap = 12, maxMW = Math.max(...central.map((p) => p.mw.value));
+    const tot = central.reduce((a, p) => a + p.mw.value, 0);
+    if (slim) {
+      // a phone: the two halves one above the other, each bar under its name and figure, all at reading size
+      const w = Math.max(280, svgA.clientWidth); let y = 18;
+      const head = (a, b, col) => { svgA.appendChild(E('text', { x: 0, y, style: 'font-family:Barlow Condensed;font-weight:700;font-size:18px;fill:#fff' }, a)); b.forEach((l) => { y += 16; svgA.appendChild(E('text', { x: 0, y, style: `font-family:IBM Plex Mono;font-size:10.5px;fill:${col}` }, l)); }); y += 10; };
+      const bar = (name, fig, col, share, fill) => {
+        svgA.appendChild(E('text', { x: 0, y: y + 14, style: 'font-family:Barlow;font-size:13.5px;fill:#fff' }, name));
+        svgA.appendChild(E('text', { x: 0, y: y + 30, style: `font-family:IBM Plex Mono;font-weight:600;font-size:11.5px;fill:${col}` }, fig));
+        svgA.appendChild(E('rect', { x: 0.5, y: y + 37, width: w - 1, height: 12, fill: '#0F1826', stroke: '#26364A' }));
+        if (share) svgA.appendChild(E('rect', { x: 0.5, y: y + 37, width: Math.max(share * (w - 1), 4), height: 12, fill })); y += 60;      // no acreage known: an empty track, not a small bar
+      };
+      head('CENTRAL OHIO', ['Disclosed in megawatts'], '#93A8BC');
+      central.forEach((p, i) => bar(p.name.replace(/\s*\(.*?\)/g, ''), p.mw.value.toLocaleString('en-US') + (p.mw.basis === 'floor' ? '+' : '') + ' MW', '#E7EDF3', p.mw.value / maxMW, i === 0 ? '#FF9B1E' : '#1FBFAE'));
+      svgA.appendChild(E('text', { x: 0, y: y + 8, style: 'font-family:IBM Plex Mono;font-size:10.5px;fill:#93A8BC' }, `≥ ${tot.toLocaleString('en-US')} MW across ${central.length} projects`));
+      y += 48;
+      head('SOUTHWEST OHIO', ['Mostly disclosed in acres.', 'No MW estimated for the rest (n.d.)'], '#FF6E5E');
+      sw.forEach((p) => bar((p.plain?.name || p.name).replace(/\s*\(.*?\)/g, ''), swLabel(p), swFill(p) || '#93A8BC', p.acres?.value ? p.acres.value / maxAc : 0, swFill(p) || '#5C7086'));
+      ['Most of the region’s pipeline is still', 'measured in acres, not megawatts — the', 'information gap IS the finding.'].forEach((l) => { y += 18; svgA.appendChild(E('text', { x: 0, y, style: 'font-family:Barlow Condensed;font-weight:700;font-size:16px;fill:#FFB640' }, l)); });
+      svgA.setAttribute('viewBox', `0 0 ${w} ${y + 8}`);
+      return;
+    }
+    svgA.setAttribute('viewBox', wideBox);
     svgA.appendChild(E('text', { x: L, y: 26, style: 'font-family:Barlow Condensed;font-weight:700;font-size:19px;fill:#fff' }, 'CENTRAL OHIO — DISCLOSED IN MEGAWATTS'));
     svgA.appendChild(E('text', { x: L, y: 44, style: 'font-family:IBM Plex Mono;font-size:9.5px;fill:#93A8BC;letter-spacing:.06em' }, 'SOURCED FIGURES ONLY · MW'));
     central.forEach((p, i) => {
@@ -82,28 +111,31 @@ export function initEvidence(content, { onScenario, onSelectProject, reduced } =
       svgA.appendChild(E('text', { x: L + 6, y: y + 17, style: 'font-family:Barlow;font-size:11.5px;fill:#fff' }, p.name.replace(/\s*\(.*?\)/g, '')));
       svgA.appendChild(E('text', { x: L + W + 8, y: y + 17, style: 'font-family:Barlow Condensed;font-weight:700;font-size:15px;fill:#fff' }, p.mw.value + (p.mw.basis === 'floor' ? '+' : '') + ' MW'));
     });
-    const tot = central.reduce((a, p) => a + p.mw.value, 0);
     svgA.appendChild(E('text', { x: L, y: top + 5 * (bh + gap) + 26, style: 'font-family:IBM Plex Mono;font-size:10px;fill:#93A8BC' }, `≥ ${tot.toLocaleString('en-US')} MW across ${central.length} central Ohio projects`));
     svgA.appendChild(E('line', { x1: 460, y1: 20, x2: 460, y2: 315, stroke: '#26364A', 'stroke-dasharray': '4 4' }));
     const R = 490, RW = 215;
     svgA.appendChild(E('text', { x: R, y: 26, style: 'font-family:Barlow Condensed;font-weight:700;font-size:19px;fill:#fff' }, 'SOUTHWEST OHIO — MOSTLY DISCLOSED IN ACRES'));
     svgA.appendChild(E('text', { x: R, y: 44, style: 'font-family:IBM Plex Mono;font-size:9.5px;fill:#FF6E5E;letter-spacing:.06em' }, 'FEW DISCLOSED LOADS — NO MW ESTIMATED FOR THE REST'));
-    const sw = P.filter((p) => (p.region === 'sw') && (p.acres || p.mw.value != null) && ['data_center', 'site'].includes(p.kind) && p.mw.value !== 3.8 && p.mw.value !== 4.8)
-      .sort((a, b) => (b.acres?.value || 0) - (a.acres?.value || 0)).slice(0, 6);
-    const maxAc = Math.max(...sw.map((p) => p.acres?.value || 0), 1);
     sw.forEach((p, i) => {
-      const y = top + i * (bh + gap), ac = p.acres?.value || 0;
-      const solid = p.mw.basis === 'disclosed' ? '#1FBFAE' : p.mw.basis === 'requested' ? '#FF6E5E' : null;
-      const w = ac > 0 ? Math.max((ac / maxAc) * RW, 18) : 34;
+      const y = top + i * (bh + gap), ac = p.acres?.value || 0, solid = swFill(p);
+      const w = Math.max((ac / maxAc) * RW, 18);
       svgA.appendChild(E('rect', { x: R, y, width: RW, height: bh, fill: '#0F1826', stroke: '#26364A' }));
-      svgA.appendChild(E('rect', { x: R, y, width: w, height: bh, fill: solid || 'url(#hatch2)', stroke: '#8AA6D6', 'stroke-width': 0.6 }));
+      if (ac) svgA.appendChild(E('rect', { x: R, y, width: w, height: bh, fill: solid || 'url(#hatch2)', stroke: '#8AA6D6', 'stroke-width': 0.6 }));      // no acreage known: an empty track
       svgA.appendChild(E('text', { x: R + 6, y: y + 17, style: 'font-family:Barlow;font-size:11.5px;fill:#fff' }, (p.plain?.name || p.name).replace(/\s*\(.*?\)/g, '')));
-      const lbl = [ac ? ac.toLocaleString('en-US') + ' ac' : null, p.mw.value != null ? `${p.mw.value} MW ${BASIS_LABEL[p.mw.basis].split(' ')[0]}` : 'MW n.d.'].filter(Boolean).join(' · ');
-      svgA.appendChild(E('text', { x: R + RW + 8, y: y + 17, style: 'font-family:IBM Plex Mono;font-weight:600;font-size:9.5px;fill:' + (solid || '#93A8BC') }, lbl));
+      svgA.appendChild(E('text', { x: R + RW + 8, y: y + 17, style: 'font-family:IBM Plex Mono;font-weight:600;font-size:9.5px;fill:' + (solid || '#93A8BC') }, swLabel(p)));
     });
     const ann = E('text', { x: 40, y: 326, style: 'font-family:Barlow Condensed;font-weight:700;font-size:16px;fill:#FFB640' });
     ann.textContent = 'Most of the region’s pipeline is still measured in acres, not megawatts — the information gap IS the finding.';
     svgA.appendChild(ann);
+  }
+  if (svgA) {
+    const isSlim = () => svgA.clientWidth > 0 && svgA.clientWidth < 560;
+    let w0 = svgA.clientWidth, was = isSlim();
+    drawAsym(was);
+    new ResizeObserver(() => {
+      const w = svgA.clientWidth; if (!w || w === w0) return;
+      w0 = w; if (was || isSlim()) { was = isSlim(); drawAsym(was); }
+    }).observe(svgA.parentElement);
   }
 
   // ---------------- scenario model (analyst section) — synced with the map's zone shading

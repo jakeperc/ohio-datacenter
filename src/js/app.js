@@ -3,6 +3,7 @@
 import { buildWorld, loadMapData, json, pause, phoneMQ, stacked } from './world.js';
 import { initStory } from './story.js';
 import { initTerms, initBill, initHandout } from './plain.js';
+import { V } from './stage/lyr.js';
 // explorer.js, nav.js and evidence.js are fetched when they are needed: Plain draws its first picture without them
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -13,7 +14,7 @@ window.__atlas = A;   // QA hook
 /** Resolves when the next frame has been drawn (or after a second: a hidden tab draws nothing). */
 const drawn = () => new Promise((r) => { setTimeout(r, 1000); requestAnimationFrame(() => setTimeout(r)); });
 /** A script fetched when needed, tried once more if the download fails. */
-const part = (url) => import(url).catch(() => new Promise((r) => setTimeout(r, 400)).then(() => import(`${url}?again`)));
+const part = (url) => import(url + V).catch(() => new Promise((r) => setTimeout(r, 400)).then(() => import(`${url}${V || '?'}&again`)));
 
 function level() { return document.body.classList.contains('analyst') ? 'analyst' : 'plain'; }
 function markLevel(lv) {
@@ -141,7 +142,6 @@ async function boot() {
   if (lost.length) explorer.toast(`Did not load: ${lost.join(', ')}. Reload the page to try again.`, 9000);
   await drawn();
   A.ready = true;
-  layRest();
 }
 
 /** Lite mode: static per-chapter posters instead of the live 3D stage (no WebGL, or a very low-memory device). */
@@ -175,12 +175,12 @@ function wireLevelSwitch(setLevel) {
     const b = e.target.closest('.lvl button, [data-level-switch]');
     if (!b) return;
     const lv = b.dataset.level || b.dataset.levelSwitch;
-    if (setLevel) setLevel(lv); else markLevel(lv);
+    if (setLevel) setLevel(lv); else { markLevel(lv); layRest(); }
     scrollTo({ top: 0 });
   });
 }
 
-boot().catch((err) => {
+boot().catch((err) => {      // whatever happened, the page is laid out in full afterwards (see the end)
   console.error(err);
   if (A.shown) {      // the map is up and the story works; only later parts are missing
     const el = document.createElement('div');
@@ -201,4 +201,4 @@ boot().catch((err) => {
   }
   const m = document.getElementById('stage-msg');
   if (m) m.textContent = 'The 3D map could not load (' + err.message + '). The text still works.';
-});
+}).finally(layRest);

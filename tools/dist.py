@@ -7,12 +7,18 @@ dist/ is wiped and recreated each time, so it never holds leftovers. Never edit 
 Our own JS (src/js/) is copied without its whole-line // comments to save first-load bytes; everything else,
 vendor/ included, is copied byte for byte. --check compares against that same output.
 
+The host tells browsers to keep files for ten minutes. So that nobody gets a new page with the scripts or data of the one
+before, the pages ask for those files with the build's name on the end (js/app.js?v=1a2b3c4d): see build_id().
+
 robots.txt, sitemap.xml and llms.txt are copied only for a production build (build.py --prod --site-url ...).
 A staging build's robots.txt says "Disallow: /", which would block search engines from the whole
 site, so it is left out of dist/. llms.txt (tools/llms.py) is left out
 too: a staging page is noindex, and index.html links llms.txt only in a production build.
 """
+import functools
+import hashlib
 import pathlib
+import re
 import shutil
 import sys
 
@@ -51,10 +57,33 @@ def strip_line_comments(text):
     return "".join(out)
 
 
+@functools.lru_cache(maxsize=None)
+def build_id():
+    """Eight characters that change whenever a script, the 3D library or a data file does."""
+    h = hashlib.sha256()
+    for rel in wanted():
+        if rel.split("/")[0] in ("js", "vendor", "data"):
+            h.update(rel.encode() + b"\0" + (SITE / rel).read_bytes().replace(b"\r\n", b"\n"))
+    return h.hexdigest()[:8]
+
+
+IMPORT = re.compile(r"(\bfrom ')(\.{1,2}/[^'?]+\.js)(')")
+MARK = "__BUILD__"      # stands for the build's name in the pages
+
+
+def rewritten(rel):
+    return strips_comments(rel) or rel in ("index.html", "grid/index.html", "mining/index.html")
+
+
 def expected(rel):
     """The bytes dist/<rel> should hold."""
     data = (SITE / rel).read_bytes()
-    return strip_line_comments(data.decode("utf-8")).encode("utf-8") if strips_comments(rel) else data
+    if not rewritten(rel):
+        return data
+    text = data.decode("utf-8")
+    if strips_comments(rel):
+        text = IMPORT.sub(rf"\g<1>\g<2>?v={build_id()}\g<3>", strip_line_comments(text))
+    return text.replace(MARK, build_id()).encode("utf-8")
 
 
 def sync():
@@ -66,7 +95,7 @@ def sync():
     for rel in files:
         dst = DIST / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
-        if strips_comments(rel):
+        if rewritten(rel):
             dst.write_bytes(expected(rel))
             shutil.copystat(SITE / rel, dst)
         else:

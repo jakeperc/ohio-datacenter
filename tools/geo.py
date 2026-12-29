@@ -118,7 +118,7 @@ def encode(name, arr):
 
 
 class Lyr:
-    """Binary layer: 'LYR1' | u32 header length | header JSON | 8-byte aligned typed arrays."""
+    """Binary layer: 'LYR2' | u32 header length | header JSON | 8-byte aligned typed arrays."""
 
     def __init__(self, lid, kind):
         self.header = {"id": lid, "kind": kind, "quantum_km": Q, "arrays": {}, "features": []}
@@ -190,7 +190,7 @@ class Lyr:
             self.header["arrays"][name]["offset"] = off
         hj = json.dumps(self.header, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
         hj += b" " * ((-(len(hj) + 8)) % 8)
-        data = b"LYR1" + struct.pack("<I", len(hj)) + hj + body
+        data = b"LYR2" + struct.pack("<I", len(hj)) + hj + body
         path.write_bytes(data)
         return len(data)
 
