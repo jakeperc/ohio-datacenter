@@ -93,6 +93,30 @@ def polys_of(g):
 
 
 # ---------------------------------------------------------------- encoder
+def encode(name, arr):
+    """(bytes, meta) for one array, in whichever lossless form gzips smallest. src/js/stage/lyr.js undoes it exactly.
+      delta: each value is stored as the step from the one `delta` places before (integer wrap-around is exact)
+      split: the low and the high bytes are stored apart, for each of `split` interleaved components (x and y)"""
+    arr = np.ascontiguousarray(arr)
+    whole = arr.dtype.kind in "iu" and arr.size > 4
+    parts = 2 if name.endswith("_pos") else 1
+    best = None
+    for delta in ((0, 2) if name.endswith("_pos") else (0, 1)) if whole else (0,):
+        v = arr
+        if delta:
+            d = arr.astype(np.int64)
+            d[delta:] -= arr.astype(np.int64)[:-delta]
+            v = d.astype(arr.dtype)
+        for split in (0, parts) if whole else (0,):
+            data = v.tobytes()
+            if split:
+                data = np.frombuffer(data, np.uint8).reshape(-1, split, arr.itemsize).transpose(1, 2, 0).tobytes()
+            size = len(gzip.compress(data, 6))
+            if best is None or size < best[0]:
+                best = (size, data, {"dtype": arr.dtype.name, "count": int(arr.size), **({"delta": delta} if delta else {}), **({"split": split} if split else {})})
+    return best[1], best[2]
+
+
 class Lyr:
     """Binary layer: 'LYR1' | u32 header length | header JSON | 8-byte aligned typed arrays."""
 
@@ -101,17 +125,7 @@ class Lyr:
         self.blobs = []
 
     def add(self, name, arr):
-        arr = np.ascontiguousarray(arr)
-        meta = {"dtype": arr.dtype.name, "count": int(arr.size)}
-        data = arr.tobytes()
-        if name.endswith("_pos") and arr.dtype == np.int16 and arr.size > 4:
-            # x,y deltas (int16 wrap-around) usually gzip far smaller; keep whichever is smaller
-            x = arr.astype(np.int32)
-            d = x.copy()
-            d[2:] = x[2:] - x[:-2]
-            dd = d.astype(np.int16).tobytes()
-            if len(gzip.compress(dd, 6)) < len(gzip.compress(data, 6)):
-                data, meta["delta"] = dd, 2
+        data, meta = encode(name, arr)
         self.header["arrays"][name] = meta
         self.blobs.append((name, data))
 

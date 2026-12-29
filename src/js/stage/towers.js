@@ -7,7 +7,7 @@
 //    requested = outline, floor (">1 GW") = open top.
 //  * Unknown MW never gets height: a flat ring plus a "?" label instead.
 //  * Plants use cylinders (different shape), muted fuel colours, and are hidden unless asked.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/site3d.min.js';
 import { PAL } from './layers.js';
 
 export const KM_PER_MW = 0.04;      // 1 GW = 40 km of height on the map
@@ -171,9 +171,10 @@ export function buildDemand(projects) {
   return api;
 }
 
-/** Power plants: cylinders by fuel; retired plants as translucent ghosts. */
-export function buildSupply(plants) {
-  const group = new THREE.Group();
+/** Power plants: cylinders by fuel; retired plants as translucent ghosts. `api`: an earlier (empty) result to fill in place. */
+export function buildSupply(plants, api = { group: new THREE.Group(), radius: 1.2, filter: null }) {
+  const group = api.group;
+  group.clear();
   const cyl = new THREE.CylinderGeometry(0.5, 0.5, 1, 18, 1, false);
   cyl.translate(0, 0.5, 0);
   const live = plants.filter((p) => p.status === 'op');
@@ -198,9 +199,8 @@ export function buildSupply(plants) {
   const ghostMesh = mk(ghost, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.22, depthWrite: false }));
   const plannedMesh = mk(planned, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.35, depthWrite: false, wireframe: true }));
   ghostMesh.renderOrder = 7; plannedMesh.renderOrder = 7;
-  const api = {
-    group, live, ghost, planned, meshes: [liveMesh, ghostMesh, plannedMesh], radius: 1.2,
-    filter: null,          // (plant) => boolean
+  Object.assign(api, {     // api.filter: (plant) => boolean
+    live, ghost, planned, meshes: [liveMesh, ghostMesh, plannedMesh],
     update() {
       const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3();
       for (const im of api.meshes) {
@@ -213,7 +213,7 @@ export function buildSupply(plants) {
         im.instanceMatrix.needsUpdate = true;
       }
     },
-  };
+  });
   api.update();
   return api;
 }

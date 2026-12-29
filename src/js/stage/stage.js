@@ -1,9 +1,9 @@
 // The 3D stage: one WebGL context, camera-controls, render-on-demand loop,
 // resize/context-loss handling, simple tweens and picking.
-import * as THREE from 'three';
-import CameraControls from '../../vendor/camera-controls/camera-controls.module.min.js';
+import * as THREE from '../../vendor/site3d.min.js';
 import { syncLineResolution } from './layers.js';
 
+const { CameraControls } = THREE;
 CameraControls.install({ THREE });
 
 const ease = (t) => 1 - Math.pow(1 - t, 3);
@@ -49,6 +49,7 @@ export class Stage {
     this._raf = 0;
     this._dirty = true;
     this._camDirty = true;
+    this.waiting = true;            // nothing is drawn until start(): the scene is still being put together
     this.frames = 0;                // rendered frames (exposed for QA)
     this.controls.addEventListener('control', () => this.invalidate());
     this.controls.addEventListener('wake', () => this.invalidate());
@@ -73,9 +74,12 @@ export class Stage {
     this.invalidate();
   }
 
+  /** The first view is set up: draw it. */
+  start() { this.waiting = false; this.invalidate(); }
+
   invalidate() {
     this._dirty = true;
-    if (!this._raf) this._raf = requestAnimationFrame(() => this._frame());
+    if (!this._raf && !this.waiting) this._raf = requestAnimationFrame(() => this._frame());
   }
 
   _frame() {

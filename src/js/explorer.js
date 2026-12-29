@@ -1,8 +1,8 @@
 // Analyst explorer: layer panel, inspector, legend, lineup, project list, picking.
 // Also provides pick handling for the Plain "explore the map yourself" mode (plain inspector card).
-import * as THREE from 'three';
+import * as THREE from '../vendor/site3d.min.js';
 import { STATUS_COLOR, STATUS_LABEL, FUEL_COLOR, KM_PER_MW, CAP_MW, heightKm } from './stage/towers.js';
-import { BASIS_LABEL, fmt, esc, short } from './world.js';
+import { BASIS_LABEL, fmt, esc, short, phoneMQ, sideMQ } from './world.js';
 
 const KIND_LABEL = { data_center: 'Data center', onsite_power: 'On-site power plant (for data centers)', site: 'Former power-plant site', node: 'Gas infrastructure', zone: 'Assessment zone' };
 const $ = (s) => document.querySelector(s);
@@ -11,12 +11,10 @@ export function initExplorer(world, { reduced }) {
   const { stage, layers, demand, supply, ruler, labels, manifest, projects } = world;
   const S = { selected: null, back: null, on: {}, region: 'all', basis: new Set(['solid', 'striped', 'outline', 'floor', 'none']), zones: false, scen: 'base' };
   const BASIS_GROUP = { disclosed: 'solid', filing: 'solid', reported: 'striped', planned: 'striped', requested: 'outline', floor: 'floor', none: 'none' };
-  for (const id of Object.keys(layers)) S.on[id] = layers[id].obj.visible;
+  for (const id of Object.keys(layers)) S.on[id] = !!layers[id].on;      // what the map opens with, whatever the story shows right now
   const insp = $('#inspector');
   const HINT = insp.innerHTML;                       // what the inspector says when nothing is open
   const closeBtn = $('#insp-close');
-  const phoneMQ = matchMedia('(max-width: 899px)');
-  const sideMQ = matchMedia('(max-width: 899px) and (max-height: 500px)');   // phone on its side: the card sits at the left
   const bodyIs = (c) => document.body.classList.contains(c);
 
   // ---------------- labels for the explore map
@@ -187,8 +185,8 @@ export function initExplorer(world, { reduced }) {
     }
     const g = stage.groundPoint(e.clientX, e.clientY); if (!g) return;
     const x = g.x, y = -g.z, tol = stage.kmPerPixel() * (touch ? 18 : 8);
-    if (layers.transmission.obj.visible) { const n = world.txIndex.nearest(x, y, tol); if (n) return show(lineHTML('tx', n.feature)); }
-    if (layers.gas.obj.visible) { const n = world.gasIndex.nearest(x, y, tol); if (n) return show(lineHTML('gas', n.feature)); }
+    if (layers.transmission.obj.visible) { const n = world.txIndex?.nearest(x, y, tol); if (n) return show(lineHTML('tx', n.feature)); }
+    if (layers.gas.obj.visible) { const n = world.gasIndex?.nearest(x, y, tol); if (n) return show(lineHTML('gas', n.feature)); }
     if (layers.territories.obj.visible) { const f = world.polyPick(world.L.territories, x, y); if (f) return show(areaHTML('territory', f)); }
     const c = world.polyPick(world.L.counties, x, y); if (c) show(areaHTML('county', c));
   });
@@ -302,16 +300,21 @@ export function initExplorer(world, { reduced }) {
   document.querySelectorAll('[data-scen-a]').forEach((b) => b.addEventListener('click', () => setScen(b.dataset.scenA)));
 
   // ---------------- search (projects, plants, counties, cities)
-  const idx = [];
-  projects.filter((p) => p.x != null || p.kind === 'site').forEach((p) => idx.push({ t: 'project', id: p.id, name: p.name, alt: (p.plain?.name || '').toLowerCase(), sub: `${KIND_LABEL[p.kind] || ''} · ${p.ledger?.loc || ''}`, keys: [p.name, p.plain?.name, p.ledger?.loc, p.ledger?.sub].filter(Boolean).join(' ').toLowerCase() }));
-  world.plants.forEach((p) => { if (!p.project) idx.push({ t: 'plant', ref: p, name: p.name, sub: `Power plant · ${p.fuel} · ${fmt(p.mw)} · ${p.county || ''}, ${p.state}`, keys: `${p.name} ${p.county} ${p.owner}`.toLowerCase() }); });
-  world.L.counties.features.forEach((f) => { if (f.state === '39' || f.state === '21') idx.push({ t: 'county', ref: f, name: f.name + (f.state === '21' ? ', KY' : ''), sub: 'County', keys: `${f.name} county`.toLowerCase() }); });
-  world.L.places.features.forEach((f) => idx.push({ t: 'city', ref: f, name: f.name, sub: 'City', keys: f.name.toLowerCase() }));
+  let idx = null;                 // made at the first search, and again if more places have come in since
+  const buildIndex = () => {
+    idx = [];
+    projects.filter((p) => p.x != null || p.kind === 'site').forEach((p) => idx.push({ t: 'project', id: p.id, name: p.name, alt: (p.plain?.name || '').toLowerCase(), sub: `${KIND_LABEL[p.kind] || ''} · ${p.ledger?.loc || ''}`, keys: [p.name, p.plain?.name, p.ledger?.loc, p.ledger?.sub].filter(Boolean).join(' ').toLowerCase() }));
+    world.plants.forEach((p) => { if (!p.project) idx.push({ t: 'plant', ref: p, name: p.name, sub: `Power plant · ${p.fuel} · ${fmt(p.mw)} · ${p.county || ''}, ${p.state}`, keys: `${p.name} ${p.county} ${p.owner}`.toLowerCase() }); });
+    world.L.counties?.features.forEach((f) => { if (f.state === '39' || f.state === '21') idx.push({ t: 'county', ref: f, name: f.name + (f.state === '21' ? ', KY' : ''), sub: 'County', keys: `${f.name} county`.toLowerCase() }); });
+    world.L.places.features.forEach((f) => idx.push({ t: 'city', ref: f, name: f.name, sub: 'City', keys: f.name.toLowerCase() }));
+  };
+  world.joined.add((id) => { if (id === 'plants' || id === 'counties') idx = null; });
   const sBox = $('#search'), sRes = $('#search-results');
   let hits = [], active = -1;
   function runSearch() {
     const q = sBox.value.trim().toLowerCase();
     if (q.length < 2) { sRes.hidden = true; sBox.setAttribute('aria-expanded', 'false'); return; }
+    if (!idx) buildIndex();
     hits = idx.map((e) => ({ e, sc: e.name.toLowerCase().replace(/^"/, '').startsWith(q) || (e.alt || '').startsWith(q) ? 3 : e.keys.split(/\s+/).some((w) => w.startsWith(q)) ? 2 : e.keys.includes(q) ? 1 : 0 }))
       .filter((h) => h.sc).sort((a, b) => b.sc - a.sc || (a.e.t === 'project' ? 0 : 1) - (b.e.t === 'project' ? 0 : 1)).slice(0, 8).map((h) => h.e);
     active = hits.length ? 0 : -1;
@@ -402,7 +405,7 @@ export function initExplorer(world, { reduced }) {
     const url = location.href;
     try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch (e) { prompt('Copy this link:', url); }
   });
-  function toast(t) { const el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 1800); }
+  function toast(t, ms = 1800) { const el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), ms); }
 
   /** Enter analyst explore: restore the explorer's own layer choices and labels. */
   function enter({ instant = false } = {}) {
@@ -418,6 +421,6 @@ export function initExplorer(world, { reduced }) {
   }
   /** Plain free-explore: story layers stay, labels become the explorer's. */
   function enterFree() { labels.set(mapLabelDefs()); placeRuler(); }
-  const api = { enter, enterFree, select, clearSelection, arrange, mapLabelDefs, S, renderLegend, setScen, onSelect: null, onScen: null };
+  const api = { toast, enter, enterFree, select, clearSelection, arrange, mapLabelDefs, S, renderLegend, setScen, onSelect: null, onScen: null };
   return api;
 }

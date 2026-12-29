@@ -1,33 +1,49 @@
 // The shared 3D world: data loading, layers, towers, labels, camera presets and a
 // declarative scene-state applier used by both the story (Plain) and the explorer (Analyst).
-import * as THREE from 'three';
+import * as THREE from '../vendor/site3d.min.js';
 import { Stage, LineIndex } from './stage/stage.js';
 import { loadLyr, get, twice } from './stage/lyr.js';
-import { buildLines, buildPolys, buildHatch, buildGround, PAL } from './stage/layers.js';
+import { buildLines, buildPolys, buildHatch, buildGround, lineMaterial, PAL } from './stage/layers.js';
 import { buildDemand, buildSupply, buildRuler, heightKm } from './stage/towers.js';
 import { buildCeiling, ceilingLabels, KM_PER_GW, VIEW_AZ } from './stage/ceiling.js';
 import { Labels } from './stage/labels.js';
 
 export const BASIS_LABEL = { disclosed: 'disclosed', filing: 'in a regulatory filing', reported: 'press-reported', planned: 'announced / at completion', requested: 'requested (“up to”)', floor: 'at least (floor value)', none: 'not disclosed' };
-export const fmt = (n) => (n >= 1000 ? (n / 1000).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' GW' : (n < 10 ? n.toLocaleString('en-US', { maximumFractionDigits: 1 }) : Math.round(n).toLocaleString('en-US')) + ' MW');
+// one formatter per number of decimals: making a new one for every number is slow on a phone
+const digits = [0, 1, 2].map((d) => new Intl.NumberFormat('en-US', { maximumFractionDigits: d }));
+export const fmt = (n) => (n >= 1000 ? digits[2].format(n / 1000) + ' GW' : (n < 10 ? digits[1].format(n) : digits[0].format(Math.round(n))) + ' MW');
 export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const short = (p) => (p.plain?.name || p.name).replace(/\s*\(.*?\)\s*/g, ' ').replace(/^"|"$/g, '').trim();
 export const json = async (u) => (await get(u)).json();
 const ODDS_COLOR = { verylikely: [0x6fe08a, 0.5], likely: [0x6fe08a, 0.3], even: [0xffb640, 0.32], unlikely: [0xff6e5e, 0.28], lowconf: [0x8aa6d6, 0.25] };
 
-/** Every map download, started together so none waits for another. `content` is the promise app.js already made. */
+const lyr = (n) => loadLyr(`data/geo/${n}.lyr`);
+/** Hand the page back for a moment, so a tap or scroll is answered between pieces of start-up work. */
+// The two screen shapes css/app.css also tells apart: a phone (or a narrow window), and a phone on its side.
+export const phoneMQ = matchMedia('(max-width: 899px), (max-height: 500px) and (pointer: coarse)');
+export const sideMQ = matchMedia('(max-width: 899px) and (max-height: 500px), (max-height: 500px) and (pointer: coarse)');
+/** The map sits above the text (a phone held upright), not beside it. */
+export const stacked = () => phoneMQ.matches && !sideMQ.matches;
+export const pause = () => new Promise((r) => setTimeout(r));
+
+/**
+ * The map downloads, in two waves. `first` is what every opening view shows. `rest` is asked for the moment the first
+ * wave is in, so it never slows it down; each part then joins the map as it lands. `content`: the promise app.js made.
+ */
 export function loadMapData(content) {
-  const names = ['ground', 'states', 'counties', 'territories', 'rivers', 'roads', 'transmission', 'gas', 'aquifer', 'places'];
-  return Promise.all([
-    content, json('data/geo/manifest.json'), json('data/geo/plants.json'), json('data/geo/points.json'),
-    Promise.all(names.map(async (n) => [n, await loadLyr(`data/geo/${n}.lyr`)])).then(Object.fromEntries),
-    twice(() => new THREE.TextureLoader().loadAsync('data/geo/relief.webp')),
-  ]);
+  const first = Promise.all([content, lyr('ground'), lyr('states'), lyr('rivers'), lyr('places'), json('data/geo/points.json'),
+    twice(() => new THREE.TextureLoader().loadAsync('data/geo/relief.webp'))]);
+  const rest = {};
+  const after = (id, load) => { rest[id] = first.then(load); rest[id].catch(() => {}); };      // reported in buildWorld
+  for (const id of ['counties', 'transmission', 'territories', 'roads', 'gas', 'aquifer']) after(id, () => lyr(id));
+  for (const id of ['plants', 'manifest']) after(id, () => json(`data/geo/${id}.json`));
+  return { first, rest };
 }
 
 export async function buildWorld(host, { reduced, mobile, data }) {
-  const [content, manifest, plantsJ, points, L, relief] = await data;
-  await new Promise((r) => setTimeout(r));      // the last files were just unpacked: let the page breathe before building
+  const [content, ground, statesL, rivers, places, points, relief] = await data.first;
+  const L = { ground, states: statesL, rivers, places };      // the second wave is added as it lands
+  await pause();
   // extent of the map in km (x east, z = -north): panning stays inside it
   const bounds = (() => {
     const gp = L.ground.arrays.g_pos, q = L.ground.q; let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
@@ -48,42 +64,29 @@ export async function buildWorld(host, { reduced, mobile, data }) {
   states.add(buildPolys(L.states, { y: 0.03, opacity: 0.55, color: (f) => (f.state === '39' ? 0x122235 : 0x04070c) }));
   states.add(buildLines(L.states, { y: 0.35, width: 1.5, color: () => 0x7690aa }));
   add('states', states, { label: 'State lines', group: 'Base', on: true, src: 'states', swatch: '#7690AA' });
-  const counties = new THREE.Group();
-  counties.add(buildPolys(L.counties, { y: 0.06, opacity: 0.1, color: (f) => (f.region === 'sw' ? PAL.amber : f.region === 'nky' ? PAL.slate : null) }));
-  counties.add(buildLines(L.counties, { y: 0.2, width: 0.8, opacity: 0.55, color: () => 0x2a3b4e }));
-  add('counties', counties, { label: 'Counties (SW Ohio tinted)', group: 'Base', on: true, src: 'counties', swatch: '#FFB640' });
+  // Layers of the second wave start as empty groups. Their line materials are made here, in drawing order (see lineMaterial).
+  const mats = { counties: lineMaterial({ width: 0.8, opacity: 0.55 }) };
+  add('counties', new THREE.Group(), { label: 'Counties (SW Ohio tinted)', group: 'Base', on: true, src: 'counties', swatch: '#FFB640' });
   add('rivers', buildLines(L.rivers, { y: 0.25, width: 2, color: (f) => (f.name === 'Ohio River' ? 0x3ba4d8 : 0x2c7fb0) }), { label: 'Rivers', group: 'Base', on: true, src: 'rivers', swatch: '#3BA4D8' });
-  add('roads', buildLines(L.roads, { y: 0.22, width: 1, opacity: 0.8, color: () => 0x4a5b6e }), { label: 'Interstates', group: 'Base', on: false, src: 'roads', swatch: '#4A5B6E' });
+  mats.roads = lineMaterial({ width: 1, opacity: 0.8 });
+  add('roads', new THREE.Group(), { label: 'Interstates', group: 'Base', on: false, src: 'roads', swatch: '#4A5B6E' });
   // territories: one mesh per utility so scenes can show a subset
   const terr = new THREE.Group();
-  L.territories.features.forEach((f, i) => {
-    const sub = new THREE.Group();
-    sub.add(buildPolys(L.territories, { y: 0.1, opacity: 0.16, color: (g, j) => (j === i ? zoneColor[f.id] ?? null : null) }));
-    sub.add(buildLines(L.territories, { y: 0.3, width: 1.4, color: (g, j) => (j === i ? zoneColor[f.id] ?? null : null) }));
-    sub.userData.zone = f.id;
-    terr.add(sub);
-  });
+  mats.territories = Object.keys(zoneColor).map(() => lineMaterial({ width: 1.4 }));      // one each: it settles which border is on top where two meet
   add('territories', terr, { label: 'Utility territories', group: 'Who delivers power', on: false, src: 'territories', swatch: '#3CE8D0' });
-  const tx = new THREE.Group();
-  tx.add(buildLines(L.transmission, { y: 0.5, width: 2.8, color: (f) => (f.kv >= 480 ? 0xe6fffb : null) }));
-  tx.add(buildLines(L.transmission, { y: 0.45, width: 1.7, color: (f) => (f.kv >= 300 && f.kv < 480 ? 0x7fe8da : null) }));
-  tx.add(buildLines(L.transmission, { y: 0.4, width: 1.0, opacity: 0.8, color: (f) => (f.kv < 300 ? 0x3f9c91 : null) }));
-  add('transmission', tx, { label: 'High-voltage lines', group: 'Grid', on: true, src: 'transmission', swatch: '#7FE8DA' });
-  add('gas', buildLines(L.gas, { y: 0.55, width: 1.6, color: (f) => (/inter/i.test(f.type || '') ? PAL.amber : 0xa77a33) }), { label: 'Gas pipelines', group: 'Grid', on: false, src: 'gas', swatch: '#FFB640' });
-  const aq = new THREE.Group();
-  aq.add(buildHatch(L.aquifer, { y: 0.12, color: () => 0x3ba4d8, opacity: 0.55 }));
-  aq.add(buildLines(L.aquifer, { y: 0.32, width: 1.2, color: () => 0x3ba4d8 }));
-  add('aquifer', aq, { label: 'Great Miami aquifer (outline)', group: 'Water', on: false, src: 'aquifer', swatch: '#3BA4D8' });
+  mats.tx = [lineMaterial({ width: 2.8 }), lineMaterial({ width: 1.7 }), lineMaterial({ width: 1.0, opacity: 0.8 })];
+  add('transmission', new THREE.Group(), { label: 'High-voltage lines', group: 'Grid', on: true, src: 'transmission', swatch: '#7FE8DA' });
+  mats.gas = lineMaterial({ width: 1.6 });
+  add('gas', new THREE.Group(), { label: 'Gas pipelines', group: 'Grid', on: false, src: 'gas', swatch: '#FFB640' });
+  mats.aquifer = lineMaterial({ width: 1.2 });
+  add('aquifer', new THREE.Group(), { label: 'Great Miami aquifer (outline)', group: 'Water', on: false, src: 'aquifer', swatch: '#3BA4D8' });
   add('places', buildLines(L.places, { y: 0.34, width: 1.2, opacity: 0.8, color: () => 0xe7edf3 }), { label: 'City limits', group: 'Base', on: false, src: 'places', swatch: '#E7EDF3' });
 
   // ---------------- demand + supply
-  for (const p of projects.filter((q) => q.kind === 'onsite_power' && q.x != null && q.mw.value != null)) {
-    plantsJ.plants.push({ id: p.id, project: p.id, name: p.name, owner: p.ledger?.sub || '', state: 'OH', county: p.ledger?.loc || '',
-      x: p.x, y: p.y, status: 'planned', mw: p.mw.value, fuel: 'gas', planned_year: null });
-  }
   const demand = buildDemand(projects);
   add('demand', demand.group, { label: 'Data centers (height = MW)', group: 'Demand', on: true, swatch: '#6FE08A' });
-  const supply = buildSupply(plantsJ.plants);
+  let plants = [];
+  const supply = buildSupply(plants);      // filled when the plant list is in
   add('supply', supply.group, { label: 'Power plants (height = MW)', group: 'Supply', on: false, swatch: '#C9A46A', src: 'plants' });
   const ruler = buildRuler();
   W.add(ruler);
@@ -104,9 +107,9 @@ export async function buildWorld(host, { reduced, mobile, data }) {
   for (const [z, def] of Object.entries(regions.zones || {})) for (const c of def.counties || []) zoneOf[c] = z;
   let scenario = 'base';
   const zoneOdds = (z) => content.scenarios.scenarios[scenario]?.zone?.[z]?.[0];
-  const zonesCounties = buildPolys(L.counties, { y: 0.08, opacity: 1, color: () => 0xffffff });
+  let zonesCounties = null;
   const zonesHam = buildPolys(L.places, { y: 0.16, opacity: 1, color: (f) => (f.geoid === regions.zones?.Z2?.place ? 0xffffff : null) });
-  const zones = new THREE.Group(); zones.add(zonesCounties, zonesHam); zones.visible = false; W.add(zones);
+  const zones = new THREE.Group(); zones.add(zonesHam); zones.visible = false; W.add(zones);
   const recolor = (mesh, Lr, fn) => {
     const vf = Lr.arrays.p_vfeat, col = mesh.geometry.getAttribute('color'), c = new THREE.Color();
     for (let i = 0; i < vf.length; i++) {
@@ -118,7 +121,7 @@ export async function buildWorld(host, { reduced, mobile, data }) {
   };
   const setScenario = (s) => {
     scenario = s;
-    recolor(zonesCounties, L.counties, (f) => { const z = zoneOf[f.geoid]; return z ? ODDS_COLOR[zoneOdds(z)] : null; });
+    if (zonesCounties) recolor(zonesCounties, L.counties, (f) => { const z = zoneOf[f.geoid]; return z ? ODDS_COLOR[zoneOdds(z)] : null; });
     recolor(zonesHam, L.places, (f) => (f.geoid === regions.zones?.Z2?.place ? ODDS_COLOR[zoneOdds('Z2')] : null));
     stage.invalidate();
   };
@@ -126,15 +129,84 @@ export async function buildWorld(host, { reduced, mobile, data }) {
   const na = byId.meta_prometheus;
   const cfig = (content.story?.chapters || []).find((c) => c.id === 'ceiling')?.scene?.figures
     || { requests: 30, afterTariff: 13, pending: 5.6, peakLo: 8, peakHi: 10.5 };
-  const ceiling = buildCeiling(L.territories, { x: na.x, y: na.y }, cfig);
-  W.add(ceiling);
+  const ceiling = new THREE.Group(); ceiling.visible = false; W.add(ceiling);      // filled with the territories, whose shape it uses
+  mats.ceiling = lineMaterial({ width: 1.6 });
   const leb = points.lebanon_interconnect;
   const lebMark = new THREE.Mesh(new THREE.RingGeometry(3, 4.2, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: PAL.amber, transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide }));
   lebMark.position.set(leb.x, 0.6, -leb.y); lebMark.visible = false; lebMark.renderOrder = 9; W.add(lebMark);
 
-  // ---------------- picking indexes
-  const txIndex = new LineIndex(L.transmission), gasIndex = new LineIndex(L.gas);
+  // ---------------- the second wave: each part joins the map when its file is in
+  const manifest = { layers: {} };
+  const joined = new Set();             // told each time a part has joined: (id) => void
+  const join = (id, ...objs) => {
+    const g = layers[id].obj;
+    g.add(...objs);
+    if (g.userData.faded) materialsOf(g).forEach((m) => { m.transparent = true; });      // as it is for shapes that were there to fade in
+  };
+  const parts = {
+    counties(d) {
+      L.counties = d;
+      join('counties', buildPolys(d, { y: 0.06, opacity: 0.1, color: (f) => (f.region === 'sw' ? PAL.amber : f.region === 'nky' ? PAL.slate : null) }),
+        buildLines(d, { y: 0.2, mat: mats.counties, color: () => 0x2a3b4e }));
+      zonesCounties = buildPolys(d, { y: 0.08, opacity: 1, color: () => 0xffffff });
+      zones.add(zonesCounties);
+      setScenario(scenario);
+    },
+    transmission(d) {
+      L.transmission = d;
+      join('transmission', buildLines(d, { y: 0.5, mat: mats.tx[0], color: (f) => (f.kv >= 480 ? 0xe6fffb : null) }),
+        buildLines(d, { y: 0.45, mat: mats.tx[1], color: (f) => (f.kv >= 300 && f.kv < 480 ? 0x7fe8da : null) }),
+        buildLines(d, { y: 0.4, mat: mats.tx[2], color: (f) => (f.kv < 300 ? 0x3f9c91 : null) }));
+    },
+    territories(d) {
+      L.territories = d;
+      d.features.forEach((f, i) => {
+        const sub = new THREE.Group(), own = (g, j) => (j === i ? zoneColor[f.id] ?? null : null);
+        sub.add(buildPolys(d, { y: 0.1, opacity: 0.16, color: own }), buildLines(d, { y: 0.3, width: 1.4, mat: mats.territories[i], color: own }));
+        sub.userData.zone = f.id;
+        join('territories', sub);
+      });
+      const c = buildCeiling(d, { x: na.x, y: na.y }, cfig, mats.ceiling);
+      Object.assign(ceiling.userData, c.userData);
+      ceiling.add(...c.children);
+    },
+    roads(d) { join('roads', buildLines(d, { y: 0.22, mat: mats.roads, color: () => 0x4a5b6e })); },
+    gas(d) { L.gas = d; join('gas', buildLines(d, { y: 0.55, mat: mats.gas, color: (f) => (/inter/i.test(f.type || '') ? PAL.amber : 0xa77a33) })); },
+    aquifer(d) {
+      join('aquifer', buildHatch(d, { y: 0.12, color: () => 0x3ba4d8, opacity: 0.55 }), buildLines(d, { y: 0.32, mat: mats.aquifer, color: () => 0x3ba4d8 }));
+    },
+    plants(d) {
+      plants = d.plants;
+      for (const p of projects.filter((q) => q.kind === 'onsite_power' && q.x != null && q.mw.value != null)) {
+        plants.push({ id: p.id, project: p.id, name: p.name, owner: p.ledger?.sub || '', state: 'OH', county: p.ledger?.loc || '',
+          x: p.x, y: p.y, status: 'planned', mw: p.mw.value, fuel: 'gas', planned_year: null });
+      }
+      buildSupply(plants, supply);
+    },
+    manifest(d) { Object.assign(manifest, d); },
+  };
+  let go;
+  const firstPicture = new Promise((r) => { go = r; });      // parts wait for it, so building them never holds it up
+  /** Resolves when every part is in, with the names of any that could not be loaded. The map works without them. */
+  const complete = Promise.all(Object.entries(parts).map(async ([id, build]) => {
+    try {
+      const d = await data.rest[id];
+      await firstPicture;
+      await pause();
+      build(d);
+      stage.invalidate();
+      joined.forEach((f) => f(id));
+      return null;
+    } catch (e) {
+      console.error(e);
+      return { plants: 'Power plants', manifest: 'Source notes' }[id] || layers[id].label;
+    }
+  })).then((r) => r.filter(Boolean));
+
+  // ---------------- picking indexes (made on the first tap that needs them)
+  let txIndex = null, gasIndex = null;
   const polyPick = (Lr, x, y, only) => {
+    if (!Lr) return null;
     const pos = Lr.arrays.p_pos, idx = Lr.arrays.p_idx, vf = Lr.arrays.p_vfeat, q = Lr.q;
     for (let t = 0; t < idx.length; t += 3) {
       const a = idx[t], b = idx[t + 1], c = idx[t + 2];
@@ -150,6 +222,8 @@ export async function buildWorld(host, { reduced, mobile, data }) {
 
   // ---------------- labels
   const labels = new Labels(host);
+  labels.thin = () => phoneMQ.matches;
+  labels.onFonts = () => { stage._camDirty = true; stage.invalidate(); };
   const city = (name) => L.places.features.find((f) => f.name === name);
   const clusterHeight = (c) => demand.tall.filter((u) => u.p.cluster === c).reduce((a, u) => a + u.h, 0);
   const towerTop = (t) => () => new THREE.Vector3(t.cur.x, t.cur.y + (t.stacked ? clusterHeight(t.p.cluster) - t.base : t.h) + 1, t.cur.z);
@@ -228,12 +302,13 @@ export async function buildWorld(host, { reduced, mobile, data }) {
   // ---------------- layer fades
   const fadeState = new Map();
   function materialsOf(obj) { const ms = []; obj.traverse((o) => { const m = o.material; if (m) (Array.isArray(m) ? m : [m]).forEach((x) => ms.push(x)); }); return ms; }
-  function setLayer(id, on, fade = true) {
+  function setLayer(id, on, fade = true) {      // a layer still on its way shows as soon as it is in
     const l = layers[id]; if (!l) return;
     const obj = l.obj;
     if (!fade || stage.reducedMotion || id === 'demand' || id === 'supply' || id === 'ground') { obj.visible = on; return; }
     if (on === obj.visible && !fadeState.has(id)) return;
     const ms = materialsOf(obj);
+    obj.userData.faded = true;
     ms.forEach((m) => { if (m.userData.base == null) m.userData.base = m.opacity; m.transparent = true; });
     const from = obj.visible ? (fadeState.get(id) ?? 1) : 0;
     obj.visible = true;
@@ -264,7 +339,7 @@ export async function buildWorld(host, { reduced, mobile, data }) {
     const leftPx = (v.x + 1) / 2 * stage.width - (stage.safe?.l || 0);
     if (leftPx < 36) ruler.position.set(a.x + off, 0, a.z);
   }
-  function applyScene(sc, { instant = false } = {}) {
+  function applyScene(sc, { instant = false, still = false } = {}) {      // still: leave the camera where it is
     const want = new Set(sc.layers || []);
     for (const id of Object.keys(layers)) setLayer(id, want.has(id), !instant);
     // territories subset
@@ -287,10 +362,10 @@ export async function buildWorld(host, { reduced, mobile, data }) {
     // labels
     // earlier labels in the list win collisions; the first one is always shown
     let defs = (sc.labels || []).map((s, i) => labelFor(s, { pri: 200 - i * 10, force: i === 0 })).filter(Boolean);
-    if (ex.has('ceiling')) defs = defs.concat(ceilingLabels(ceiling, stage.camera, portrait() || stage.height < 620));
+    if (ex.has('ceiling') && ceiling.userData.figures) defs = defs.concat(ceilingLabels(ceiling, stage.camera, portrait() || stage.height < 620));
     if (sc.ruler === 'mw') defs = defs.concat(rulerDefs());
     labels.set(defs);
-    if (sc.camera) stage.fly(cameraFor(sc.camera), !instant);
+    if (sc.camera && !still) stage.fly(cameraFor(sc.camera), !instant);
     stage.invalidate();
   }
 
@@ -305,8 +380,11 @@ export async function buildWorld(host, { reduced, mobile, data }) {
   function showZones(on) { zones.visible = on; stage.invalidate(); }
 
   const world = {
-    stage, bounds, content, manifest, plants: plantsJ.plants, points, L, layers, projects, byId, demand, supply, ruler, labels,
-    txIndex, gasIndex, polyPick, VIEWS, cameraFor, setLayer, applyScene, applyExtrasOff, setScenario, showZones, labelFor, rulerDefs, placeRulerAt,
+    stage, bounds, content, manifest, points, L, layers, projects, byId, demand, supply, ruler, labels, joined, complete, firstPictureDone: go,
+    get plants() { return plants; },
+    get txIndex() { return (txIndex ||= L.transmission && new LineIndex(L.transmission)); },
+    get gasIndex() { return (gasIndex ||= L.gas && new LineIndex(L.gas)); },
+    polyPick, VIEWS, cameraFor, setLayer, applyScene, applyExtrasOff, setScenario, showZones, labelFor, rulerDefs, placeRulerAt,
     get scenario() { return scenario; }, get arrangement() { return arrangement; }, set arrangement(v) { arrangement = v; },
     towerTop, clusterHeight, fitDist,
   };

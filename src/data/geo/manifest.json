@@ -36,8 +36,8 @@
   },
   "ground": {
    "file": "ground.lyr",
-   "bytes": 30236,
-   "sha256": "01b9752a5c0c076e09ff33e572b1281e7cf217ef8c7bf0ffbb7162cb6dce9ffd",
+   "bytes": 30244,
+   "sha256": "6efee2645cfe5a1f9f4396211be006af4fb92f3fd60d46de8b5ac96117bccc92",
    "processing": "lat/lon grid 97x77 projected to LAEA km",
    "counts": {
     "vertices": 7469
@@ -60,8 +60,8 @@
   },
   "states": {
    "file": "states.lyr",
-   "bytes": 12486,
-   "sha256": "2886bd71eadafca1f86ed825ba527811dfc028f3e3a947c2198a585a8235d919",
+   "bytes": 12558,
+   "sha256": "1696ef9edfc172acfa9c48354892d2fc9f8a17d1470765a5c77d012e2a48b132",
    "processing": "clip to bbox; LAEA km; simplify 0.25 km; earcut",
    "counts": {
     "states": 6,
@@ -84,8 +84,8 @@
   },
   "counties": {
    "file": "counties.lyr",
-   "bytes": 114582,
-   "sha256": "8f978f93f0e38621e3d29775f3e5e25d19290924777bdbb19d98360180bcae71",
+   "bytes": 114646,
+   "sha256": "41bf234c9f91b1d6aab3a7e4872f7ea8c38f45887a4f8aeecbe922455056bb36",
    "processing": "clip; shared borders drawn once; LAEA km; simplify 0.3 km; earcut",
    "counts": {
     "counties": 176,
@@ -108,8 +108,8 @@
   },
   "territories": {
    "file": "territories.lyr",
-   "bytes": 32632,
-   "sha256": "e8754ce37b183fea51385c3b8e7a4fb948d828018c957261c1bc0923fb4c64a0",
+   "bytes": 32704,
+   "sha256": "1c6a80f653c7299053dd807ad786de9f43e474fe37b0d66ce9931f37ae4590c4",
    "processing": "select investor-owned utilities; union by utility; LAEA km; simplify 0.5 km",
    "counts": {
     "zones": 4,
@@ -135,8 +135,8 @@
   },
   "rivers": {
    "file": "rivers.lyr",
-   "bytes": 4500,
-   "sha256": "b354a527087c1d2dea108062104180fd93c596afdc5a7ff92bedfeb3061e9e27",
+   "bytes": 4540,
+   "sha256": "2d95b33255749adc88522ffcf32790b010b5a6ce65ea5066a8c742edb8929d4d",
    "processing": "clip; merge by feature key; LAEA km; simplify 0.12 km",
    "counts": {
     "features": 6,
@@ -159,8 +159,8 @@
   },
   "roads": {
    "file": "roads.lyr",
-   "bytes": 6482,
-   "sha256": "e2275d9594f27975adca3b7701e23214cbe753d6b506c5ca0c57a8f6563aa6f8",
+   "bytes": 6522,
+   "sha256": "b2386366f0c3efb8d8080229921e67aa5b41e9ca599e021e4036e19a939404a8",
    "processing": "clip; merge by feature key; LAEA km; simplify 0.25 km",
    "counts": {
     "features": 11,
@@ -183,8 +183,8 @@
   },
   "transmission": {
    "file": "transmission.lyr",
-   "bytes": 82220,
-   "sha256": "2537b8d473f321f4ed5b6621264bf662ceb1ddbbc842236701616472da92a7ce",
+   "bytes": 82260,
+   "sha256": "d7a898e514626b5031549417610b7027184613dc402f4a85bd30b854d1b7730d",
    "processing": "clip; merge by feature key; LAEA km; simplify 0.12 km",
    "counts": {
     "features": 578,
@@ -221,8 +221,8 @@
   },
   "gas": {
    "file": "gas.lyr",
-   "bytes": 15664,
-   "sha256": "b02b91bd62e404bd4b79715c2f339aceef68c1628d39170392ec631e57ed45ae",
+   "bytes": 15704,
+   "sha256": "f04626160616d169558889894dfba4790347885f19adb06361578a9c9df8ac21",
    "processing": "clip; merge by feature key; LAEA km; simplify 0.3 km",
    "counts": {
     "features": 23,
@@ -247,8 +247,8 @@
   },
   "aquifer": {
    "file": "aquifer.lyr",
-   "bytes": 22270,
-   "sha256": "48429b07583c97f285524b964fbc81c42cd99f8e9a2ff88cbd48b4dfde1c7efc",
+   "bytes": 22334,
+   "sha256": "d5e28626400e91c291543f488dad2b03f09c2121a78e841e7acd5a87a5eb8506",
    "processing": "rings re-oriented; LAEA km; simplify 0.2 km; earcut",
    "counts": {
     "polygons": 19,
@@ -272,8 +272,8 @@
   },
   "places": {
    "file": "places.lyr",
-   "bytes": 18198,
-   "sha256": "a23b474616b2a4164348ef6b8661fb01cb33a3f6d130d39b707bb1ec33407788",
+   "bytes": 18270,
+   "sha256": "7ac43805a1b7f3ee9a6d6b36ab21bb5c3ca4dee5b67ed20ef7bf919ba694453d",
    "processing": "city limits as outlines + fills; LAEA km; simplify 0.12 km; earcut",
    "counts": {
     "places": 27,
@@ -308,7 +308,7 @@
    "sources": [
     {
      "id": "plants_860m",
-     "title": "Generators \u2014 operating, retired and planned (EIA-860M)",
+     "title": "Generators — operating, retired and planned (EIA-860M)",
      "publisher": "U.S. Energy Information Administration",
      "license": "Public domain (U.S. Government work)",
      "data_period": "EIA-860M, August 2026",

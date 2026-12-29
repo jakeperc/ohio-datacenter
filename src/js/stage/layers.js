@@ -1,9 +1,6 @@
 // Builders that turn decoded .lyr layers into Three.js objects.
 // World frame: x = east (km), y = up (km), z = -north (km).
-import * as THREE from 'three';
-import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
-import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
-import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import * as THREE from '../../vendor/site3d.min.js';
 import { eachPolyline } from './lyr.js';
 
 export const PAL = {
@@ -13,13 +10,18 @@ export const PAL = {
 
 const _c = new THREE.Color();
 
+/** three.js draws solid lines in the order their materials were made, so a layer that loads late has its material made early. */
+export const lineMaterial = ({ width = 1.2, opacity = 1 } = {}) => new THREE.LineMaterial({
+  linewidth: width, vertexColors: true, transparent: opacity < 1, opacity, depthWrite: false, worldUnits: false,
+});
+
 /**
  * Fat lines from a line section. opts:
  *  y: height above ground (km); width: px; color(feature, index) -> hex|null (null = skip);
- *  prefix: 'l'; opacity
+ *  prefix: 'l'; opacity; mat: a material made earlier with lineMaterial() (then width and opacity are its own)
  */
 export function buildLines(L, opts) {
-  const { y = 0.1, width = 1.2, prefix = 'l', color, opacity = 1 } = opts;
+  const { y = 0.1, prefix = 'l', color } = opts;
   const pos = L.arrays[prefix + '_pos'], q = L.q;
   const runs = []; let n = 0;
   eachPolyline(L, prefix, (fi, a, b) => {
@@ -36,14 +38,11 @@ export function buildLines(L, opts) {
       C[o] = C[o + 3] = _c.r; C[o + 1] = C[o + 4] = _c.g; C[o + 2] = C[o + 5] = _c.b;
     }
   }
-  const geo = new LineSegmentsGeometry();
+  const geo = new THREE.LineSegmentsGeometry();
   geo.setPositions(P);
   geo.setColors(C);
-  const mat = new LineMaterial({
-    linewidth: width, vertexColors: true, transparent: opacity < 1, opacity,
-    depthWrite: false, worldUnits: false,
-  });
-  const obj = new LineSegments2(geo, mat);
+  const mat = opts.mat || lineMaterial(opts);
+  const obj = new THREE.LineSegments2(geo, mat);
   obj.renderOrder = 5;
   obj.userData.lineMaterial = mat;
   return obj;

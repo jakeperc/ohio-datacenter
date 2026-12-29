@@ -2,16 +2,18 @@
 
   python tools/checks/test_dist_strip.py      # prints OK or the failing case; exit 1 on failure
 
-Also syntax-checks every stripped file in dist/js with Node, if Node is installed.
+Also syntax-checks every stripped file in dist/js with Node, if Node is installed, and checks that the trimmed 3D library
+has every name the site takes from it.
 """
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-from dist import DIST, strip_line_comments  # noqa: E402
+from dist import DIST, SITE, strip_line_comments  # noqa: E402
 
 CASES = [
     ("plain comment lines go", "// a\nconst x = 1;\n  // b\n", "const x = 1;\n"),
@@ -26,8 +28,19 @@ CASES = [
 ]
 
 
+def missing_names():
+    """THREE names used in src/js/ that src/vendor/site3d.min.js does not export (then: tools/site3d.entry.js + tools/vendor.py)."""
+    used = {n for f in (SITE / "js").rglob("*.js") for n in re.findall(r"\bTHREE\.(\w+)", f.read_text(encoding="utf-8"))}
+    tail = re.findall(r"export\{([^}]*)\}", (SITE / "vendor" / "site3d.min.js").read_text(encoding="utf-8"))[-1]
+    return sorted(used - {part.split(" as ")[-1].strip() for part in tail.split(",")})
+
+
 def main():
     bad = 0
+    lost = missing_names()
+    if lost:
+        bad += 1
+        print(f"FAIL: src/vendor/site3d.min.js does not have {', '.join(lost)}: add to tools/site3d.entry.js and run tools/vendor.py")
     for name, src, want in CASES:
         got = strip_line_comments(src)
         if got != want:

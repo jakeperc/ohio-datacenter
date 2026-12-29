@@ -55,6 +55,14 @@ def main():
                     fails.append(f"{size}/{cid}: canvas looks blank {st}")
                 print(f"  {size:<7} {cid:<9} {json.dumps(st)}")
                 page.close()
+        if "phone" in WANT and not ONLY:       # the Analyst map as a phone first shows it, without buttons or labels: its still picture
+            page = br.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=1.5)
+            page.goto(f"{BASE}?view=analyst")
+            page.wait_for_function("window.__atlas && window.__atlas.ready === true", timeout=30000)
+            page.add_style_tag(content=".stage>*:not(canvas),.sheet-btn,.inspector{display:none!important}")
+            page.wait_for_timeout(500)
+            page.locator("#stage canvas").screenshot(path=str(OUT / "phone-analyst.png"))
+            page.close()
         br.close()
     if fails:
         print("FAIL:\n  " + "\n  ".join(fails)); sys.exit(1)

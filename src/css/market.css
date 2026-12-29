@@ -1,5 +1,5 @@
 /* The separate pages: /grid/ and /mining/ (plus the header links shared with the main page's look). */
-body.page{padding-top:var(--topbar)}
+body.page{padding-top:var(--topbar)}      /* css/app.css adds the notch margins at the sides */
 .mk~.site-foot .wrap{max-width:1040px}
 .brand{color:inherit;text-decoration:none}
 .mk{--alert:#D08A1C;--cp:#1FA896;padding-bottom:30px}

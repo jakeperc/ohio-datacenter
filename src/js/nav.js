@@ -1,7 +1,7 @@
 // Map navigation for Analyst and Plain's explore mode: drag slides the map (right-drag turns it; the Move/Turn
 // switch swaps them, which is how a phone turns it), zoom buttons, W A S D / arrows to move, Q / E to turn,
 // + / - to zoom, 0 for all of Ohio, double-click to zoom in.
-import * as THREE from 'three';
+import * as THREE from '../vendor/site3d.min.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const $ = (s) => document.querySelector(s);

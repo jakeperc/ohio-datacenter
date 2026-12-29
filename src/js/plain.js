@@ -44,9 +44,8 @@ export function initTerms(terms) {
 
 export function initBill(rates) {
   const n = $('#kwh'), r = $('#kwh-range'); if (!n || !r || !rates) return;
-  const out = (kwh) => document.querySelectorAll('[data-rate]').forEach((b) => {
-    b.textContent = '$' + ((kwh * rates[b.dataset.rate]) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  });
+  const cents = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const out = (kwh) => document.querySelectorAll('[data-rate]').forEach((b) => { b.textContent = '$' + cents.format((kwh * rates[b.dataset.rate]) / 100); });
   const sync = (v) => { v = Math.max(200, Math.min(3000, +v || 1000)); n.value = v; r.value = v; out(v); };
   n.addEventListener('input', () => sync(n.value));
   r.addEventListener('input', () => sync(r.value));

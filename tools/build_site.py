@@ -27,6 +27,7 @@ TERM_RE = re.compile(r"\[\[([a-z0-9_]+)(?:\|([^\]]+))?\]\]")
 
 
 PAGE_JS = {"grid.js", "mining.js"}      # loaded by their own pages only, so the map page never downloads them
+LATER_JS = {"explorer.js", "nav.js", "evidence.js"}      # js/app.js fetches these itself; only the Analyst view needs the first two at once
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 PAGES = {
     "grid/": ("grid.html.j2", "Grid & capacity: PJM peak hours and demand response in Ohio",
@@ -44,6 +45,15 @@ def usdm(v):
     return f"${v / 1e6:.2f}M" if abs(v) >= 1e6 else usd(v)
 
 
+def inline_css(up, *names):
+    """The styles, written into the page: text shows with the first part of the HTML instead of after three more downloads.
+    `up` is the way from the page to src/ ("" or "../"). The .css files stay the place to edit."""
+    css = "".join((SITE / "css" / n).read_text(encoding="utf-8") for n in names)
+    css = re.sub(r"\s*\n\s*", " ", re.sub(r"/\*.*?\*/", "", css, flags=re.S)).strip()
+    assert "</" not in css
+    return css.replace("url(../", f"url({up}")
+
+
 def render_pages(env, prod, site_url):
     """The separate pages. Their numbers come from src/data/market.json (tools/market_build.py)."""
     env.filters.update(
@@ -52,7 +62,8 @@ def render_pages(env, prod, site_url):
         md=lambda s: f"{MONTHS[int(s[:2]) - 1]} {int(s[3:5])}",
         longdate=lambda s: f"{MONTHS[int(s[5:7]) - 1]} {int(s[8:10])}, {s[:4]}")
     market = json.loads((SITE / "data" / "market.json").read_text(encoding="utf-8"))
-    return {path: env.get_template(tpl).render(m=market, prod=prod, site_url=site_url, here=path.strip("/"), p={"path": path, "title": title, "desc": desc})
+    css = inline_css("../", "fonts.css", "app.css", "evidence.css", "market.css")
+    return {path: env.get_template(tpl).render(css=css, m=market, prod=prod, site_url=site_url, here=path.strip("/"), p={"path": path, "title": title, "desc": desc})
             for path, (tpl, title, desc) in PAGES.items()}
 
 
@@ -105,10 +116,10 @@ def main():
         ld["url"] = site_url
     NL, BS = chr(10), chr(92)   # newline / backslash, spelled out to keep this file free of escape sequences
     # preload the whole module graph so the browser fetches it in parallel instead of one import level at a time
-    first = ["vendor/three/three.module.min.js", "vendor/three/three.core.min.js", "js/app.js"]
-    mods = sorted(p.relative_to(SITE).as_posix() for d in ("js", "vendor") for p in (SITE / d).rglob("*.js") if p.name not in PAGE_JS)
+    first = ["vendor/site3d.min.js", "js/app.js"]
+    mods = sorted(p.relative_to(SITE).as_posix() for d in ("js", "vendor") for p in (SITE / d).rglob("*.js") if p.name not in PAGE_JS | LATER_JS)
     preloads = first + [m for m in mods if m not in first]
-    page = dict(preloads=preloads, prod=args.prod, site_url=site_url, desc=desc, ld_json=json.dumps(ld).replace("</", "<" + BS + "/"), c=content, story=story, chapters=story.get("chapters", []), meta=story.get("meta", {}),
+    page = dict(css=inline_css("", "fonts.css", "app.css", "evidence.css"), preloads=preloads, prod=args.prod, site_url=site_url, desc=desc, ld_json=json.dumps(ld).replace("</", "<" + BS + "/"), c=content, story=story, chapters=story.get("chapters", []), meta=story.get("meta", {}),
                 qa=legacy.get("qa", []), rate=legacy.get("rate", {}), follow=legacy.get("follow", {}),
                 terms=dict(sorted(terms.items(), key=lambda kv: kv[1]["t"].lower())), manifest=manifest,
                 projects=content["projects"], dates=content["dates"])

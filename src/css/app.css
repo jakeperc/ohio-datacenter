@@ -8,6 +8,7 @@
   --amber-bg:rgba(255,182,64,.13); --teal-bg:rgba(60,232,208,.12); --red-bg:rgba(255,110,94,.13); --slate-bg:rgba(138,166,214,.12); --green-bg:rgba(111,224,138,.12);
 }
 *{box-sizing:border-box;margin:0;padding:0}
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}      /* a phone on its side: clear of the notch */
 html,body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55}
 a{color:var(--teal)}
 button{font:inherit}
@@ -20,7 +21,7 @@ body.analyst .x-only{display:none!important}
 .wrap{max-width:1100px;margin:0 auto;padding:0 16px}
 
 /* ---------------- top bar ---------------- */
-.topbar{position:fixed;inset:0 0 auto 0;height:var(--topbar);z-index:60;display:flex;align-items:center;gap:16px;padding:0 14px;background:rgba(4,7,12,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--rule)}
+.topbar{position:fixed;inset:0 0 auto 0;height:var(--topbar);z-index:60;display:flex;align-items:center;gap:16px;padding:0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));background:rgba(4,7,12,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--rule)}
 .brand{display:flex;flex-direction:column;line-height:1.1;min-width:0}
 .brand b{font-family:var(--disp);font-size:21px;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
 .brand span{font-size:12px;color:var(--ink-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -42,6 +43,8 @@ body.analyst .x-only{display:none!important}
 .boot-poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9}
 body.analyst .boot-poster{display:none}
 body.plain .stage-msg{align-items:flex-end;padding-bottom:22px}
+@media (max-width:599px) and (min-height:501px){ body.analyst .stage-msg{align-items:flex-end;padding-bottom:46px;background:url(../img/posters/analyst-m.webp) center/100% auto no-repeat} }
+.stage-msg .pbtn{pointer-events:auto;margin-left:8px;padding:6px 12px}
 .hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:12px;color:var(--ink-faint);background:rgba(4,7,12,.6);padding:4px 10px;border-radius:3px;pointer-events:none;white-space:nowrap;z-index:12}
 .tip{position:absolute;left:0;top:0;pointer-events:none;background:rgba(4,7,12,.92);border:1px solid var(--teal);color:#fff;font-size:13px;padding:5px 9px;border-radius:3px;opacity:0;transition:opacity .1s;z-index:20;white-space:nowrap}
 .tip.on{opacity:1}
@@ -147,6 +150,7 @@ body.analyst .stage{position:absolute;inset:var(--topbar) 0 0 0}
 .linkbtn{background:none;border:1px solid var(--rule);color:var(--teal);font-size:12px;padding:3px 8px;border-radius:3px;cursor:pointer}
 .linkbtn:hover{border-color:var(--teal)}
 .sheet-btn{display:none}
+.toast .linkbtn{color:#04070C;border-color:#04070C;margin-left:8px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:95;background:var(--teal);color:#04070C;font-weight:600;padding:8px 14px;border-radius:3px}
 
 /* ---------------- PLAIN layout: story beside (desktop) or under (phone) a sticky stage ---------------- */
@@ -202,7 +206,7 @@ body.lite .lite-note{display:flex}
 
 /* free explore (Plain) */
 .free-bar,.free-card{display:none}
-body.plain.free .stage{position:fixed;inset:var(--topbar) 0 0 0;height:auto;z-index:50}
+body.plain.free .stage{position:fixed;inset:var(--topbar) env(safe-area-inset-right) 0 env(safe-area-inset-left);height:auto;z-index:50}
 body.plain.free .stage-canvas{cursor:grab}
 body.plain.free .free-bar{display:flex;align-items:center;gap:12px;position:absolute;top:12px;left:12px;right:12px;z-index:16;flex-wrap:wrap}
 .free-hint{font-size:13px;color:var(--ink-soft);background:rgba(4,7,12,.7);padding:4px 8px;border-radius:3px}
@@ -267,9 +271,10 @@ body.plain.free .free-card.on{display:block;position:absolute;left:12px;bottom:1
 #handout{display:none}
 .nojs{padding:20px;text-align:center}
 
-/* ---------------- phones & small tablets ---------------- */
-@media (max-width: 899px){
-  .topbar{gap:8px;padding:0 10px}
+/* ---------------- phones & small tablets ----------------
+   A phone on its side can be wider than 899 px, so a short touch screen counts too. js/world.js uses the same two tests. */
+@media (max-width: 899px), (max-height: 500px) and (pointer: coarse){
+  .topbar{gap:8px;padding:0 max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left))}
   .brand b{font-size:17px}
   .brand span{display:none}
   .tb-actions{gap:6px;margin-left:auto}
@@ -305,24 +310,36 @@ body.plain.free .free-card.on{display:block;position:absolute;left:12px;bottom:1
   .cap p{font-size:16.5px}
   .bill{grid-template-columns:minmax(0,1fr)}
   .calc .row span{min-width:0}
+  .calc .row span b{white-space:normal}
   .calc .row .nw,.calc .row .term{white-space:normal;text-align:left}
 }
-@media (max-width: 899px){
+@media (max-width: 899px), (max-height: 500px) and (pointer: coarse){
   .lbl.rot .s{display:inline;margin-left:6px}
   .lbl.rot .s:empty,.lbl.rot.q .s{display:none}      /* a ring already means the MW is not disclosed */
   .lrow{padding:6px 0}
   .lrow .info{position:relative}
   .lrow .info::after{content:"";position:absolute;inset:-9px}      /* a 38 px touch area around the 20 px button */
   .skip-tour{padding:6px 0;margin-top:6px}
+  .chap-dots button{height:44px;margin:-9px 0}
+  .ev-toc a{padding:8px 0;margin:-8px 0}
+  .ev-up::after{content:"";position:absolute;inset:-7px 0}
 }
 @media (max-width: 520px){ .brand b{font-size:16px} }
 @media (max-width: 340px){ .brand b{font-size:14.5px} }
-/* a phone on its side: everything fits the short screen, and the details card moves to the left */
-@media (max-width: 899px) and (max-height: 500px){
+/* a phone on its side: everything fits the short screen */
+@media (max-width: 899px) and (max-height: 500px), (max-height: 500px) and (pointer: coarse){
+  /* Analyst: the details card moves to the left */
   body.analyst #app{min-height:0}
   .navpad{top:10px}
+  body.analyst .navpad .txt{display:block}
   body.plain.free .navpad{top:62px}
   body.analyst .inspector{right:auto;width:min(340px,44vw);max-height:calc(100svh - var(--topbar) - 74px)}
+  /* Plain: the map sits beside the text, as on a computer; above it, there would be room for one line */
+  body.plain #app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  body.plain .stage{height:calc(100svh - var(--topbar));min-height:0;border-bottom:none}
+  body.plain .story{padding:0 14px 20svh;border-right:1px solid var(--rule)}
+  .story-intro h1{font-size:32px}
+  .step{min-height:90svh;align-items:center;padding:6svh 0;scroll-margin-top:0}
 }
 @media (prefers-reduced-motion: reduce){ .card,.gbar span{transition:none} }
 
@@ -364,6 +381,21 @@ body.plain.free .free-card.on{display:block;position:absolute;left:12px;bottom:1
 .ev-toc a:hover{color:#fff}
 .evidence .wrap{max-width:1180px}
 .evidence section{scroll-margin-top:calc(var(--topbar) + 44px)}
+/* The evidence library is about 32,000 px of text on a phone. On a fresh visit (.quick, set at the top of the page) a section
+   below the screen is laid out only when it comes near; until then it takes the space guessed here. Once the map is up,
+   js/app.js lays the sections out for real one by one (.laid), and the page then scrolls exactly as if this were not here.
+   Reloads and links to a place on the page skip all this, so they land where they should. Screens only: print shows it all. */
+@media screen{
+  .quick .evidence>section:not(.laid),.quick .step:nth-of-type(n+3):not(.laid),.quick #appendix:not(.laid),.quick .site-foot:not(.laid){content-visibility:auto;contain-intrinsic-size:auto var(--tall,1500px)}
+  .step{--tall:0px}#chapter-next{--tall:900px}#appendix{--tall:1100px}.site-foot{--tall:200px}
+  #ev-judgment{--tall:920px}#scenario{--tall:530px}#layers{--tall:1760px}#projects{--tall:2660px}#zones{--tall:1270px}
+  #institutions{--tall:1760px}#rate{--tall:870px}#signals{--tall:3090px}#verify{--tall:600px}#ev-notes{--tall:2000px}
+}
+@media screen and (max-width:899px){
+  #chapter-next{--tall:2100px}#appendix{--tall:1700px}
+  #ev-judgment{--tall:2300px}#scenario{--tall:870px}#layers{--tall:3800px}#projects{--tall:3830px}#zones{--tall:2380px}
+  #institutions{--tall:4170px}#rate{--tall:1820px}#signals{--tall:6830px}#verify{--tall:760px}#ev-notes{--tall:5760px}
+}
 .evidence .csrc{color:var(--ink-faint)}
 #ev-judgment{padding-top:30px}
 .ev-foot{padding-bottom:30px}
@@ -379,7 +411,7 @@ body.plain.free .free-card.on{display:block;position:absolute;left:12px;bottom:1
 .seg .l-short{display:none}
 .brand b span{font:inherit;color:inherit}
 @media (max-width: 1279px){ body.analyst .seg .l-long{display:none} body.analyst .seg .l-short{display:inline} }
-@media (max-width: 899px){
+@media (max-width: 899px), (max-height: 500px) and (pointer: coarse){
   .brand b span.b-long{display:inline}
   .seg .l-long{display:none}
   .seg .l-short{display:inline}

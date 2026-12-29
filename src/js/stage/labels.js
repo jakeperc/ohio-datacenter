@@ -1,7 +1,7 @@
 // DOM label layer with priority-based greedy collision placement.
 // Recomputed only when the camera or label set changes (not every frame).
 // Labels are aria-hidden: the accessible equivalents are the lists and ledger.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/site3d.min.js';
 
 const _v = new THREE.Vector3();
 
@@ -14,6 +14,9 @@ export class Labels {
     this.defs = [];
     this.pool = [];
     this.max = 40;
+    this.onFonts = null;
+    // labels are placed by their width, which changes when a font arrives after the map: measure again
+    document.fonts?.addEventListener?.('loadingdone', () => { this._measured = false; this.onFonts?.(); });
   }
 
   /** defs: [{id, pos: Vector3 | () => Vector3, text, sub?, pri, cls?, side?: 'right' | 'left'}] */
@@ -72,7 +75,7 @@ export class Labels {
         : { l: x - w / 2, r: x + w / 2, t: y - h - 6, b: y - 6 };
       if (d.rot) {
         // phones: name only as many bars as can be read; the rest still open on a tap
-        if (width < 900 && x - rotX < h / Math.sin(38 * Math.PI / 180)) { this._hide(el); continue; }
+        if (this.thin?.() && x - rotX < h / Math.sin(38 * Math.PI / 180)) { this._hide(el); continue; }
         rotX = x;
         this._show(el, `translate(${Math.round(x - 4)}px, ${Math.round(y - h - 4)}px) rotate(-38deg)`);
         shown++;
