@@ -44,7 +44,13 @@ dates:
   show: About Jan 1, 2027
   chip: Governor's deadline on the data-center bill
   what: Gov. DeWine got [[hb176]] on Dec 21. He has 10 days, not counting Sundays, to sign or veto it. If he does neither,
-    it becomes law. The date is our count; one outlet says Dec 28.
+    it becomes law. The date is our count. He had not acted as of Dec 29.
+  src: '#signals'
+- d: '2027-01-07'
+  show: Jan 7, 2027
+  chip: State asks who loses power first
+  what: State utility regulators hold a first meeting on whether data centers should have to cut their power use
+    in a grid emergency. No rule has been adopted.
   src: '#signals'
 - d: '2027-01-08'
   show: Jan 8, 2027
@@ -53,6 +59,12 @@ dates:
     to Aug 11, 2027, or until new rules pass.
   src: '#institutions'
   url: https://www.cincinnati-oh.gov/planning/projects/active/interim-development-control-overlay-89-data-centers-and-zoning-study/
+- d: '2027-02-02'
+  show: Feb 2, 2027
+  chip: Piqua votes on a wider ban
+  what: Piqua's city commission set this date for a vote on a second measure, which would ban data centers and
+    crypto mining in the city. In November the elections board said the date could move.
+  src: '#signals'
 - d: '2027-02-11'
   show: Feb 11, 2027
   chip: Cincinnati freeze ends
