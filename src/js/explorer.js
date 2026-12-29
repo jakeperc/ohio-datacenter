@@ -16,6 +16,7 @@ export function initExplorer(world, { reduced }) {
   const HINT = insp.innerHTML;                       // what the inspector says when nothing is open
   const closeBtn = $('#insp-close');
   const phoneMQ = matchMedia('(max-width: 899px)');
+  const sideMQ = matchMedia('(max-width: 899px) and (max-height: 500px)');   // phone on its side: the card sits at the left
   const bodyIs = (c) => document.body.classList.contains(c);
 
   // ---------------- labels for the explore map
@@ -46,7 +47,7 @@ export function initExplorer(world, { reduced }) {
   lineupOrder.forEach((t, i) => { t.line = new THREE.Vector3(x0 + i * spacing, 0, 360); });
   demand.ringItems.forEach((it, i) => { it.line = new THREE.Vector3(x0 + (lineupOrder.length + i) * spacing, 0.25, 360); });
   const lineupLabels = () => {
-    const defs = lineupOrder.map((t) => ({ id: t.p.id, pos: () => new THREE.Vector3(t.cur.x, t.h + 1.5, t.cur.z), text: short(t.p), sub: `${fmt(t.p.mw.value)}${t.p.mw.basis === 'floor' ? '+' : ''} · ${BASIS_LABEL[t.p.mw.basis]}`, pri: 60, rot: true }));
+    const defs = lineupOrder.map((t) => ({ id: t.p.id, pos: () => new THREE.Vector3(t.cur.x, t.h + 1.5, t.cur.z), text: short(t.p), sub: `${fmt(t.p.mw.value)}${t.p.mw.basis === 'floor' ? '+' : ''}${phoneMQ.matches ? '' : ' · ' + BASIS_LABEL[t.p.mw.basis]}`, pri: 60, rot: true }));
     demand.ringItems.forEach((it) => defs.push({ id: it.p.id, pos: () => it.cur.clone().add(new THREE.Vector3(0, 1.5, 0)), text: short(it.p), sub: 'MW not disclosed', cls: 'q', pri: 40, rot: true }));
     return defs.concat(world.rulerDefs());
   };
@@ -118,10 +119,12 @@ export function initExplorer(world, { reduced }) {
   function syncBottom() {
     requestAnimationFrame(() => {
       const card = bodyIs('free') ? ($('#free-card').classList.contains('on') ? $('#free-card') : null) : (bodyIs('has-card') ? $('.inspector') : null);
-      stage.setSafeBottom(phoneMQ.matches && card ? card.offsetHeight + 14 : 0);
+      stage.setSafeBottom(phoneMQ.matches && card && !sideMQ.matches ? card.offsetHeight + 14 : 0);
+      if (sideMQ.matches) stage.setSafeArea(card ? card.offsetWidth + 14 : 0, 68); else if (phoneMQ.matches) world.updateSafe?.();
     });
   }
   phoneMQ.addEventListener?.('change', syncBottom);
+  sideMQ.addEventListener?.('change', syncBottom);
   function show(html) {
     document.body.classList.add('has-card');
     if (bodyIs('free')) { const c = $('#free-card'); c.innerHTML = html + '<button type="button" class="xclose" aria-label="Close details and go back" title="Close ( Esc )">×</button>'; c.classList.add('on'); }

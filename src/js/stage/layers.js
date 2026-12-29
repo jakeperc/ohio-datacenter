@@ -21,16 +21,21 @@ const _c = new THREE.Color();
 export function buildLines(L, opts) {
   const { y = 0.1, width = 1.2, prefix = 'l', color, opacity = 1 } = opts;
   const pos = L.arrays[prefix + '_pos'], q = L.q;
-  const P = [], C = [];
+  const runs = []; let n = 0;
   eachPolyline(L, prefix, (fi, a, b) => {
     const hex = color ? color(L.features[fi] || {}, fi) : 0xffffff;
-    if (hex == null) return;
-    _c.set(hex);
-    for (let k = a; k < b - 1; k++) {
-      P.push(pos[2 * k] * q, y, -pos[2 * k + 1] * q, pos[2 * k + 2] * q, y, -pos[2 * k + 3] * q);
-      C.push(_c.r, _c.g, _c.b, _c.r, _c.g, _c.b);
-    }
+    if (hex != null && b - a > 1) { runs.push([hex, a, b]); n += b - a - 1; }
   });
+  const P = new Float32Array(n * 6), C = new Float32Array(n * 6);
+  let o = 0;
+  for (const [hex, a, b] of runs) {
+    _c.set(hex);
+    for (let k = a; k < b - 1; k++, o += 6) {
+      P[o] = pos[2 * k] * q; P[o + 1] = y; P[o + 2] = -pos[2 * k + 1] * q;
+      P[o + 3] = pos[2 * k + 2] * q; P[o + 4] = y; P[o + 5] = -pos[2 * k + 3] * q;
+      C[o] = C[o + 3] = _c.r; C[o + 1] = C[o + 4] = _c.g; C[o + 2] = C[o + 5] = _c.b;
+    }
+  }
   const geo = new LineSegmentsGeometry();
   geo.setPositions(P);
   geo.setColors(C);
@@ -39,7 +44,6 @@ export function buildLines(L, opts) {
     depthWrite: false, worldUnits: false,
   });
   const obj = new LineSegments2(geo, mat);
-  obj.computeLineDistances?.();
   obj.renderOrder = 5;
   obj.userData.lineMaterial = mat;
   return obj;
@@ -63,7 +67,9 @@ export function buildPolys(L, opts) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(P, 3));
   geo.setAttribute('color', new THREE.BufferAttribute(C, 4));
-  geo.setIndex(new THREE.BufferAttribute(idx, 1));
+  // leave out the triangles of skipped features: they would be drawn, fully transparent, on every frame
+  const used = [...cache.values()].includes(null) ? idx.filter((v, i) => cache.get(vf[idx[i - (i % 3)]]) != null) : idx;
+  geo.setIndex(new THREE.BufferAttribute(used, 1));
   const mat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.renderOrder = 2;

@@ -2,7 +2,7 @@
 // declarative scene-state applier used by both the story (Plain) and the explorer (Analyst).
 import * as THREE from 'three';
 import { Stage, LineIndex } from './stage/stage.js';
-import { loadLyr } from './stage/lyr.js';
+import { loadLyr, get, twice } from './stage/lyr.js';
 import { buildLines, buildPolys, buildHatch, buildGround, PAL } from './stage/layers.js';
 import { buildDemand, buildSupply, buildRuler, heightKm } from './stage/towers.js';
 import { buildCeiling, ceilingLabels, KM_PER_GW, VIEW_AZ } from './stage/ceiling.js';
@@ -12,16 +12,22 @@ export const BASIS_LABEL = { disclosed: 'disclosed', filing: 'in a regulatory fi
 export const fmt = (n) => (n >= 1000 ? (n / 1000).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' GW' : (n < 10 ? n.toLocaleString('en-US', { maximumFractionDigits: 1 }) : Math.round(n).toLocaleString('en-US')) + ' MW');
 export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const short = (p) => (p.plain?.name || p.name).replace(/\s*\(.*?\)\s*/g, ' ').replace(/^"|"$/g, '').trim();
-const json = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); };
+export const json = async (u) => (await get(u)).json();
 const ODDS_COLOR = { verylikely: [0x6fe08a, 0.5], likely: [0x6fe08a, 0.3], even: [0xffb640, 0.32], unlikely: [0xff6e5e, 0.28], lowconf: [0x8aa6d6, 0.25] };
 
-export async function buildWorld(host, { reduced, mobile }) {
-  const [content, manifest, plantsJ, points] = await Promise.all([
-    json('data/content.json'), json('data/geo/manifest.json'), json('data/geo/plants.json'), json('data/geo/points.json'),
-  ]);
+/** Every map download, started together so none waits for another. `content` is the promise app.js already made. */
+export function loadMapData(content) {
   const names = ['ground', 'states', 'counties', 'territories', 'rivers', 'roads', 'transmission', 'gas', 'aquifer', 'places'];
-  const L = Object.fromEntries(await Promise.all(names.map(async (n) => [n, await loadLyr(`data/geo/${n}.lyr`)])));
-  const relief = await new THREE.TextureLoader().loadAsync('data/geo/relief.webp');
+  return Promise.all([
+    content, json('data/geo/manifest.json'), json('data/geo/plants.json'), json('data/geo/points.json'),
+    Promise.all(names.map(async (n) => [n, await loadLyr(`data/geo/${n}.lyr`)])).then(Object.fromEntries),
+    twice(() => new THREE.TextureLoader().loadAsync('data/geo/relief.webp')),
+  ]);
+}
+
+export async function buildWorld(host, { reduced, mobile, data }) {
+  const [content, manifest, plantsJ, points, L, relief] = await data;
+  await new Promise((r) => setTimeout(r));      // the last files were just unpacked: let the page breathe before building
   // extent of the map in km (x east, z = -north): panning stays inside it
   const bounds = (() => {
     const gp = L.ground.arrays.g_pos, q = L.ground.q; let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;

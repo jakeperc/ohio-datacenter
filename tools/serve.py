@@ -15,6 +15,9 @@ SITE = pathlib.Path(__file__).resolve().parent.parent / "dist"
 COMPRESS = {".html", ".js", ".css", ".json", ".lyr", ".svg", ".txt", ".xml"}
 
 
+http.server.ThreadingHTTPServer.request_queue_size = 64     # the page opens many downloads at once; the default of 5 refuses some
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
     extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map,
                       ".js": "text/javascript", ".mjs": "text/javascript", ".webp": "image/webp",

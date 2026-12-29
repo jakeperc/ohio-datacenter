@@ -1,6 +1,6 @@
 // Ohio Data Center Buildout — entry point. Reading content is pre-rendered in the HTML;
 // this adds the 3D stage, the story (Plain) and the explorer (Analyst).
-import { buildWorld } from './world.js';
+import { buildWorld, loadMapData, json } from './world.js';
 import { initExplorer } from './explorer.js';
 import { initStory } from './story.js';
 import { initNav } from './nav.js';
@@ -11,6 +11,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mobile = matchMedia('(max-width: 899px)').matches;
 const $ = (s) => document.querySelector(s);
 const A = { ready: false };
+const pause = () => new Promise((r) => setTimeout(r));   // start-up work in pieces, so a tap or scroll is answered in between
 window.__atlas = A;   // QA hook
 
 function level() { return document.body.classList.contains('analyst') ? 'analyst' : 'plain'; }
@@ -21,28 +22,33 @@ function markLevel(lv) {
 }
 
 async function boot() {
-  // page-level features first (work even if 3D fails)
-  const content = await (await fetch('data/content.json')).json();
-  initTerms(content.terms);
-  initBill(content.rates);
-  initHandout(content);
-  markLevel(level());
-
+  const contentP = json('data/content.json');
   const msg = $('#stage-msg');
   const test = document.createElement('canvas');
   const hasGL = !!(test.getContext('webgl2') || test.getContext('webgl'));
   const q = new URLSearchParams(location.search).get('lite');
   const weak = (navigator.deviceMemory && navigator.deviceMemory <= 2) || matchMedia('(prefers-reduced-data: reduce)').matches;
-  if (!hasGL || q === '1' || (weak && q !== '0')) {
+  const lite = !hasGL || q === '1' || (weak && q !== '0');
+  const data = lite ? null : loadMapData(contentP);
+  data?.catch(() => {});      // reported where it is awaited, in buildWorld
+  // page-level features first (work even if 3D fails)
+  const content = await contentP;
+  initTerms(content.terms);
+  initBill(content.rates);
+  initHandout(content);
+  markLevel(level());
+  if (lite) {
     startLite(hasGL);
     wireLevelSwitch(null);
     return;
   }
-  const world = await buildWorld($('#stage'), { reduced, mobile });
+  const world = await buildWorld($('#stage'), { reduced, mobile, data });
+  await pause();
   A.world = world; A.stage = world.stage; A.demand = world.demand; A.supply = world.supply;
   const explorer = initExplorer(world, { reduced });
   const story = initStory(world, explorer, { reduced });
   initNav(world, { reduced });
+  await pause();
   const evidence = initEvidence(world.content, {
     reduced,
     onScenario: (k) => explorer.setScen(k),
@@ -77,6 +83,7 @@ async function boot() {
       story.start({ instant });
     }
   }
+  await pause();
   wireLevelSwitch(setLevel);
   msg.hidden = true;
   setLevel(level(), { instant: true });

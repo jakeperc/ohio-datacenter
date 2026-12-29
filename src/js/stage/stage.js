@@ -42,7 +42,7 @@ export class Stage {
 
     this.world = new THREE.Group();
     this.scene.add(this.world);
-    this.clock = new THREE.Clock();
+    this._last = performance.now();
     this.tweens = new Set();
     this.onFrame = new Set();       // callbacks (dt) while animating
     this.onCamera = new Set();      // callbacks after a render in which the camera changed
@@ -80,10 +80,11 @@ export class Stage {
 
   _frame() {
     this._raf = 0;
-    const dt = Math.min(this.clock.getDelta(), 0.1);
+    const now = performance.now();
+    const dt = Math.min((now - this._last) / 1000, 0.1);
+    this._last = now;
     const moving = this.controls.update(dt);
     let animating = false;
-    const now = performance.now();
     for (const tw of [...this.tweens]) {
       const t = Math.min(1, (now - tw.t0) / tw.dur);
       tw.step(ease(t), t);
