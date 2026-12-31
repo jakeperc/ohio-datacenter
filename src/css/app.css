@@ -112,7 +112,7 @@ body.analyst .stage{position:absolute;inset:var(--topbar) 0 0 0}
 .src{font-size:12px;color:var(--ink-faint);border-top:1px solid var(--rule);margin-top:10px;padding-top:8px}
 .src b{color:var(--ink-soft)}
 .flag{display:inline-block;font-size:11px;font-family:var(--mono);letter-spacing:.06em;border:1px solid var(--amber);color:var(--amber);padding:1px 6px;border-radius:2px;margin-top:6px}
-.flagp{border-left:3px solid var(--amber);padding-left:8px}
+.flagp{background:color-mix(in srgb,var(--amber) 10%,transparent);border-radius:4px;padding:7px 10px}
 .flagp b{color:var(--amber)}
 .st{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:2px;color:#04070C}
 .st.op{background:var(--green)}.st.uc{background:var(--amber)}.st.ap{background:var(--teal)}.st.pr{background:var(--slate)}.st.pa{background:var(--red)}
@@ -174,9 +174,9 @@ body.lite .lite-note{display:flex}
 .chap-dots button.on span{background:var(--teal);border-color:var(--teal)}
 .skip-tour{display:inline-block;margin-top:12px;font-size:14px}
 .step{min-height:90svh;display:flex;align-items:center;padding:6svh 0}
-.card{background:var(--panel);border:1px solid var(--rule);border-left:3px solid var(--rule);border-radius:4px;padding:18px 20px;transition:border-color .3s,box-shadow .3s}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:4px;padding:18px 20px;transition:background-color .3s,box-shadow .3s}
 .step.on .card{box-shadow:0 0 0 1px rgba(60,232,208,.25)}
-.step.on .card{border-left-color:var(--teal)}
+.step.on .card{background:color-mix(in srgb,var(--teal) 8%,var(--panel))}
 .card .num{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--ink-faint)}
 .card h2{font-family:var(--disp);font-size:28px;line-height:1.08;text-transform:uppercase;margin:4px 0 10px}
 .cap p{font-size:17px;line-height:1.6;color:var(--ink)}
