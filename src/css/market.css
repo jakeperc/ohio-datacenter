@@ -9,7 +9,7 @@ body.page{padding-top:var(--topbar)}      /* css/app.css adds the notch margins 
 .mk .psub{max-width:68ch}
 .mk-by{font-size:14px;color:var(--ink-soft);margin-top:10px}
 .mk-steps{list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(4,1fr);gap:0 28px;margin:30px 0 18px}
-.mk-steps li{counter-increment:s;position:relative;border-top:2px solid var(--cp);padding-top:14px;font-size:15px;line-height:1.5;color:var(--ink-soft)}
+.mk-steps li{counter-increment:s;position:relative;border-top:2px solid var(--cp)/* stripe-ok: arrowed step line */;padding-top:14px;font-size:15px;line-height:1.5;color:var(--ink-soft)}
 .mk-steps li+li::before{content:"";position:absolute;top:-6px;left:-20px;border:5px solid transparent;border-left:7px solid var(--cp)}
 .mk .mk-steps b{display:block;font-family:var(--disp);font-size:23px;line-height:1.15;margin-bottom:4px}
 .mk .mk-steps b::before{content:counter(s) ". ";color:var(--teal)}
